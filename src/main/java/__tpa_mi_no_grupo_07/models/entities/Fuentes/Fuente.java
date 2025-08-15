@@ -5,9 +5,6 @@ import __tpa_mi_no_grupo_07.models.entities.Coleccion.TipoFuente;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Fuente {
     @Getter
     @Setter

@@ -14,7 +14,7 @@ public class RefrescoColeccionesScheduler {
     private final IAgregadorService agregadorService;
     public RefrescoColeccionesScheduler(IAgregadorService agregadorService) {this.agregadorService = agregadorService;}
 
-    @Scheduled(fixedRate = 5000) //1000 ms = 1 s
+    @Scheduled(fixedRate = 1000) //1000 ms = 1 s
     public void refrescarColecciones() {
         agregadorService.refrescarColecciones();
         Logger.getAnonymousLogger().info("77");

@@ -1,5 +1,4 @@
 package __tpa_mi_no_grupo_07.test.Agregador;
-import __tpa_mi_no_grupo_07.models.dtos.input.HechoInputDTO;
 import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioCategoria;
 import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioDePertenencia;
 import __tpa_mi_no_grupo_07.models.repository.ICategoriaRepository;
@@ -10,16 +9,10 @@ import __tpa_mi_no_grupo_07.services.impl.HechoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.stereotype.Component;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import __tpa_mi_no_grupo_07.models.entities.Fuentes.*;
-import __tpa_mi_no_grupo_07.models.entities.Coleccion.*;
-import __tpa_mi_no_grupo_07.services.impl.FuenteService;
-import java.util.concurrent.atomic.AtomicLong;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -1,8 +1,9 @@
 package __tpa_mi_no_grupo_07.models.entities.Coleccion;
 
-import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioDePertenencia;
 import lombok.Getter;
 import lombok.Setter;
+import org.Agregador.models.entities.Coleccion.Hecho;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;

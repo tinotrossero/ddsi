@@ -1,8 +1,6 @@
 package __tpa_mi_no_grupo_07.test.Filtrado;
 
 
-import __tpa_mi_no_grupo_07.models.entities.Coleccion.*;
-
 import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioCategoria;
 import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioCompuesto;
 import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioTitulo;
@@ -12,7 +10,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 

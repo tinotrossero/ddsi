@@ -12,7 +12,6 @@ import __tpa_mi_no_grupo_07.services.IColeccionService;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 

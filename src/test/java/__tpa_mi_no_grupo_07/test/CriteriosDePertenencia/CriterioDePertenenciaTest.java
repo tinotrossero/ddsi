@@ -1,7 +1,6 @@
 package __tpa_mi_no_grupo_07.test.CriteriosDePertenencia;
 
 
-import __tpa_mi_no_grupo_07.models.entities.Coleccion.*;
 import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioCategoria;
 import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioCompuesto;
 import __tpa_mi_no_grupo_07.models.entities.CriteriosPertenencia.CriterioFecha;

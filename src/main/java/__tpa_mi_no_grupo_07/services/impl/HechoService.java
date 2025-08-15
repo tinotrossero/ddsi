@@ -1,18 +1,14 @@
 package __tpa_mi_no_grupo_07.services.impl;
 
 import __tpa_mi_no_grupo_07.models.dtos.input.HechoInputDTO;
-import __tpa_mi_no_grupo_07.models.entities.Coleccion.*;
 import __tpa_mi_no_grupo_07.models.entities.Fuentes.Fuente;
 import __tpa_mi_no_grupo_07.models.repository.ICategoriaRepository;
 import __tpa_mi_no_grupo_07.models.repository.IHechoRepository;
-import __tpa_mi_no_grupo_07.models.repository.impl.CategoriaRepository;
 import __tpa_mi_no_grupo_07.services.IHechoService;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 

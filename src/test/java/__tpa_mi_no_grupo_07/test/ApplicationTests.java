@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import __tpa_mi_no_grupo_07.models.entities.Fuentes.*;
-import __tpa_mi_no_grupo_07.models.entities.Coleccion.*;
 import __tpa_mi_no_grupo_07.services.impl.FuenteService;
 import java.util.concurrent.atomic.AtomicLong;
 

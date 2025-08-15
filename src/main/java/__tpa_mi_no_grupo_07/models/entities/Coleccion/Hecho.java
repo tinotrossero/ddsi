@@ -1,10 +1,10 @@
 package __tpa_mi_no_grupo_07.models.entities.Coleccion;
 
-import __tpa_mi_no_grupo_07.models.entities.Fuentes.Fuente;
+
 import lombok.Getter;
 import lombok.Setter;
+import org.Agregador.models.entities.Coleccion.Ubicacion;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +19,7 @@ public class Hecho {
     private String contenidoMultimedia; //mm como queda esta variable;
     private LocalDateTime fechaDelHecho;
     private LocalDateTime fechaDeCarga;
-    private Fuente fuente;
+    private TipoFuente tipoFuente;
     private Ubicacion ubicacion;
     private TipoOrigen origen;
     private Boolean eliminado ;
@@ -28,14 +28,14 @@ public class Hecho {
     private Boolean procesado;
 
 
-    public Hecho(Long id, String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, TipoOrigen origen, LocalDateTime fechaDelHecho, LocalDateTime fechaDeCarga, Fuente fuente) {
+    public Hecho(Long id, String titulo, String descripcion, Categoria categoria, Ubicacion ubicacion, TipoOrigen origen, LocalDateTime fechaDelHecho, LocalDateTime fechaDeCarga, TipoFuente tipoFuente) {
         this.id = id;
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.categoria = categoria;
         this.ubicacion = ubicacion;
         this.fechaDelHecho = fechaDelHecho;
-        this.fuente = fuente;
+        this.tipoFuente = tipoFuente;
         this.fechaDeCarga = fechaDeCarga;
         this.origen = origen; 
         this.etiqueta = new ArrayList<>();
@@ -53,7 +53,6 @@ public class Hecho {
         this.fechaDeCarga = LocalDateTime.now();
         this.origen = origen; 
         this.etiqueta = new ArrayList<>();
-       // this.fuente = fuente;
         this.fechaActualizacion = fechaDeCarga;
         this.eliminado = false;
         this.procesado = false;
@@ -68,7 +67,6 @@ public class Hecho {
         this.fechaDeCarga = LocalDateTime.now();
         this.origen = origen;
         this.etiqueta = new ArrayList<>();
-        this.fuente = fuente;
         this.fechaActualizacion = fechaDeCarga;
         this.eliminado = false;
         this.procesado = false;

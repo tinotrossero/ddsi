@@ -2,7 +2,6 @@ package __tpa_mi_no_grupo_07.models.entities.SolicitudDeEliminacion;
 
 import __tpa_mi_no_grupo_07.models.entities.Coleccion.Hecho;
 import __tpa_mi_no_grupo_07.models.entities.Usuario.Administrador;
-import __tpa_mi_no_grupo_07.models.entities.Usuario.Contribuyente;
 import lombok.Getter;
 import lombok.Setter;
 
