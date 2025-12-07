@@ -2,11 +2,13 @@ package org.Agregador.models.entities.CriteriosPertenencia;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 import org.Agregador.models.entities.Coleccion.Hecho;
 
 import java.util.List;
 
 @Getter
+@Setter
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @Table(name = "criterio_de_pertenencia")

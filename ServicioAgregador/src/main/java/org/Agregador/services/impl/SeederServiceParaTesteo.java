@@ -64,11 +64,13 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
         LocalDateTime fecha_inicial_2 = LocalDateTime.parse("2025-01-01T00:00:00");
         LocalDateTime fecha_final_2 = LocalDateTime.parse("2025-12-31T23:59:59");
         CriterioFecha criterioFecha_2 = new CriterioFecha(fecha_inicial_2, fecha_final_2);
+        criterioFecha_2.setDescripcion("Fecha en 2025");
         criterioDePertenenciaRepository.save(criterioFecha_2);
 
         LocalDateTime fecha_inicial = LocalDateTime.parse("2007-01-01T00:00:00");
         LocalDateTime fecha_final = LocalDateTime.parse("2007-12-31T23:59:59");
         CriterioFecha criterioFecha = new CriterioFecha(fecha_inicial, fecha_final);
+        criterioFecha.setDescripcion("Fecha en 2007");
         criterioDePertenenciaRepository.save(criterioFecha);
 // //
 //
@@ -106,10 +108,10 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
 
 
         //ESTO ES FUNDAMENTAL PARA Q SE PRECARGUEN LAS FUNETES ESTATICAS Q ESTAN YA EN LA SCARPETAS
-        // NombreFuenteDTO desastre_nat_csv = new NombreFuenteDTO("desastres_naturales_argentina.csv", "ESTATICA");
-        // NombreFuenteDTO desastre_proxy_csv = new NombreFuenteDTO("este_titulo_no_deberia_llegar.csv", "PROXY");
-        // NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
-        // fuenteService.cargarFuentes(List.of(desastre_nat_csv, desastre_proxy_csv, desastre_sanitario_csv));
+         NombreFuenteDTO desastre_nat_csv = new NombreFuenteDTO("desastres_naturales_argentina.csv", "ESTATICA");
+         NombreFuenteDTO desastre_proxy_csv = new NombreFuenteDTO("este_titulo_no_deberia_llegar.csv", "PROXY");
+         NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
+         fuenteService.cargarFuentes(List.of(desastre_nat_csv, desastre_proxy_csv, desastre_sanitario_csv));
 
     }
 
