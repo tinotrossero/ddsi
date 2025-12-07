@@ -30,13 +30,21 @@ public class SolicitudController {
     private final HechoService hechoService;
     private final SolicitudEliminacionService solicitudEliminacionService;
 
-    @GetMapping("/navegar-solicitudes")
+    @GetMapping("/navegar-solicitudes-eliminacion")
     @PreAuthorize("hasRole('ADMIN')")
     public String navegarSolicitudes(Model model) {
         List<SolicitudEliminacionDTO> solicitudes = solicitudEliminacionService.obtenerSolicitudesPendientes().block();
         model.addAttribute("solicitudes", solicitudes != null ? solicitudes : List.of());
         return "admin/SolicitudesPendientes";
     }
+
+//    @GetMapping("/navegar-solicitudes-edicion")
+//    @PreAuthorize("hasRole('ADMIN')")
+//    public String navegarSolicitudesEdicion(Model model) {
+//        List<SolicitudEliminacionDTO> solicitudes = solicitudEliminacionService.obtenerSolicitudesPendientes().block();
+//        model.addAttribute("solicitudes", solicitudes != null ? solicitudes : List.of());
+//        return "admin/SolicitudesPendientes";
+//    }
 
     @GetMapping("/{idHecho}")
     public Mono<String> visualizarFormularioEliminacion(@PathVariable Long idHecho, Model model) {

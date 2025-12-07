@@ -22,7 +22,7 @@ public class SeederTesteo implements ISeederTesteo {
     public void init() {
 
         String ruta = "desastres_naturales.csv";
-        fuenteService.cargarFuente(ruta);
+        fuenteService.cargarFuente("Desastres Naturales",ruta);
         Fuente desastresNaturalesCSV = fuenteRepository.findFuenteByRuta(ruta);
         System.out.println("EL ID DE ESTA FUENTE ES: " +  desastresNaturalesCSV.getId());
         adapterImportadorCSV.importarFuente(desastresNaturalesCSV);

@@ -3,9 +3,13 @@
       th:replace="~{layout/base :: html}">
 <head>
     <meta charset="UTF-8">
-    <title th:text="'Solicitudes Pendientes - Meta Mapa'">Solicitudes Pendientes - Meta Mapa</title>
-    <!--    <link rel="stylesheet" th:href="@{/css/SolicitudesPendientes.css}">-->
-    <link rel="stylesheet" href="../../static/css/SolicitudesPendientes.css"> <!-- CAMBIAR A DINAMICO CUANDO PROBEMOS CON SPRINGBOOT -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Solicitudes de Eliminación - Meta Mapa'">
+        Solicitudes de Eliminación - Meta Mapa
+    </title>
+
+    <!-- CSS DINÁMICO EN SPRINGBOOT -->
+    <link rel="stylesheet" th:href="@{/css/SolicitudesEliminacion.css}">
 </head>
 
 <body>
@@ -13,41 +17,121 @@
     <div th:fragment="contenido">
         <div class="requests-container">
             <div class="requests-content">
+
+                <!-- HEADER -->
                 <div class="requests-header">
-                    <h2 class="requests-title">Solicitudes Pendientes</h2>
-                    <p class="requests-subtitle">Gestiona las solicitudes de contribución pendientes de revisión</p>
+                    <h2 class="requests-title">Solicitudes de Eliminación</h2>
+                    <p class="requests-subtitle">
+                        Gestioná las solicitudes de eliminación de hechos que están pendientes de tu revisión.
+                    </p>
                 </div>
 
                 <div class="separator"></div>
 
-                <!-- Mensaje cuando no hay solicitudes -->
+                <!-- SIN SOLICITUDES -->
                 <div th:if="${#lists.isEmpty(solicitudes)}" class="no-requests-message">
                     <i class="fas fa-check-circle"></i>
                     <h3>No hay solicitudes pendientes</h3>
-                    <p>Todas las solicitudes han sido revisadas. ¡Buen trabajo!</p>
+                    <p>No tenés solicitudes de eliminación asignadas en este momento.</p>
                 </div>
 
-                <!-- Lista de solicitudes (solo se muestra si hay solicitudes) -->
+                <!-- LISTA DE SOLICITUDES (SIN PAGINACIÓN) -->
                 <div th:unless="${#lists.isEmpty(solicitudes)}" class="requests-list">
-                    <div th:each="solicitud : ${solicitudes}" class="request-card">
+
+                    <div th:each="solicitud : ${solicitudes}"
+                         class="request-card">
+
                         <div class="request-info">
-                            <h3 class="request-title">
-                                Solicitud #<span th:text="${solicitud.id}">ID</span> -
-                                Usuario: <span th:text="${solicitud.nombreUsuario}">Usuario</span>
-                            </h3>
-                            <p class="request-detail">
-                                <strong>Hecho:</strong> <span th:text="${solicitud.tituloHecho != null ? solicitud.tituloHecho : 'ID: ' + solicitud.idHecho}">Título del hecho</span><br/>
-                                <span th:text="${solicitud.descripcion}">Descripción de la solicitud</span>
+                            <!-- Encabezado de la solicitud -->
+                            <div class="request-header-line">
+                                <h3 class="request-title">
+                                    Solicitud #<span th:text="${solicitud.id}">ID</span>
+                                </h3>
+                                <span class="request-type-badge">
+                                    <i class="fas fa-trash-alt"></i> Eliminación de hecho
+                                </span>
+                            </div>
+
+                            <!-- Meta: usuario -->
+                            <p class="request-meta-top">
+                                <span class="request-user">
+                                    <i class="fas fa-user"></i>
+                                    Solicitada por:
+                                    <strong th:text="${solicitud.nombreUsuario}">Usuario</strong>
+                                </span>
                             </p>
-                            <div class="request-meta">
-                                <span class="request-type">Eliminación</span>
+
+                            <!-- Resumen del hecho -->
+                            <div class="fact-summary">
+                                <p class="fact-summary-title">
+                                    <strong>Hecho:</strong>
+                                    <span th:text="${solicitud.tituloHecho != null ?
+                                                   solicitud.tituloHecho :
+                                                   'ID Hecho: ' + solicitud.idHecho}">
+                                        Título del hecho o ID
+                                    </span>
+                                </p>
+                            </div>
+
+                            <!-- Motivo / descripción de la solicitud -->
+                            <div class="request-reason">
+                                <h4 class="request-reason-title">
+                                    <i class="fas fa-exclamation-circle"></i> Motivo de la solicitud
+                                </h4>
+                                <p class="request-reason-text">
+                                    <span th:text="${solicitud.descripcion}">
+                                        Texto del motivo o descripción de la solicitud de eliminación...
+                                    </span>
+                                </p>
                             </div>
                         </div>
-                        <button class="manage-btn" th:onclick="'location.href=\'/solicitudes/' + ${solicitud.id} + '/gestionar\''">
-                            <i class="fas fa-cog"></i> Gestionar Solicitud
-                        </button>
-                    </div>
-                </div>
+
+                        <!-- Acciones -->
+                        <div class="request-actions">
+                            <!-- Ver detalle del hecho -->
+                            <button class="btn btn-secondary view-detail-btn"
+                                    th:if="${solicitud.idHecho != null}"
+                                    th:attr="onclick=|location.href='/hechos/${solicitud.idHecho}'|">
+                                <i class="fas fa-info-circle"></i> Ver detalle del hecho
+                            </button>
+
+                            <div class="request-actions-right">
+                                <!-- Aceptar -->
+                                <form th:action="@{'/admin/solicitudes/eliminacion/' + ${solicitud.id} + '/aceptar'}"
+                                      method="post"
+                                      class="inline-form">
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}"/>
+                                    <button type="submit"
+                                            class="btn btn-primary accept-btn"
+                                            onclick="return confirm('¿Confirmás aceptar la solicitud y eliminar el hecho?');">
+                                        <i class="fas fa-check"></i> Aceptar
+                                    </button>
+                                </form>
+
+                                <!-- Rechazar -->
+                                <form th:action="@{'/admin/solicitudes/eliminacion/' + ${solicitud.id} + '/rechazar'}"
+                                      method="post"
+                                      class="inline-form">
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}"/>
+                                    <button type="submit"
+                                            class="btn btn-danger reject-btn"
+                                            onclick="return confirm('¿Confirmás rechazar esta solicitud de eliminación?');">
+                                        <i class="fas fa-times"></i> Rechazar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div> <!-- /request-card -->
+
+                </div> <!-- /requests-list -->
+
+                <!-- IMPORTANTE: NO HAY PAGINACIÓN ACÁ -->
+
             </div>
         </div>
     </div>

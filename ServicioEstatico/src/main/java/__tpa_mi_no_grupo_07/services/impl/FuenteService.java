@@ -18,6 +18,7 @@ import java.util.Properties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
 
 
@@ -46,8 +47,22 @@ public class FuenteService implements IFuenteService{
     }
 
     @Override
-    public Long cargarFuente(String nombre){
-        Fuente fuente = new Fuente(nombre, nombre);
+    public String persistirArchivoFuente(MultipartFile file){
+         String baseCsvDir = System.getProperty("user.dir") + "/ServicioEstatico/src/main/resources/csv/";
+            try {
+                file.transferTo(new java.io.File(baseCsvDir + file.getOriginalFilename()));
+                return baseCsvDir + file.getOriginalFilename();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            return null;
+        
+    }
+
+    @Override
+    public Long cargarFuente(String nombreFuente, String rutaArchivo) {
+        //TODO AGREGAR IF DE SI NO ESTA CARGADA
+        Fuente fuente = new Fuente(nombreFuente, rutaArchivo);
         fuente.setImportadorAdapter(new AdapterImportadorCSV());
 
         Fuente fuenteGuardada = fuenteRepository.save(fuente);
@@ -67,7 +82,7 @@ public class FuenteService implements IFuenteService{
     public List<Long> cargarFuentes(List<RutaDTO> rutas) {
         String baseCsvDir = System.getProperty("user.dir") + "/ServicioEstatico/src/main/resources/csv/";
         return rutas.stream()
-            .map(ruta -> this.cargarFuente(baseCsvDir + ruta.getNombre()))
+            .map(ruta -> this.cargarFuente(ruta.getNombre(),baseCsvDir + ruta.getNombre()))
             .toList();
     }
 
