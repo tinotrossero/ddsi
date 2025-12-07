@@ -22,6 +22,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -81,17 +82,28 @@ public class HechoService implements IHechoService {
 
     public Page<Hecho> paginarHechos(Integer page, Integer size, QueryParamsHechoInputDTO params ){
         Pageable pageable = PageRequest.of(page, size);
+        LocalDateTime fechaDesde;
+        LocalDateTime fechaHasta;
 
         String categoria = normalizador.normalizarONull(params.getCategoria());
         String provincia = normalizador.normalizarONull(params.getProvincia());
         String fuente = params.getFuente();
+        if(params.getFecha_acontecimiento_desde() != null){
+            fechaDesde = LocalDateTime.parse(params.getFecha_acontecimiento_desde());
+            fechaHasta = LocalDateTime.parse(params.getFecha_acontecimiento_hasta());
+        }
+        else{
+            fechaDesde = null;
+            fechaHasta = null;
+        }
+
 
         return hechoRepository.filtrarPorParametros(
                 categoria,
                 params.getFecha_reporte_desde(),
                 params.getFecha_reporte_hasta(),
-                params.getFecha_acontecimiento_desde(),
-                params.getFecha_acontecimiento_hasta(),
+                fechaDesde,
+                fechaHasta,
                 provincia,
                 fuente,
                 pageable

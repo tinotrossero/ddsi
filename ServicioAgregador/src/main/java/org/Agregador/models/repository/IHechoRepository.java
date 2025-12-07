@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,11 +43,10 @@ public interface IHechoRepository extends JpaRepository<Hecho, Long> {
      @Transactional
      @Query("UPDATE Hecho h SET h.eliminado = true WHERE h.idExterno = :idExterno AND h.fuente.tipoFuente = org.Agregador.models.entities.Coleccion.TipoFuente.DINAMICA")
      void borrarPorIdDinamico(Long idExterno);
-
     @Query("""
-    SELECT h 
+    SELECT h
     FROM Hecho h
-    JOIN fuente f ON h.fuente.id = f.id
+    JOIN Fuente f ON h.fuente.id = f.id
     WHERE (:categoria IS NULL OR UPPER(h.categoria.tipo) = :categoria)
       AND (:fechaReporteDesde IS NULL OR h.fechaDeCarga >= :fechaReporteDesde)
       AND (:fechaReporteHasta IS NULL OR h.fechaDeCarga <= :fechaReporteHasta)
@@ -59,8 +59,8 @@ public interface IHechoRepository extends JpaRepository<Hecho, Long> {
             String categoria,
             String fechaReporteDesde,
             String fechaReporteHasta,
-            String fechaAcontecimientoDesde,
-            String fechaAcontecimientoHasta,
+            LocalDateTime fechaAcontecimientoDesde,
+            LocalDateTime fechaAcontecimientoHasta,
             String provincia,
             String fuente,
             Pageable pageable
