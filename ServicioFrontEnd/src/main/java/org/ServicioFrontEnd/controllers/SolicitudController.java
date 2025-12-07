@@ -137,6 +137,62 @@ public class SolicitudController {
 
 
     /// ADMIN
-    // Mostrar Solicitudes
-    // Mostrar 1 solicitud (Aceptar o rechazar solicitud de eliminaicon)
+    // --- ADMIN: ACEPTAR / RECHAZAR SOLICITUD DE ELIMINACIÓN ---
+
+    @PostMapping("/eliminacion/{id}/aceptar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String aceptarSolicitudEliminacion(@PathVariable("id") Long solicitudId,
+                                              RedirectAttributes redirectAttributes) {
+
+        try {
+            // Llamás al backend para aceptar la solicitud
+            solicitudEliminacionService.aceptarSolicitudEliminacion(solicitudId).block();
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "La solicitud de eliminación #" + solicitudId + " fue aceptada y el hecho se eliminó correctamente."
+            );
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error al aceptar la solicitud #" + solicitudId + ": " + e.getMessage()
+            );
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error interno al aceptar la solicitud #" + solicitudId
+            );
+        }
+
+        return "redirect:/solicitudes/navegar-solicitudes-eliminacion";
+    }
+
+    @PostMapping("/eliminacion/{id}/rechazar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String rechazarSolicitudEliminacion(@PathVariable("id") Long solicitudId,
+                                               RedirectAttributes redirectAttributes) {
+
+        try {
+            // Llamás al backend para rechazar la solicitud
+            solicitudEliminacionService.rechazarSolicitudEliminacion(solicitudId).block();
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "La solicitud de eliminación #" + solicitudId + " fue rechazada."
+            );
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error al rechazar la solicitud #" + solicitudId + ": " + e.getMessage()
+            );
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error interno al rechazar la solicitud #" + solicitudId
+            );
+        }
+
+        return "redirect:/solicitudes/navegar-solicitudes-eliminacion";
+    }
+
 }

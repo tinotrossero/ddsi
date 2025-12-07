@@ -8,7 +8,7 @@
         Solicitudes de Eliminación - Meta Mapa
     </title>
 
-    <!-- CSS DINÁMICO EN SPRINGBOOT -->
+    <!-- CSS DINÁMICO -->
     <link rel="stylesheet" th:href="@{/css/SolicitudesEliminacion.css}">
 </head>
 
@@ -17,6 +17,14 @@
     <div th:fragment="contenido">
         <div class="requests-container">
             <div class="requests-content">
+
+                <!-- MENSAJES FLASH -->
+                <div th:if="${mensajeExito != null}" class="alert alert-success">
+                    <span th:text="${mensajeExito}">Acción realizada correctamente.</span>
+                </div>
+                <div th:if="${mensajeError != null}" class="alert alert-error">
+                    <span th:text="${mensajeError}">Ocurrió un error.</span>
+                </div>
 
                 <!-- HEADER -->
                 <div class="requests-header">
@@ -42,7 +50,8 @@
                          class="request-card">
 
                         <div class="request-info">
-                            <!-- Encabezado de la solicitud -->
+
+                            <!-- Encabezado -->
                             <div class="request-header-line">
                                 <h3 class="request-title">
                                     Solicitud #<span th:text="${solicitud.id}">ID</span>
@@ -86,8 +95,9 @@
                             </div>
                         </div>
 
-                        <!-- Acciones -->
+                        <!-- ACCIONES -->
                         <div class="request-actions">
+
                             <!-- Ver detalle del hecho -->
                             <button class="btn btn-secondary view-detail-btn"
                                     th:if="${solicitud.idHecho != null}"
@@ -96,13 +106,18 @@
                             </button>
 
                             <div class="request-actions-right">
-                                <!-- Aceptar -->
-                                <form th:action="@{'/admin/solicitudes/eliminacion/' + ${solicitud.id} + '/aceptar'}"
+
+                                <!-- ACEPTAR -->
+                                <form th:action="@{'/solicitudes/eliminacion/' + ${solicitud.id} + '/aceptar'}"
                                       method="post"
                                       class="inline-form">
-                                    <input type="hidden"
-                                           th:name="${_csrf.parameterName}"
-                                           th:value="${_csrf.token}"/>
+
+                                    <th:block th:if="${_csrf != null}">
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}"/>
+                                    </th:block>
+
                                     <button type="submit"
                                             class="btn btn-primary accept-btn"
                                             onclick="return confirm('¿Confirmás aceptar la solicitud y eliminar el hecho?');">
@@ -110,13 +125,17 @@
                                     </button>
                                 </form>
 
-                                <!-- Rechazar -->
-                                <form th:action="@{'/admin/solicitudes/eliminacion/' + ${solicitud.id} + '/rechazar'}"
+                                <!-- RECHAZAR -->
+                                <form th:action="@{'/solicitudes/eliminacion/' + ${solicitud.id} + '/rechazar'}"
                                       method="post"
                                       class="inline-form">
-                                    <input type="hidden"
-                                           th:name="${_csrf.parameterName}"
-                                           th:value="${_csrf.token}"/>
+
+                                    <th:block th:if="${_csrf != null}">
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}"/>
+                                    </th:block>
+
                                     <button type="submit"
                                             class="btn btn-danger reject-btn"
                                             onclick="return confirm('¿Confirmás rechazar esta solicitud de eliminación?');">
@@ -129,8 +148,6 @@
                     </div> <!-- /request-card -->
 
                 </div> <!-- /requests-list -->
-
-                <!-- IMPORTANTE: NO HAY PAGINACIÓN ACÁ -->
 
             </div>
         </div>

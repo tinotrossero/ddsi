@@ -140,16 +140,21 @@ public class AgregadorControllerAdministrativo {
         return dto;
     }
 
-    @PostMapping("/solicitudes/{identificador}/aceptar")
-    public void aceptarSolicitud(
-            @PathVariable("identificador") String idSolicitud){
-        serviceSolicitudEliminacion.aceptarSolicitud(Long.valueOf(idSolicitud));
+
+
+    @PostMapping("/api/admin/solicitudes/eliminacion/{id}/aceptar")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public void aceptarSolicitudEliminacion(@PathVariable("id") Long idSolicitud) {
+        serviceSolicitudEliminacion.aceptarSolicitud(idSolicitud);
     }
-    @PostMapping("/solicitudes/{identificador}/rechazar")
-    public void rechazarSolicitud(
-            @PathVariable("identificador") String idSolicitud){
-        serviceSolicitudEliminacion.rechazarSolicitud(Long.valueOf(idSolicitud));
+
+    @PostMapping("/api/admin/solicitudes/eliminacion/{id}/rechazar")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public void rechazarSolicitudEliminacion(@PathVariable("id") Long idSolicitud) {
+        serviceSolicitudEliminacion.rechazarSolicitud(idSolicitud);
     }
+
+
 
     @PreAuthorize("hasAuthority('PERMISSION_CREAR_COLECCION')")
     @GetMapping("/criterio-de-pertenencia")

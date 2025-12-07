@@ -39,4 +39,27 @@ public class SolicitudEliminacionService {
     }
 
 
+
+
+    public Mono<Void> aceptarSolicitudEliminacion(Long solicitudId) {
+        return solicitudWebClient
+                .post()
+                .uri("/api/admin/solicitudes/eliminacion/{id}/aceptar", solicitudId)
+                .header("Authorization", "Bearer " + getTokenService.getAccessToken("accessToken"))
+                .retrieve()
+                .toBodilessEntity()
+                .then();
+    }
+
+    public Mono<Void> rechazarSolicitudEliminacion(Long solicitudId) {
+        return solicitudWebClient
+                .post()
+                .uri("/api/admin/solicitudes/eliminacion/{id}/rechazar", solicitudId)
+                .header("Authorization", "Bearer " + getTokenService.getAccessToken("accessToken"))
+                .retrieve()
+                .toBodilessEntity()
+                .then();
+    }
+
+
 }
