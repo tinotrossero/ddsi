@@ -185,6 +185,8 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public List<ColeccionOutputDTO> devuelveColeccionesDisponibles(){
+        System.out.println(">>> [BACK] Llego al service pedido de colecciones ");
+        System.out.println(">>> [BACK] cantidad de colecciones disponibles: " + coleccionesRepository.findAll().size());
         return coleccionesRepository.findAll().stream().map(this::coleccionToDTO).toList();
     }
 

@@ -1,122 +1,125 @@
-//package org.Agregador.services.impl;
+package org.Agregador.services.impl;
+
+import org.Agregador.models.dtos.input.NombreFuenteDTO;
+import org.Agregador.models.entities.Coleccion.Categoria;
+import org.Agregador.models.entities.Coleccion.Coleccion;
+import org.Agregador.models.entities.Coleccion.Fuente;
+import org.Agregador.models.entities.Coleccion.TipoFuente;
+import org.Agregador.models.entities.CriteriosPertenencia.CriterioCategoria;
+import org.Agregador.models.entities.CriteriosPertenencia.CriterioCompuesto;
+import org.Agregador.models.entities.CriteriosPertenencia.CriterioFecha;
+import org.Agregador.models.repository.*;
+import org.Agregador.services.IFuenteService;
+import org.Agregador.services.ISeederParaTesteo;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRunner {
+    @Autowired
+    private IColeccionesRepository coleccionesRepository;
+    @Autowired
+    private IFuenteRepository fuenteRepository;
+    @Autowired
+    private IHechoRepository hechoRepository;
+    @Autowired
+    private ICriterioDePertenenciaRepository criterioDePertenenciaRepository;
+    @Autowired
+    private ICategoriaRepository categoriaRepository;
+    @Autowired
+    private IFuenteService fuenteService;
+//    @org.springframework.beans.factory.annotation.Value("${app.seeder.limpiar_bd}")
+//    private boolean limpiar_bd;
+
+    @Override
+    public void init() {
+
+//        if (limpiar_bd) {
+//            System.out.println(">>> SEEDER: Limpiando base de datos...");
 //
-//import org.Agregador.models.dtos.input.NombreFuenteDTO;
-//import org.Agregador.models.entities.Coleccion.Categoria;
-//import org.Agregador.models.entities.Coleccion.Coleccion;
-//import org.Agregador.models.entities.Coleccion.Fuente;
-//import org.Agregador.models.entities.Coleccion.TipoFuente;
-//import org.Agregador.models.entities.CriteriosPertenencia.CriterioCategoria;
-//import org.Agregador.models.entities.CriteriosPertenencia.CriterioCompuesto;
-//import org.Agregador.models.entities.CriteriosPertenencia.CriterioFecha;
-//import org.Agregador.models.repository.*;
-//import org.Agregador.services.IFuenteService;
-//import org.Agregador.services.ISeederParaTesteo;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.boot.CommandLineRunner;
-//import org.springframework.stereotype.Service;
+//            coleccionesRepository.deleteAll();
+//            hechoRepository.deleteAll();
+//            fuenteRepository.deleteAll();
+//            criterioDePertenenciaRepository.deleteAll();
+//            categoriaRepository.deleteAll();
+//            System.out.println(">>> SEEDER: Base de datos limpiada");
+//        }
+
+//        // 1. Guardar categorías primero
+//        Categoria incendio = new Categoria("INCENDIO");
+//        Categoria rafagas = new Categoria("RAFAGAS DE MAS DE 100 KM/H");
+//        categoriaRepository.saveAll(List.of(incendio, rafagas));
+//        System.out.println("EL ID DE LA CATEGORÍA RAFAGAS ES: " + rafagas.getId());
 //
-//import java.time.LocalDateTime;
-//import java.util.List;
+//        // 2. Crear fuentes (se guardarán automáticamente por cascade al guardar las colecciones)
+//        Fuente desastres_naturales_csv = new Fuente(TipoFuente.ESTATICA, "desastres_naturales_argentina.csv");
+//        Fuente desastres_sanitarios_csv = new Fuente(TipoFuente.ESTATICA, "desastres_sanitarios_contaminacion_argentina.csv");
+//        Fuente fuente_dinamica = new Fuente(TipoFuente.DINAMICA);
 //
-//@Service
-//public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRunner {
-//    @Autowired
-//    private IColeccionesRepository coleccionesRepository;
-//    @Autowired
-//    private IFuenteRepository fuenteRepository;
-//    @Autowired
-//    private IHechoRepository hechoRepository;
-//    @Autowired
-//    private ICriterioDePertenenciaRepository criterioDePertenenciaRepository;
-//    @Autowired
-//    private ICategoriaRepository categoriaRepository;
-//    @Autowired
-//    private IFuenteService fuenteService;
-////    @org.springframework.beans.factory.annotation.Value("${app.seeder.limpiar_bd}")
-////    private boolean limpiar_bd;
-//
-//    @Override
-//    public void init() {
-//
-////        if (limpiar_bd) {
-////            System.out.println(">>> SEEDER: Limpiando base de datos...");
-////
-////            coleccionesRepository.deleteAll();
-////            hechoRepository.deleteAll();
-////            fuenteRepository.deleteAll();
-////            criterioDePertenenciaRepository.deleteAll();
-////            categoriaRepository.deleteAll();
-////            System.out.println(">>> SEEDER: Base de datos limpiada");
-////        }
-//
-////        // 1. Guardar categorías primero
-////        Categoria incendio = new Categoria("INCENDIO");
-////        Categoria rafagas = new Categoria("RAFAGAS DE MAS DE 100 KM/H");
-////        categoriaRepository.saveAll(List.of(incendio, rafagas));
-////        System.out.println("EL ID DE LA CATEGORÍA RAFAGAS ES: " + rafagas.getId());
-////
-////        // 2. Crear fuentes (se guardarán automáticamente por cascade al guardar las colecciones)
-////        Fuente desastres_naturales_csv = new Fuente(TipoFuente.ESTATICA, "desastres_naturales_argentina.csv");
-////        Fuente desastres_sanitarios_csv = new Fuente(TipoFuente.ESTATICA, "desastres_sanitarios_contaminacion_argentina.csv");
-////        Fuente fuente_dinamica = new Fuente(TipoFuente.DINAMICA);
-////
-////        // 3. Crear criterios
-//        LocalDateTime fecha_inicial_2 = LocalDateTime.parse("2025-01-01T00:00:00");
-//        LocalDateTime fecha_final_2 = LocalDateTime.parse("2025-12-31T23:59:59");
-//        CriterioFecha criterioFecha_2 = new CriterioFecha(fecha_inicial_2, fecha_final_2);
-//        criterioFecha_2.setDescripcion("Fecha en 2025");
-//        criterioDePertenenciaRepository.save(criterioFecha_2);
-//
-//        LocalDateTime fecha_inicial = LocalDateTime.parse("2007-01-01T00:00:00");
-//        LocalDateTime fecha_final = LocalDateTime.parse("2007-12-31T23:59:59");
-//        CriterioFecha criterioFecha = new CriterioFecha(fecha_inicial, fecha_final);
-//        criterioFecha.setDescripcion("Fecha en 2007");
-//        criterioDePertenenciaRepository.save(criterioFecha);
-//// //
-////
-////        CriterioCompuesto criterioCompuesto = new CriterioCompuesto();
-////        criterioCompuesto.addCriterio(criterioCategoria);
-////        criterioCompuesto.addCriterio(criterioFecha);
-////
-//    //    criterioDePertenenciaRepository.saveAll(List.of(criterioFecha, criterioFecha_2));
-////
-////        // 4. Crear colecciones y agregar fuentes
-////        Coleccion coleccionUno = new Coleccion("Hechos- 2007", "Contiene todo tipo de hechos ocurridos en 2007 a nivel nacional", criterioFecha);
-////        coleccionUno.agregarFuente(desastres_naturales_csv);
-////        coleccionUno.agregarFuente(desastres_sanitarios_csv);
-////
-////        Coleccion coleccionDos = new Coleccion("RAFAGAS", "Contiene hechos historicos catalogados bajo la categoria 'RAFAGAS...'", criterioCategoria);
-////        coleccionDos.agregarFuente(desastres_naturales_csv);
-////
-////        Coleccion coleccionTres = new Coleccion("RAFAGAS 2", "Contiene hechos historicos catalogados bajo la categoria 'RAFAGAS...'", criterioCategoria);
-////        // Como no se agregó la fuente esta colección debería terminar vacía
-////        coleccionUno.agregarFuente(desastres_sanitarios_csv);
-////
-////        Coleccion coleccionCuatro = new Coleccion("Rafagas en 2007.", "Contiene Vendavales ocurridos en el anio 2010", criterioCompuesto);
-////        coleccionCuatro.agregarFuente(desastres_naturales_csv);
-////
-////        Coleccion coleccionCinco = new Coleccion("Hechos- 2025", "Contiene todo tipo de hechos ocurridos en 2025 a nivel nacional", criterioFecha_2);
-////        coleccionCinco.agregarFuente(fuente_dinamica);
-////
-////        Coleccion coleccionSeis = new Coleccion("Incendio - 2025", "Contiene todo tipo de hechos ocurridos en 2025 a nivel nacional", criterioCategoria_incendio);
-////        coleccionSeis.agregarFuente(fuente_dinamica);
-////
-////        // 5. Guardar colecciones
-////        coleccionesRepository.saveAll(List.of(coleccionUno, coleccionDos, coleccionTres, coleccionCuatro, coleccionCinco, coleccionSeis));
+//        // 3. Crear criterios
+        LocalDateTime fecha_inicial_2 = LocalDateTime.parse("2025-01-01T00:00:00");
+        LocalDateTime fecha_final_2 = LocalDateTime.parse("2025-12-31T23:59:59");
+        CriterioFecha criterioFecha_2 = new CriterioFecha(fecha_inicial_2, fecha_final_2);
+        criterioFecha_2.aniadirDescripcion();
+        criterioDePertenenciaRepository.save(criterioFecha_2);
+
+        LocalDateTime fecha_inicial = LocalDateTime.parse("2007-01-01T00:00:00");
+        LocalDateTime fecha_final = LocalDateTime.parse("2007-12-31T23:59:59");
+        CriterioFecha criterioFecha = new CriterioFecha(fecha_inicial, fecha_final);
+        criterioFecha.aniadirDescripcion();
+        criterioDePertenenciaRepository.save(criterioFecha);
 //
 //
+//        CriterioCompuesto criterioCompuesto = new CriterioCompuesto();
+//        criterioCompuesto.addCriterio(criterioCategoria);
+//        criterioCompuesto.addCriterio(criterioFecha);
 //
+    //    criterioDePertenenciaRepository.saveAll(List.of(criterioFecha, criterioFecha_2));
 //
-//        //ESTO ES FUNDAMENTAL PARA Q SE PRECARGUEN LAS FUNETES ESTATICAS Q ESTAN YA EN LA SCARPETAS
+//        // 4. Crear colecciones y agregar fuentes
+//        Coleccion coleccionUno = new Coleccion("Hechos- 2007", "Contiene todo tipo de hechos ocurridos en 2007 a nivel nacional", criterioFecha);
+//        coleccionUno.agregarFuente(desastres_naturales_csv);
+//        coleccionUno.agregarFuente(desastres_sanitarios_csv);
+//
+//        Coleccion coleccionDos = new Coleccion("RAFAGAS", "Contiene hechos historicos catalogados bajo la categoria 'RAFAGAS...'", criterioCategoria);
+//        coleccionDos.agregarFuente(desastres_naturales_csv);
+//
+//        Coleccion coleccionTres = new Coleccion("RAFAGAS 2", "Contiene hechos historicos catalogados bajo la categoria 'RAFAGAS...'", criterioCategoria);
+//        // Como no se agregó la fuente esta colección debería terminar vacía
+//        coleccionUno.agregarFuente(desastres_sanitarios_csv);
+//
+//        Coleccion coleccionCuatro = new Coleccion("Rafagas en 2007.", "Contiene Vendavales ocurridos en el anio 2010", criterioCompuesto);
+//        coleccionCuatro.agregarFuente(desastres_naturales_csv);
+//
+//        Coleccion coleccionCinco = new Coleccion("Hechos- 2025", "Contiene todo tipo de hechos ocurridos en 2025 a nivel nacional", criterioFecha_2);
+//        coleccionCinco.agregarFuente(fuente_dinamica);
+//        coleccionesRepository.save(coleccionCinco);
+
+//        Coleccion coleccionSeis = new Coleccion("Incendio - 2025", "Contiene todo tipo de hechos ocurridos en 2025 a nivel nacional", criterioCategoria_incendio);
+//        coleccionSeis.agregarFuente(fuente_dinamica);
+
+
+//
+//        // 5. Guardar colecciones
+//        coleccionesRepository.saveAll(List.of(coleccionUno, coleccionDos, coleccionTres, coleccionCuatro, coleccionCinco, coleccionSeis));
+
+
+
+
+        //ESTO ES FUNDAMENTAL PARA Q SE PRECARGUEN LAS FUNETES ESTATICAS Q ESTAN YA EN LA SCARPETAS
 //         NombreFuenteDTO desastre_nat_csv = new NombreFuenteDTO("desastres_naturales_argentina.csv", "ESTATICA");
 //         NombreFuenteDTO desastre_proxy_csv = new NombreFuenteDTO("este_titulo_no_deberia_llegar.csv", "PROXY");
 //         NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
 //         fuenteService.cargarFuentes(List.of(desastre_nat_csv, desastre_proxy_csv, desastre_sanitario_csv));
-//
-//    }
-//
-//    @Override
-//    public void run(String... args) throws Exception {
-//        this.init();
-//    }
-//}
+
+    }
+
+    @Override
+    public void run(String... args) throws Exception {
+        this.init();
+    }
+}

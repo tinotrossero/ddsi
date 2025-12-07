@@ -59,6 +59,7 @@ public class AgregadorControllerPublico {
 
     @GetMapping("/api/publico/colecciones")
     public List<ColeccionOutputDTO> obtenerColecciones() {
+        System.out.println(">>> [BACK] Llego pedido de colecciones ");
         return coleccionService.devuelveColeccionesDisponibles();
 
     }
