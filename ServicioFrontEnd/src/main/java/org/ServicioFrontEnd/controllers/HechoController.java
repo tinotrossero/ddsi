@@ -287,9 +287,10 @@ public class HechoController {
                 return "redirect:/hechos/cargar-csv";
             }
 
-            List<Long> fuentesCreadas = hechoService.cargarFuenteCSV(nombreFuente, archivo).block();
+            Long fuenteCreada = hechoService.cargarFuenteCSV(nombreFuente, archivo).block();
+
             redirectAttributes.addFlashAttribute("success",
-                    "Fuente cargada exitosamente. IDs creados: " + fuentesCreadas);
+                    "Fuente cargada exitosamente. ID creado: " + fuenteCreada);
             return "redirect:/hechos/navegar-hechos";
 
         } catch (Exception e) {
@@ -375,5 +376,11 @@ public class HechoController {
         model.addAttribute("hecho", hechoDinamico);
 
         return "contribuyentes/EditarHecho";
+    }
+
+    @GetMapping("/importar-fuente")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String mostrarFormularioImportarFuente() {
+        return "admin/SubirFuenteEstatica";
     }
 }

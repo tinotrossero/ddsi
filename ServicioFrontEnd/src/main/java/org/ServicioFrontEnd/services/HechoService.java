@@ -11,6 +11,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.BodyInserters;
 import reactor.core.publisher.Mono;
 
 import java.util.*;
@@ -134,20 +135,22 @@ public class HechoService {
                 .retrieve()
                 .bodyToMono(HechoDTO.class);
     }
-
-    public Mono<List<Long>> cargarFuenteCSV(String nombreFuente, MultipartFile archivo) {
-        RutaDTO rutaDTO = new RutaDTO();
-        rutaDTO.setNombre(nombreFuente);
-        rutaDTO.setRuta(archivo.getOriginalFilename());
-
+    public Mono<Long> cargarFuenteCSV(String nombreFuente, MultipartFile archivo) {
+        try {
         return estaticoWebClient
-                .post()
-                .uri("/fuentes")
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(List.of(rutaDTO))
-                .retrieve()
-                .bodyToMono(new ParameterizedTypeReference<List<Long>>() {});
+                        .post()
+                        .uri("/fuentes")
+                        .header("Authorization", "Bearer " + getAccessToken())
+                        .contentType(MediaType.MULTIPART_FORM_DATA)
+                        .body(BodyInserters.fromMultipartData("file", archivo.getResource())
+                                        .with("nombreFuente", nombreFuente))
+                        .retrieve()
+                        .bodyToMono(new ParameterizedTypeReference<Long>() {});
+        } catch (Exception e) {
+            return Mono.error(e);
+        }
     }
+    
 
     /**
      * Hechos generales paginados (General)

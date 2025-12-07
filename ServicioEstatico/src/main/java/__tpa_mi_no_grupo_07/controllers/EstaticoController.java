@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import __tpa_mi_no_grupo_07.models.dtos.Coleccion.HechoDTO;
 import __tpa_mi_no_grupo_07.models.dtos.Fuente.RutaDTO;
 import __tpa_mi_no_grupo_07.services.IFuenteService;
@@ -34,8 +36,9 @@ public class EstaticoController{
     }
   
     @PostMapping("/fuentes")
-    public List<Long> cargarFuentes(@RequestBody List<RutaDTO> rutas) {
-       return fuenteService.cargarFuentes(rutas);
+    public Long cargarFuente(@RequestParam("file") MultipartFile file, @RequestParam("nombreFuente") String nombreFuente) {
+      String rutaArchivo = fuenteService.persistirArchivoFuente(file);
+       return fuenteService.cargarFuente(nombreFuente,rutaArchivo);
     }
 
     @GetMapping("/fuentes")
