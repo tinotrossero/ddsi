@@ -135,23 +135,31 @@ public class HechoService {
                 .retrieve()
                 .bodyToMono(HechoDTO.class);
     }
-    public Mono<Long> cargarFuenteCSV(String nombreFuente, MultipartFile archivo) {
+    public Mono<Void> persistirCSV(MultipartFile archivo) {
         try {
         return estaticoWebClient
                         .post()
                         .uri("/fuente")
                         .header("Authorization", "Bearer " + getAccessToken())
                         .contentType(MediaType.MULTIPART_FORM_DATA)
-                        .body(BodyInserters.fromMultipartData("file", archivo.getResource())
-                                        .with("nombreFuente", nombreFuente))
+                        .body(BodyInserters.fromMultipartData("file", archivo.getResource()))
                         .retrieve()
-                        .bodyToMono(new ParameterizedTypeReference<Long>() {});
+                        .bodyToMono(Void.class);
         } catch (Exception e) {
             return Mono.error(e);
         }
     }
     
-
+public Mono<Void> notificarAgregadorDeNuevaFuente(String nombreFuente) {
+        return agregadorWebClient
+                        .post()
+                        .uri("/fuentes/notificar-nueva-fuente")
+                        .header("Authorization", "Bearer " + getAccessToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .bodyValue(nombreFuente)
+                        .retrieve()
+                        .bodyToMono(Void.class);
+}
     /**
      * Hechos generales paginados (General)
      */

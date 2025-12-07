@@ -46,9 +46,8 @@ public class EstaticoController{
 
     //ESTE ES PARA CARGAR CSV DESDE FRONT
     @PostMapping("/fuente")
-    public Long cargarFuente(@RequestParam("file") MultipartFile file, @RequestParam("nombreFuente") String nombreFuente) {
-      String rutaArchivo = fuenteService.persistirArchivoFuente(file);
-       return fuenteService.cargarFuente(nombreFuente,rutaArchivo);
+    public void cargarFuente(@RequestParam("file") MultipartFile file) {
+      fuenteService.persistirArchivoFuente(file);
     }
 
     @GetMapping("/fuentes")

@@ -106,10 +106,10 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
 
 
         //ESTO ES FUNDAMENTAL PARA Q SE PRECARGUEN LAS FUNETES ESTATICAS Q ESTAN YA EN LA SCARPETAS
-        NombreFuenteDTO desastre_nat_csv = new NombreFuenteDTO("desastres_naturales_argentina.csv", "ESTATICA");
-        NombreFuenteDTO desastre_proxy_csv = new NombreFuenteDTO("este_titulo_no_deberia_llegar.csv", "PROXY");
-        NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
-        fuenteService.cargarFuentes(List.of(desastre_nat_csv, desastre_proxy_csv, desastre_sanitario_csv));
+        // NombreFuenteDTO desastre_nat_csv = new NombreFuenteDTO("desastres_naturales_argentina.csv", "ESTATICA");
+        // NombreFuenteDTO desastre_proxy_csv = new NombreFuenteDTO("este_titulo_no_deberia_llegar.csv", "PROXY");
+        // NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
+        // fuenteService.cargarFuentes(List.of(desastre_nat_csv, desastre_proxy_csv, desastre_sanitario_csv));
 
     }
 

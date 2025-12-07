@@ -287,10 +287,13 @@ public class HechoController {
                 return "redirect:/hechos/cargar-csv";
             }
 
-            Long fuenteCreada = hechoService.cargarFuenteCSV(nombreFuente, archivo).block();
+           hechoService.persistirCSV(archivo).block();
 
             redirectAttributes.addFlashAttribute("success",
-                    "Fuente cargada exitosamente. ID creado: " + fuenteCreada);
+                    "Fuente persistida exitosamente.");
+
+            hechoService.notificarAgregadorDeNuevaFuente(nombreArchivo).block();
+
             return "redirect:/hechos/navegar-hechos";
 
         } catch (Exception e) {

@@ -50,7 +50,8 @@ public class FuenteService implements IFuenteService{
     public String persistirArchivoFuente(MultipartFile file){
          String baseCsvDir = System.getProperty("user.dir") + "/ServicioEstatico/src/main/resources/csv/";
             try {
-                file.transferTo(new java.io.File(baseCsvDir + file.getOriginalFilename()));
+                String path = baseCsvDir + file.getOriginalFilename();
+                file.transferTo(new java.io.File(path));
                 return baseCsvDir + file.getOriginalFilename();
             } catch (Exception e) {
                 e.printStackTrace();

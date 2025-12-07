@@ -2,6 +2,7 @@ package org.Agregador.controllers;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.Agregador.models.dtos.input.ColeccionInputDTO;
+import org.Agregador.models.dtos.input.NombreFuenteDTO;
 import org.Agregador.models.dtos.input.QueryParamsHechoInputDTO;
 
 import org.Agregador.models.dtos.output.ColeccionHechosDTO;
@@ -31,13 +32,14 @@ public class AgregadorControllerAdministrativo {
     //@Autowired
     private final IAServiceSolicitudEliminacion serviceSolicitudEliminacion;
     private final AServiceEstadisticas aServiceEstadisticas;
-   // private final IFuenteService fuenteService;
+     private final IFuenteService fuenteService;
 
     public AgregadorControllerAdministrativo(IColeccionService coleccionService, IAServiceSolicitudEliminacion solicitud, IFuenteService fuenteService, AgregadorService agregadorService, AServiceEstadisticas aServiceEstadisticas){
         this.coleccionService = coleccionService;
         this.serviceSolicitudEliminacion = solicitud;
       //  this.agregadorService = agregadorService;
         this.aServiceEstadisticas = aServiceEstadisticas;
+        this.fuenteService = fuenteService;
     }
 
     @PreAuthorize("hasAuthority('PERMISSION_CREAR_COLECCION')")
@@ -158,6 +160,14 @@ public class AgregadorControllerAdministrativo {
                 .toList();
     }
 
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PostMapping("/fuentes/notificar-nueva-fuente")
+    public void notificarNuevaFuente(@RequestBody(required = true)  String nombreFuente) {
+        NombreFuenteDTO nombreFuenteDTO = new NombreFuenteDTO(nombreFuente,"ESTATICA");
+        fuenteService.cargarFuentes(List.of(nombreFuenteDTO));
+        
+    }
+
     private CriterioDTO convertirACriterioDTO(CriterioPertenencia criterio) {
         var criterioDTO = new CriterioDTO();
         criterioDTO.setId(criterio.getId());
@@ -176,6 +186,8 @@ public class AgregadorControllerAdministrativo {
         return criterioDTO;
         
     }
+
+
     }
 
 
