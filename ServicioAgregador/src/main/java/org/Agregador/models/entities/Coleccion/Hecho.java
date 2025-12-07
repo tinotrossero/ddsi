@@ -73,9 +73,13 @@ public class Hecho {
     private Boolean procesado;
     // Agrego lista de criterios que cumple
 
-    @Enumerated(EnumType.STRING)
-    @Column
-    private Set<TipoConsenso> tipoConsensos; //SET DADO QUE UN MISMO CONSENSO NO PUEDE APARECER DOS VECES
+    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "hecho_consenso",
+            joinColumns = @JoinColumn(name = "hecho_id"),
+            inverseJoinColumns = @JoinColumn(name = "consenso_id")
+    )
+    private Set<Consenso> tipoConsensos; //SET DADO QUE UN MISMO CONSENSO NO PUEDE APARECER DOS VECES
 
     @ManyToOne(fetch=FetchType.EAGER)
     @JoinColumn(name = "usuario_id")
@@ -143,7 +147,7 @@ public class Hecho {
       }
 
 
-    public Boolean consensuado(TipoConsenso consenso){
+    public Boolean consensuado(Consenso consenso){
         return tipoConsensos.contains(consenso);
     }
     public TipoFuente obtenerTipoFuente(){return this.getFuente().getTipoFuente();}

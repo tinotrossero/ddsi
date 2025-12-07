@@ -33,18 +33,20 @@ public class ColeccionService implements IColeccionService {
     private final ICategoriaRepository categoriaRepository;
     private final IHechoRepository hechoRepository;
     public NormalizadorStrings normalizador;
+    private final IConsensoRepository consensoRepository;
     public HaversineUtil haversine;
     public IFuenteRepository fuenteRepository;
 
     public ColeccionService(IHechoRepository hechoRepository, IColeccionesRepository coleccionesRepository,
                             ICategoriaRepository categoriaRepository, NormalizadorStrings normalizador, IFuenteRepository fuenteRepository,
-                            ICriterioDePertenenciaRepository criterioDePertenenciaRepository){
+                            ICriterioDePertenenciaRepository criterioDePertenenciaRepository, IConsensoRepository consensoRepository){
         this.hechoRepository = hechoRepository;
         this.coleccionesRepository = coleccionesRepository;
         this.categoriaRepository = categoriaRepository;
         this.normalizador = normalizador;
         this.fuenteRepository = fuenteRepository;
         this.criterioDePertenenciaRepository = criterioDePertenenciaRepository;
+        this.consensoRepository = consensoRepository;
     }
     @Override
     public void crearColeccion(ColeccionInputDTO coleccionInputDTO){
@@ -68,6 +70,7 @@ public class ColeccionService implements IColeccionService {
     @Override
     public void actualizarColeccion(ColeccionInputDTO coleccionInputDTO){
         Coleccion coleccion = coleccionesRepository.findById(coleccionInputDTO.getId()).get();
+        Consenso consenso = consensoRepository.findByTipoConsenso(coleccionInputDTO.getTipoConsenso());
         if(coleccionInputDTO.getTitulo() != null){
             coleccion.setTitulo(coleccionInputDTO.getTitulo());
         }
@@ -88,7 +91,7 @@ public class ColeccionService implements IColeccionService {
             coleccion.setCriterioDePertenencia(criterioDePertenenciaRepository.findById(criteriosId.get(0)).get());
         }
         if(coleccionInputDTO.getTipoConsenso() != null){
-            coleccion.setTipoConsenso(TipoConsenso.valueOf(coleccionInputDTO.getTipoConsenso()));
+            coleccion.setTipoConsenso(consenso);
         }
 
         coleccionesRepository.save(coleccion);
@@ -159,7 +162,7 @@ public class ColeccionService implements IColeccionService {
     public Coleccion dtoToColeccion(ColeccionInputDTO coleccionInputDTO) {
         String titulo = coleccionInputDTO.getTitulo();
         String descrip = coleccionInputDTO.getDescripcion();
-        String consensoStr = coleccionInputDTO.getTipoConsenso();
+        Consenso consenso = consensoRepository.findByTipoConsenso(coleccionInputDTO.getTipoConsenso());
         CriterioPertenencia criterio;
         // List<Long> criterios = coleccionInputDTO.getCriterioDePertenenciaId().stream().map(criterio -> normalizador.normalizar(criterio)).toList();
         if(coleccionInputDTO.getCriterioDePertenenciaId().size()>1) {
@@ -168,16 +171,16 @@ public class ColeccionService implements IColeccionService {
                 CriterioPertenencia criterioNuevo = criterioDePertenenciaRepository.findById(criterioId).get();
                 compuesto.addCriterio(criterioNuevo);
             }
-            Coleccion coleccion = new Coleccion(titulo, descrip, compuesto, TipoConsenso.valueOf(consensoStr));
+            Coleccion coleccion = new Coleccion(titulo, descrip, compuesto, consenso);
             coleccion.agregarFuentes(fuenteRepository.findByIdIn(coleccionInputDTO.getFuentesId()));
-         //   coleccion.agregarHechos(hechoRepository.devuelveHechos(coleccionInputDTO.getHechosId()));
+            //   coleccion.agregarHechos(hechoRepository.devuelveHechos(coleccionInputDTO.getHechosId()));
             return coleccion;
         }
 
         criterio = criterioDePertenenciaRepository.findById(coleccionInputDTO.getCriterioDePertenenciaId().get(0)).get();
 
-        Coleccion coleccion = new Coleccion(titulo, descrip, criterio, TipoConsenso.valueOf(consensoStr));
-       // Long id = coleccionInputDTO.getFuentesId().get(0);
+        Coleccion coleccion = new Coleccion(titulo, descrip, criterio,consenso);
+        // Long id = coleccionInputDTO.getFuentesId().get(0);
         coleccion.agregarFuentes(fuenteRepository.findByIdIn(coleccionInputDTO.getFuentesId()));
 
         return coleccion;
@@ -185,8 +188,6 @@ public class ColeccionService implements IColeccionService {
 
     @Override
     public List<ColeccionOutputDTO> devuelveColeccionesDisponibles(){
-        System.out.println(">>> [BACK] Llego al service pedido de colecciones ");
-        System.out.println(">>> [BACK] cantidad de colecciones disponibles: " + coleccionesRepository.findAll().size());
         return coleccionesRepository.findAll().stream().map(this::coleccionToDTO).toList();
     }
 
@@ -346,7 +347,7 @@ public class ColeccionService implements IColeccionService {
     }
     public Boolean cambiarConsenso(String idColeccion, String nuevoConsenso) {
         try {
-            TipoConsenso consenso = TipoConsenso.valueOf(nuevoConsenso.toUpperCase());
+            Consenso consenso = consensoRepository.findByTipoConsenso(nuevoConsenso);
             Coleccion coleccion = coleccionesRepository.findById(Long.valueOf(idColeccion)).orElse(null);
             if (coleccion == null) {
                 return false; // No existe la colección con ese ID

@@ -49,9 +49,8 @@ public class Coleccion {
     @ManyToOne(fetch = FetchType.EAGER)
     private CriterioPertenencia criterioDePertenencia;
 
-    @Enumerated(EnumType.STRING)
-    @Column
-    private TipoConsenso tipoConsenso;
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Consenso tipoConsenso;
 
     public Coleccion(String titulo, String descripcion, CriterioPertenencia criterio) {
         this.titulo = titulo;
@@ -61,7 +60,7 @@ public class Coleccion {
         this.fuentes = new ArrayList<>();
         this.tipoConsenso = null;
     }
-    public Coleccion(String titulo, String descripcion, CriterioPertenencia criterio, TipoConsenso tipoConsenso) {
+    public Coleccion(String titulo, String descripcion, CriterioPertenencia criterio, Consenso tipoConsenso) {
         this.titulo = titulo;
         this.descripcion = descripcion;
         this.criterioDePertenencia = criterio;

@@ -2,15 +2,13 @@ package org.Agregador.schedulers;
 
 
 import org.Agregador.helpers.AgrupadoDeHechos;
-import org.Agregador.helpers.IgualdadDeHechos.ComparadorSemanticoDeHechos;
+import org.Agregador.models.entities.Coleccion.Consenso;
 import org.Agregador.models.entities.Coleccion.Fuente;
 import org.Agregador.models.entities.Coleccion.GrupoHechos;
 import org.Agregador.models.entities.Coleccion.Hecho;
-import org.Agregador.models.entities.Coleccion.TipoConsenso;
+import org.Agregador.models.repository.IConsensoRepository;
 import org.Agregador.models.repository.IFuenteRepository;
 import org.Agregador.models.repository.IHechoRepository;
-import org.Agregador.services.IAgregadorService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -30,9 +28,12 @@ public class SeteoCriterioHechosSchedulers {
 
     private final IFuenteRepository fuenteRepository;
 
-    public SeteoCriterioHechosSchedulers(IHechoRepository hechoRepository, IFuenteRepository fuenteRepository) {
+    private final IConsensoRepository consensoRepository;
+
+    public SeteoCriterioHechosSchedulers(IHechoRepository hechoRepository, IFuenteRepository fuenteRepository, IConsensoRepository consensoRepository) {
         this.hechoRepository = hechoRepository;
         this.fuenteRepository = fuenteRepository;
+        this.consensoRepository = consensoRepository;
     }
 
     //    @Autowired
@@ -43,6 +44,10 @@ public class SeteoCriterioHechosSchedulers {
     public void refrescarComparacionHechos(){
         List<Hecho> hechos = hechoRepository.findAll();
         List<Fuente> fuentes = fuenteRepository.findAll();
+        Consenso multiplesMenciones = consensoRepository.findByTipoConsenso("MULTIPLES_MENCIONES");
+        Consenso mayoriaAbsoluta = consensoRepository.findByTipoConsenso("MAYORIA_ABSOLUTA");
+        Consenso mayoriaSimple = consensoRepository.findByTipoConsenso("MAYORIA_SIMPLE");
+
         int cantFuentes = fuentes.size();
 
 
@@ -75,7 +80,7 @@ public class SeteoCriterioHechosSchedulers {
             //Si NO existe ningún otro hecho con mismo titulo fuera del grupo
             if (!existeOtroConMismoTitulo) {
                 for (Hecho hecho : hechosDelGrupo) {
-                    hecho.getTipoConsensos().add(TipoConsenso.MULTIPLES_MENCIONES);
+                    hecho.getTipoConsensos().add(multiplesMenciones);
                 }
             }
         }
@@ -90,7 +95,7 @@ public class SeteoCriterioHechosSchedulers {
             }
             // Aplica mayoría simple → se procesa el grupo
             for (Hecho hecho : grupo.getHechos()) {
-                hecho.getTipoConsensos().add(TipoConsenso.MAYORIA_SIMPLE);
+                hecho.getTipoConsensos().add(mayoriaSimple);
             }
         }
 
@@ -103,7 +108,7 @@ public class SeteoCriterioHechosSchedulers {
             }
             // Aplica mayoría simple → se procesa el grupo
             for (Hecho hecho : grupo.getHechos()) {
-                hecho.getTipoConsensos().add(TipoConsenso.MAYORIA_ABSOLUTA);
+                hecho.getTipoConsensos().add(mayoriaAbsoluta);
             }
         }
 
