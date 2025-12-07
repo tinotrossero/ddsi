@@ -139,7 +139,7 @@ public class HechoService {
         try {
         return estaticoWebClient
                         .post()
-                        .uri("/fuentes")
+                        .uri("/fuente")
                         .header("Authorization", "Bearer " + getAccessToken())
                         .contentType(MediaType.MULTIPART_FORM_DATA)
                         .body(BodyInserters.fromMultipartData("file", archivo.getResource())

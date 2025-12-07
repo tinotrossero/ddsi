@@ -34,8 +34,18 @@ public class EstaticoController{
     public List<HechoDTO> buscarHechosDeFuente(@PathVariable String fuente_id) {
       return fuenteService.buscarHechosDeFuente(fuente_id);
     }
-  
+
+
+
+    //CON ESTE ENDOPOINT, AGREGADOR ARRANCA A CREAR E IMPORTAR FUENTES
     @PostMapping("/fuentes")
+    public List<Long> cargarFuentes(@RequestBody List<RutaDTO> rutas) {
+    return fuenteService.cargarFuentes(rutas);
+    }
+
+
+    //ESTE ES PARA CARGAR CSV DESDE FRONT
+    @PostMapping("/fuente")
     public Long cargarFuente(@RequestParam("file") MultipartFile file, @RequestParam("nombreFuente") String nombreFuente) {
       String rutaArchivo = fuenteService.persistirArchivoFuente(file);
        return fuenteService.cargarFuente(nombreFuente,rutaArchivo);
