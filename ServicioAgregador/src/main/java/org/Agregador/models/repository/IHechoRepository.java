@@ -54,6 +54,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, Long> {
       AND (:fechaAcontecimientoHasta IS NULL OR h.fechaDelHecho <= :fechaAcontecimientoHasta)
       AND (:provincia IS NULL OR UPPER(h.ubicacion.provincia) = :provincia)
       AND (:fuente IS NULL OR UPPER(f.nombre) = :fuente)
+      AND h.eliminado = false
 """)
     Page<Hecho> filtrarPorParametros(
             String categoria,

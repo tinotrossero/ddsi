@@ -71,18 +71,48 @@ public class AServiceSolicitudEliminacion implements IAServiceSolicitudEliminaci
 
 
     @Override
-    public void aceptarSolicitud(Long id){
-        //TODO ENVIAR MENSAJE A USUARIO QUE EFECTUO LA SOLICITUD???
-        SolicitudDeEliminacion solicitudDeEliminacion = solicitudEliminacionRepository.findById(id).get();
-        Hecho hecho = hechoRepository.findById(solicitudDeEliminacion.getHecho_id()).get();
+    public void aceptarSolicitud(Long id) {
+        logger.info("Aceptando solicitud de eliminación ID: " + id);
+
+        // 1) Buscar la solicitud de forma segura
+        SolicitudDeEliminacion solicitud = solicitudEliminacionRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se encontró la solicitud de eliminación con ID " + id));
+
+        // Si ya no está pendiente, no la vuelvo a procesar
+        if (solicitud.getEstado() != TipoEstado.PENDIENTE) {
+            logger.warning("La solicitud ID " + id + " ya fue procesada con estado: " + solicitud.getEstado());
+            return;
+        }
+
+        // 2) Buscar el hecho asociado de forma segura
+        Long idHecho = solicitud.getHecho_id();
+        Hecho hecho = hechoRepository.findById(idHecho)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se encontró el hecho asociado a la solicitud. Hecho ID = " + idHecho));
+
+        // 3) Marcar el hecho como eliminado lógicamente
         hecho.setEliminado(true);
         hecho.setFechaActualizacion(LocalDateTime.now());
-        solicitudDeEliminacion.cambiarEstado(TipoEstado.ACEPTADO);
 
-        eliminarHechoEnFuente(hecho);
+        // 4) Intentar eliminar el hecho en la fuente externa
+        try {
+            eliminarHechoEnFuente(hecho);
+        } catch (Exception e) {
+            logger.warning("Error eliminando hecho en fuente externa para Hecho ID " + hecho.getId()
+                    + ": " + e.getMessage());
+            // Si preferís que acá falle todo, podés volver a tirar la excepción.
+            // throw e;
+        }
 
+        // 5) Cambiar estado de la solicitud
+        solicitud.cambiarEstado(TipoEstado.ACEPTADO);
+
+        // 6) Guardar cambios en BD local
         hechoRepository.save(hecho);
-        solicitudEliminacionRepository.save(solicitudDeEliminacion);
+        solicitudEliminacionRepository.save(solicitud);
+
+        logger.info("Solicitud de eliminación ID " + id + " aceptada correctamente para Hecho ID " + idHecho);
     }
 
     public void eliminarHechoEnFuente(Hecho hecho){
@@ -100,7 +130,7 @@ public class AServiceSolicitudEliminacion implements IAServiceSolicitudEliminaci
 
     @Override
     public void rechazarSolicitud(Long id){
-        //TODO ENVIAR MENSAJE A USUARIO QUE EFECTUO LA SOLICITUD???
+
         SolicitudDeEliminacion solicitudDeEliminacion = solicitudEliminacionRepository.findById(id).get();
         //solicitudDeEliminacion.cambiarEstado(TipoEstado.RECHAZADO);
 

@@ -144,9 +144,11 @@ public class AgregadorControllerAdministrativo {
 
     @PostMapping("/api/admin/solicitudes/eliminacion/{id}/aceptar")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
-    public void aceptarSolicitudEliminacion(@PathVariable("id") Long idSolicitud) {
+    public void aceptarSolicitudEliminacionApi(@PathVariable("id") Long idSolicitud) {
+        System.out.println(">>> [BACK] Aceptando solicitud de eliminación ID = " + idSolicitud);
         serviceSolicitudEliminacion.aceptarSolicitud(idSolicitud);
     }
+
 
     @PostMapping("/api/admin/solicitudes/eliminacion/{id}/rechazar")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
