@@ -10,5 +10,5 @@ public class ColeccionDTO {
     private List<String> hechos;
     private String titulo;
     private String descripcion;
-    private List<Long> criterioDePertenencia;
+    private List<String> criterioDePertenencia;
 }

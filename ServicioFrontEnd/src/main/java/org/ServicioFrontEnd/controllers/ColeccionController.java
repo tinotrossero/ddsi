@@ -77,7 +77,6 @@ public class ColeccionController {
     @GetMapping("/obtener-colecciones")
     public String fetchCollections(Model model){
         List<ColeccionDTO> colecciones = coleccionService.obtenerColecciones()
-                .onErrorReturn(Collections.emptyList()) // Si hay algún error devuelve la lista vacía
                 .block();
         model.addAttribute("colecciones", colecciones);
         return "compartidas/NavegarColecciones";
