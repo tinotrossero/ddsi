@@ -1,10 +1,7 @@
 package org.Agregador.services.impl;
 
 import org.Agregador.models.dtos.input.NombreFuenteDTO;
-import org.Agregador.models.entities.Coleccion.Categoria;
-import org.Agregador.models.entities.Coleccion.Coleccion;
-import org.Agregador.models.entities.Coleccion.Fuente;
-import org.Agregador.models.entities.Coleccion.TipoFuente;
+import org.Agregador.models.entities.Coleccion.*;
 import org.Agregador.models.entities.CriteriosPertenencia.CriterioCategoria;
 import org.Agregador.models.entities.CriteriosPertenencia.CriterioCompuesto;
 import org.Agregador.models.entities.CriteriosPertenencia.CriterioFecha;
@@ -25,7 +22,7 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
     @Autowired
     private IFuenteRepository fuenteRepository;
     @Autowired
-    private IHechoRepository hechoRepository;
+    private IConsensoRepository consensoRepository;
     @Autowired
     private ICriterioDePertenenciaRepository criterioDePertenenciaRepository;
     @Autowired
@@ -72,6 +69,14 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
         CriterioFecha criterioFecha = new CriterioFecha(fecha_inicial, fecha_final);
         criterioFecha.aniadirDescripcion();
         criterioDePertenenciaRepository.save(criterioFecha);
+
+        Consenso mayoria_simple = new Consenso("MAYORIA_SIMPLE", " al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");
+        Consenso mayoria_absoluta = new Consenso("ABSOLUTA", " si todas las fuentes contienen el mismo, se lo considera consensuado. ");
+        Consenso  multiples_menciones = new Consenso("MULTIPLES_MENCIONES", " al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");
+
+        consensoRepository.save(mayoria_simple);
+        consensoRepository.save(mayoria_absoluta);
+        consensoRepository.save(multiples_menciones);
 //
 //
 //        CriterioCompuesto criterioCompuesto = new CriterioCompuesto();
