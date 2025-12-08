@@ -49,17 +49,17 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
 //        }
 
         // 1. Guardar categorías primero
-          Categoria incendio = new Categoria("INCENDIO");
-         Categoria rafagas = new Categoria("RAFAGAS DE MAS DE 100 KM/H");
-        categoriaRepository.saveAll(List.of(incendio, rafagas));
-//        System.out.println("EL ID DE LA CATEGORÍA RAFAGAS ES: " + rafagas.getId());
-//
-//        // 2. Crear fuentes (se guardarán automáticamente por cascade al guardar las colecciones)
-        Fuente desastres_naturales_csv = new Fuente(TipoFuente.ESTATICA, "desastres_naturales_argentina.csv");
-        Fuente desastres_sanitarios_csv = new Fuente(TipoFuente.ESTATICA, "desastres_sanitarios_contaminacion_argentina.csv");
-        fuenteRepository.save(desastres_sanitarios_csv);
-        fuenteRepository.save(desastres_naturales_csv);
-        Fuente fuente_dinamica = new Fuente(TipoFuente.DINAMICA);
+//          Categoria incendio = new Categoria("INCENDIO");
+//         Categoria rafagas = new Categoria("RAFAGAS DE MAS DE 100 KM/H");
+//        categoriaRepository.saveAll(List.of(incendio, rafagas));
+////        System.out.println("EL ID DE LA CATEGORÍA RAFAGAS ES: " + rafagas.getId());
+////
+////        // 2. Crear fuentes (se guardarán automáticamente por cascade al guardar las colecciones)
+//        Fuente desastres_naturales_csv = new Fuente(TipoFuente.ESTATICA, "desastres_naturales_argentina.csv");
+//        Fuente desastres_sanitarios_csv = new Fuente(TipoFuente.ESTATICA, "desastres_sanitarios_contaminacion_argentina.csv");
+//        fuenteRepository.save(desastres_sanitarios_csv);
+//        fuenteRepository.save(desastres_naturales_csv);
+//        Fuente fuente_dinamica = new Fuente(TipoFuente.DINAMICA);
 //
 //        // 3. Crear criterios
         LocalDateTime fecha_inicial_2 = LocalDateTime.parse("2025-01-01T00:00:00");
@@ -120,52 +120,52 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
 //        NombreFuenteDTO desastre_proxy_csv = new NombreFuenteDTO("este_titulo_no_deberia_llegar.csv", "PROXY");
 //        NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
 //        fuenteService.cargarFuentes(List.of(desastre_nat_csv, desastre_proxy_csv, desastre_sanitario_csv));
-        Ubicacion ubicacion = new Ubicacion(
-                -34.6037,       // latitud
-                -58.3816,       // longitud
-                "Buenos Aires"  // provincia
-        );
-        Long id = 123L;
-        Long id2= 124L;
-        String titulo = "Título de ejemplo";
-        String descr = "Descripción del hecho";
-        TipoOrigen tipoOrigen = TipoOrigen.CARGA_DATASET; // o el que corresponda
-        LocalDateTime fechaDelHecho = LocalDateTime.now();
-        LocalDateTime fechaDeCarga = LocalDateTime.now();
-        LocalDateTime fechaActualizacion = LocalDateTime.now();
-      //  Fuente fuente = new Fuente();
-
-        Hecho hecho = new Hecho(
-                id,
-                titulo,
-                descr,
-                incendio,
-                ubicacion,
-                tipoOrigen,
-                fechaDelHecho,
-                fechaDeCarga,
-                fechaActualizacion,
-                desastres_naturales_csv
-        );
-
-        hechoRepository.save(hecho);
-
-
-        Hecho hechoDos = new Hecho(
-                id2,
-                titulo,
-                descr,
-                incendio,
-                ubicacion,
-                tipoOrigen,
-                fechaDelHecho,
-                fechaDeCarga,
-                fechaActualizacion,
-                desastres_sanitarios_csv
-        );
-        hechoRepository.save(hechoDos);
-
-
+//        Ubicacion ubicacion = new Ubicacion(
+//                -34.6037,       // latitud
+//                -58.3816,       // longitud
+//                "Buenos Aires"  // provincia
+//        );
+//        Long id = 123L;
+//        Long id2= 124L;
+//        String titulo = "Título de ejemplo";
+//        String descr = "Descripción del hecho";
+//        TipoOrigen tipoOrigen = TipoOrigen.CARGA_DATASET; // o el que corresponda
+//        LocalDateTime fechaDelHecho = LocalDateTime.now();
+//        LocalDateTime fechaDeCarga = LocalDateTime.now();
+//        LocalDateTime fechaActualizacion = LocalDateTime.now();
+//      //  Fuente fuente = new Fuente();
+//
+//        Hecho hecho = new Hecho(
+//                id,
+//                titulo,
+//                descr,
+//                incendio,
+//                ubicacion,
+//                tipoOrigen,
+//                fechaDelHecho,
+//                fechaDeCarga,
+//                fechaActualizacion,
+//                desastres_naturales_csv
+//        );
+//
+//        hechoRepository.save(hecho);
+//
+//
+//        Hecho hechoDos = new Hecho(
+//                id2,
+//                titulo,
+//                descr,
+//                incendio,
+//                ubicacion,
+//                tipoOrigen,
+//                fechaDelHecho,
+//                fechaDeCarga,
+//                fechaActualizacion,
+//                desastres_sanitarios_csv
+//        );
+//        hechoRepository.save(hechoDos);
+//
+//
 
         //// ESTO ES FUNDAMENTAL PARA Q SE PRECARGUEN LAS FUNETES ESTATICAS Q ESTAN YA EN LA SCARPETAS
 
