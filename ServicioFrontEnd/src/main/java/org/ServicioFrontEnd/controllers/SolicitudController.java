@@ -41,9 +41,10 @@ public class SolicitudController {
     @GetMapping("/navegar-solicitudes-edicion")
     @PreAuthorize("hasRole('ADMIN')")
     public String navegarSolicitudesEdicion(Model model) {
-        List<SolicitudEliminacionDTO> solicitudes = solicitudEliminacionService.obtenerSolicitudesPendientes().block();
-        model.addAttribute("solicitudes", solicitudes != null ? solicitudes : List.of());
-        return "admin/SolicitudesPendientes";
+        //CAMBIAR A OTRO SERVICE
+        //List<SolicitudEliminacionDTO> solicitudes = solicitudEliminacionService.obtenerSolicitudesPendientes().block();
+        //model.addAttribute("solicitudes", solicitudes != null ? solicitudes : List.of());
+        return "admin/SolicitudesEdicionPendientes";
     }
 
     @GetMapping("/{idHecho}")
