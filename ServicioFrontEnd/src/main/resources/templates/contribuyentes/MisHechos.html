@@ -3,9 +3,10 @@
       th:replace="~{layout/base :: html}">
 <head>
     <meta charset="UTF-8">
-    <title>Mis Hechos - Meta Mapa</title>
-<!--    <link th:href="@{/css/MisHechos.css}" rel="stylesheet">-->
-    <link rel="stylesheet" href="../../static/css/MisHechos.css"> <!-- CAMBIAR A DINAMICO CUANDO PROBEMOS CON SPRINGBOOT -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Mis Hechos recientes - Meta Mapa'">Mis Hechos recientes - Meta Mapa</title>
+    <link rel="stylesheet" href="../../static/css/MisHechos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
 <body>
@@ -75,7 +76,7 @@
                         <button class="edit-btn" th:onclick="|location.href='/hechos/editar/' + ${hecho.id}|">
                             <i class="fas fa-edit"></i> Editar
                         </button>
-                       
+
                     </div>
                 </div>
             </div>
@@ -86,28 +87,13 @@
                     <i class="fas fa-map-marked-alt"></i>
                     <h3>No tienes hechos subidos</h3>
                     <p>Aún no has contribuido con ningún hecho al sistema.</p>
-                    <button class="add-first-fact-btn" onclick="location.href='/hechos/subir'">
+                    <button class="add-first-fact-btn" onclick="location.href='/hechos/nuevo'">
                         <i class="fas fa-plus-circle"></i> Subir mi primer hecho
                     </button>
                 </div>
             </div>
 
-            <div class="pagination" th:if="${not #lists.isEmpty(hechos)}">
-                <button class="page-btn" th:classappend="${paginaActual == 1} ? 'disabled' : ''"
-                        th:onclick="${paginaActual > 1} ? 'location.href=\'/mis-hechos?pagina=' + (${paginaActual} - 1) + '\'' : ''">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
 
-                <button class="page-btn" th:each="i : ${#numbers.sequence(1, totalPaginas)}"
-                        th:classappend="${i == paginaActual} ? 'active' : ''"
-                        th:onclick="'location.href=\'/mis-hechos?pagina=' + ${i} + '\''"
-                        th:text="${i}">1</button>
-
-                <button class="page-btn" th:classappend="${paginaActual == totalPaginas} ? 'disabled' : ''"
-                        th:onclick="${paginaActual < totalPaginas} ? 'location.href=\'/mis-hechos?pagina=' + (${paginaActual} + 1) + '\'' : ''">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
-            </div>
         </div>
     </div>
 
@@ -124,15 +110,7 @@
                     // Agregar clase active al botón clickeado
                     this.classList.add('active');
 
-                    // Obtener el valor del filtro
-                    const filterValue = this.textContent.trim();
-                    let days = 7;
 
-                    if (filterValue === '15 días') days = 15;
-                    else if (filterValue === '30 días') days = 30;
-
-                    // Redirigir con el nuevo filtro
-                    window.location.href = '/mis-hechos?dias=' + days;
                 });
             });
         });

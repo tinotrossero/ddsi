@@ -102,20 +102,9 @@ public class HechoService implements IHechoService {
             hecho.setTitulo(edicionHechoInputDTO.getTitulo());
             hecho.setDescripcion(edicionHechoInputDTO.getDescripcion());
 
-            hecho.setCategoria(edicionHechoInputDTO.getCategoria());
 
-            Ubicacion ubicacion = new Ubicacion(edicionHechoInputDTO.getLatitud(), edicionHechoInputDTO.getLongitud());
-            hecho.setUbicacion(ubicacion);
+            //SOLO SE DEBE ACTUALIZAR EL TITULO y/o DESCRIPCION
 
-            hecho.getContenidosMultimedia().clear();
-
-            //ToDo Multimedia
-
-            // List<ContenidoMultimedia> nuevosContenidos = edicionHechoInputDTO.getContenidosMultimedia()
-            //         .stream()
-            //         .map(this::mapperContenidoMultimedia)
-            //         .collect(Collectors.toList());
-            // hecho.getContenidosMultimedia().addAll(nuevosContenidos);
 
             // Al editar, el hecho debe volver a ser validado por un admin
             hecho.setValidado(false);
