@@ -40,10 +40,10 @@ public class SolicitudDeEliminacion {
 
     public SolicitudDeEliminacion(Long id_hecho, String descripcion, String nombreUsuario) {
         this.hecho_id = id_hecho;
-        if (descripcion.length() >= 500 ){
+        if (descripcion.length() >= 500 && descripcion.length() <= 1000) {
             this.descripcion = descripcion;
-        }else {
-            throw new IllegalArgumentException("La descripción debe tener al menos 500 caracteres.");
+        } else {
+            throw new IllegalArgumentException("La descripción debe tener entre 500 y 1000 caracteres.");
         }
         this.nombreUsuario = nombreUsuario;
         this.trazabilidadSolicitud = new TrazabilidadSolicitud();

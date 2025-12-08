@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="'Solicitar Eliminación - Meta Mapa'">Solicitar Eliminación - Meta Mapa</title>
     <link rel="stylesheet" href="../../static/css/SolicitarEliminacion.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
 <body>
@@ -19,10 +20,21 @@
                     <p class="deletion-subtitle">Proporciona una descripción detallada explicando por qué este hecho debe ser eliminado del sistema.</p>
                 </div>
 
+                <!-- Mensajes de feedback del servidor -->
+                <div th:if="${mensajeExito}" class="submission-feedback feedback-success">
+                    <i class="fas fa-check-circle feedback-icon"></i>
+                    <span th:text="${mensajeExito}"></span>
+                </div>
+                <div th:if="${mensajeError}" class="submission-feedback feedback-error">
+                    <i class="fas fa-exclamation-circle feedback-icon"></i>
+                    <span th:text="${mensajeError}"></span>
+                </div>
+
                 <form th:action="@{/solicitudes/eliminacion/{id}(id=${hecho.idInterno})}"
                       th:object="${solicitudForm}"
                       method="post"
-                      class="deletion-form">
+                      class="deletion-form"
+                      id="deletionForm">
 
                     <div th:if="${_csrf}">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
@@ -64,20 +76,38 @@
                                       th:field="*{descripcion}"
                                       placeholder="El hecho debe eliminarse porque..."
                                       rows="8"
-                                      maxlength="1000"></textarea> <div th:if="${#fields.hasErrors('descripcion')}" class="error-message">
-                            <span th:errors="*{descripcion}">Error en la descripción</span>
-                        </div>
+                                      maxlength="1000"></textarea>
+
+                            <!-- Validación en tiempo real -->
+                            <div class="validation-indicator" id="validationIndicator">
+                                <i class="fas fa-info-circle validation-icon"></i>
+                                <span id="validationText">Escribe tu descripción...</span>
+                            </div>
+
+                            <div th:if="${#fields.hasErrors('descripcion')}" class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span th:errors="*{descripcion}">Error en la descripción</span>
+                            </div>
+
                             <small class="help-text">
                                 Debe proporcionar entre <strong>500 y 1000 caracteres</strong> de justificación.
                             </small>
                         </div>
                     </div>
 
+                    <!-- Barra de progreso (se mostrará durante el envío) -->
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">Enviando solicitud...</div>
+                    </div>
+
                     <div class="form-actions">
                         <button type="button" class="cancel-btn" th:onclick="'location.href=\'/hechos/' + ${hecho.idInterno} + '\''">
                             <i class="fas fa-times"></i> Cancelar
                         </button>
-                        <button type="submit" class="submit-deletion-btn">
+                        <button type="submit" class="submit-deletion-btn" id="submitBtn">
                             <i class="fas fa-paper-plane"></i> Enviar solicitud
                         </button>
                     </div>
@@ -90,61 +120,208 @@
 <script th:inline="javascript">
     /*<![CDATA[*/
     document.addEventListener('DOMContentLoaded', function() {
-        const form = document.querySelector('.deletion-form');
+        const form = document.getElementById('deletionForm');
         const textarea = document.getElementById('deletion-details');
-        const MIN_CHARS = 500;
-        const MAX_CHARS = 1000; // Constante agregada
+        const validationIndicator = document.getElementById('validationIndicator');
+        const validationText = document.getElementById('validationText');
+        const charCounter = document.getElementById('charCounter');
+        const charCount = document.getElementById('charCount');
+        const charStatus = document.getElementById('charStatus');
+        const submitBtn = document.getElementById('submitBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
 
+        const MIN_CHARS = 500;
+        const MAX_CHARS = 1000;
+        let isSubmitting = false;
+
+        // Función para actualizar la validación en tiempo real
+        function updateValidation() {
+            const currentLength = textarea.value.trim().length;
+            charCount.textContent = currentLength;
+
+            // Actualizar clases del textarea
+            if (currentLength === 0) {
+                textarea.classList.remove('validation-valid', 'validation-invalid');
+                validationIndicator.style.display = 'none';
+                charCounter.classList.remove('valid', 'invalid', 'warning');
+                submitBtn.disabled = true;
+                return;
+            }
+
+            validationIndicator.style.display = 'flex';
+
+            if (currentLength < MIN_CHARS) {
+                // Demasiado corto
+                const remaining = MIN_CHARS - currentLength;
+                textarea.classList.remove('validation-valid');
+                textarea.classList.add('validation-invalid');
+                validationIndicator.classList.remove('validation-valid');
+                validationIndicator.classList.add('validation-invalid');
+                validationText.textContent = `Faltan ${remaining} caracteres para alcanzar el mínimo requerido (${MIN_CHARS})`;
+                charCounter.classList.remove('valid', 'warning');
+                charCounter.classList.add('invalid');
+                charStatus.textContent = ' - Demasiado corto';
+                submitBtn.disabled = true;
+
+            } else if (currentLength > MAX_CHARS) {
+                // Demasiado largo
+                const excess = currentLength - MAX_CHARS;
+                textarea.classList.remove('validation-valid');
+                textarea.classList.add('validation-invalid');
+                validationIndicator.classList.remove('validation-valid');
+                validationIndicator.classList.add('validation-invalid');
+                validationText.textContent = `Excede el límite por ${excess} caracteres. Máximo permitido: ${MAX_CHARS}`;
+                charCounter.classList.remove('valid', 'warning');
+                charCounter.classList.add('invalid');
+                charStatus.textContent = ' - Demasiado largo';
+                submitBtn.disabled = true;
+
+            } else if (currentLength >= MIN_CHARS && currentLength <= MAX_CHARS) {
+                // Válido
+                textarea.classList.remove('validation-invalid');
+                textarea.classList.add('validation-valid');
+                validationIndicator.classList.remove('validation-invalid');
+                validationIndicator.classList.add('validation-valid');
+                validationText.textContent = `✅ Descripción válida (${currentLength}/${MAX_CHARS} caracteres)`;
+                charCounter.classList.remove('invalid');
+
+                // Cambiar color según cuánto queda
+                if (currentLength >= MAX_CHARS - 100) {
+                    charCounter.classList.remove('valid');
+                    charCounter.classList.add('warning');
+                    charStatus.textContent = ' - Casi al límite';
+                } else {
+                    charCounter.classList.remove('warning');
+                    charCounter.classList.add('valid');
+                    charStatus.textContent = ' - Válido';
+                }
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Event listener para el textarea
+        textarea.addEventListener('input', updateValidation);
+
+        // Inicializar validación
+        updateValidation();
+
+        // Simular progreso de envío
+        function simulateProgress() {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressFill.style.width = `${progress}%`;
+
+                if (progress >= 90) {
+                    progressText.textContent = 'Procesando solicitud...';
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    progressText.textContent = '¡Solicitud enviada con éxito!';
+
+                    // Esperar un momento y luego redirigir o actualizar
+                    setTimeout(() => {
+                        // Aquí normalmente redirigirías o mostrarías un mensaje de éxito
+                        console.log('Solicitud enviada correctamente');
+                    }, 1000);
+                }
+            }, 150);
+        }
+
+        // Manejar el envío del formulario
         form.addEventListener('submit', function(e) {
             const currentLength = textarea.value.trim().length;
 
+            // Validación final del lado del cliente
             if (currentLength < MIN_CHARS) {
                 e.preventDefault();
-                alert(`La descripción debe contener al menos ${MIN_CHARS} caracteres.`);
+                showAlert('error', `La descripción debe contener al menos ${MIN_CHARS} caracteres. Actual: ${currentLength}`);
                 textarea.focus();
                 return;
             }
-            // VALIDACIÓN MÁXIMA AÑADIDA
+
             if (currentLength > MAX_CHARS) {
                 e.preventDefault();
-                alert(`La descripción no puede exceder los ${MAX_CHARS} caracteres.`);
+                showAlert('error', `La descripción no puede exceder los ${MAX_CHARS} caracteres. Actual: ${currentLength}`);
                 textarea.focus();
                 return;
             }
 
-            if (!confirm('¿Estás seguro de que deseas enviar la solicitud de eliminación?')) {
+            if (isSubmitting) {
                 e.preventDefault();
+                return;
             }
+
+            // Confirmación antes de enviar
+            if (!confirm('¿Estás seguro de que deseas enviar la solicitud de eliminación?\n\nEsta acción no se puede deshacer.')) {
+                e.preventDefault();
+                return;
+            }
+
+            // Mostrar indicadores de envío
+            isSubmitting = true;
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+            progressContainer.style.display = 'block';
+
+            // Simular progreso (en producción esto sería real)
+            simulateProgress();
+
+            // En producción, el formulario se enviaría normalmente
+            // Para demo, podemos prevenir el envío real y simular éxito
+            // e.preventDefault();
+            // setTimeout(() => {
+            //     showSubmissionSuccess();
+            // }, 2000);
         });
 
-        // Contador de caracteres en tiempo real (ajustado para el máximo)
-        const charCounter = document.createElement('div');
-        charCounter.className = 'char-counter';
-        charCounter.style.marginTop = '5px';
-        charCounter.style.fontSize = '0.85rem';
-        charCounter.style.color = '#666';
+        // Función para mostrar alertas
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `submission-feedback feedback-${type}`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'} feedback-icon"></i>
+                <span>${message}</span>
+            `;
 
-        // Insertar contador después del texto de ayuda si existe, sino después del textarea
-        const helpTextElement = document.querySelector('.help-text');
-        if (helpTextElement) {
-            helpTextElement.parentNode.insertBefore(charCounter, helpTextElement.nextSibling);
-        } else {
-            textarea.parentNode.insertBefore(charCounter, textarea.nextSibling);
+            // Insertar después del header
+            const header = document.querySelector('.deletion-header');
+            header.parentNode.insertBefore(alertDiv, header.nextSibling);
+
+            // Remover después de 5 segundos
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                alertDiv.style.transform = 'translateY(-10px)';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
         }
 
-        function updateCharCounter() {
-            const count = textarea.value.length;
-            charCounter.textContent = `${count}/${MAX_CHARS} caracteres`;
+        // Función para mostrar éxito de envío (para demo)
+        function showSubmissionSuccess() {
+            isSubmitting = false;
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar solicitud';
+            progressContainer.style.display = 'none';
 
-            if (count < MIN_CHARS || count > MAX_CHARS) {
-                charCounter.style.color = '#e74c3c'; // Rojo si está fuera del rango
-            } else {
-                charCounter.style.color = '#27ae60'; // Verde si está dentro del rango
+            showAlert('success', '✅ Solicitud enviada correctamente. Será revisada por un administrador.');
+
+            // Limpiar formulario (opcional)
+            // textarea.value = '';
+            // updateValidation();
+        }
+
+        // Prevenir reenvío accidental con F5
+        window.addEventListener('beforeunload', function(e) {
+            if (isSubmitting) {
+                e.preventDefault();
+                e.returnValue = 'Hay una solicitud en proceso. ¿Estás seguro de que quieres salir?';
             }
-        }
-
-        textarea.addEventListener('input', updateCharCounter);
-        updateCharCounter();
+        });
     });
     /*]]>*/
 </script>
