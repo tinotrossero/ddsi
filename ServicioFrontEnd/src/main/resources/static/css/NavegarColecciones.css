@@ -103,28 +103,6 @@ header {
     margin-right: auto;
 }
 
-.search-box {
-    flex-grow: 1;
-}
-
-.search-box i {
-    left: 18px;
-    color: #64748b;
-    font-size: 1.1rem;
-}
-
-.search-input {
-    padding: 15px 15px 15px 50px;
-    border: 1px solid #cbd5e1;
-    border-radius: 30px;
-    font-size: 1rem;
-    width: 100%;
-}
-
-.search-input:focus {
-    border-color: #35327D;
-    box-shadow: 0 0 0 3px rgba(53, 50, 125, 0.2);
-}
 
 .clear-filters-btn {
     padding: 15px 25px;

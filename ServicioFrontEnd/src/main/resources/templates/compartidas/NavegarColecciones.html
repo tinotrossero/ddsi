@@ -15,16 +15,6 @@
                 <div class="collections-header">
                     <h2 class="collections-title">Colecciones Disponibles</h2>
                     <p class="collections-subtitle">Explora y descubre todas las colecciones del sistema</p>
-
-                    <div class="filters-section">
-                        <div class="search-box">
-                            <i class="fas fa-search"></i>
-                            <input type="text" id="searchInput" placeholder="Buscar colecciones..." class="search-input">
-                        </div>
-                        <button class="clear-filters-btn" id="clearFiltersBtn">
-                            <i class="fas fa-redo-alt"></i> Limpiar Filtros
-                        </button>
-                    </div>
                 </div>
 
                 <div th:if="${#lists.isEmpty(colecciones)}" class="no-collections-message">
