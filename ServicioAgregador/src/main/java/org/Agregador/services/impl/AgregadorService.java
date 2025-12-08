@@ -9,9 +9,7 @@ import org.Agregador.models.repository.*;
 
 import org.Agregador.services.IAServiceDinamica;
 import org.Agregador.services.IAServiceEstatica;
-import org.Agregador.services.IAServiceProxy;
 import org.Agregador.services.IAgregadorService;
-import org.apache.logging.log4j.util.Cast;
 import org.springframework.stereotype.Service;
 import org.Agregador.helpers.NormalizadorStrings;
 import reactor.core.publisher.Flux;
@@ -26,11 +24,10 @@ import java.util.Optional;
 
 @Service
 public class AgregadorService implements IAgregadorService {
-      //@Autowired
       private final IHechoRepository hechoRepository;
-      //@Autowired
+
       private final IColeccionesRepository coleccionesRepository;
-      //@Autowired
+
       public ICategoriaRepository categoriaRepository;
 
       public IAServiceDinamica serviceDinamica;
@@ -39,7 +36,6 @@ public class AgregadorService implements IAgregadorService {
 
       public IUsuarioRepository usuarioRepository;
 
-      //@Autowired
       public NormalizadorStrings normalizador;
       public IFuenteRepository fuenteRepository;
 
