@@ -57,7 +57,7 @@ public class ColeccionService {
     public Mono<ColeccionAdminDTO> obtenerColeccion(Long idColeccion){
         return coleccionWebClient
                 .get()
-                .uri("/api/publico/coleccion/{idColeccion}", idColeccion)
+                .uri("/coleccion/{idColeccion}", idColeccion)
                 .header("Authorization", "Bearer " + getTokenService.getAccessToken("accessToken"))
                 .retrieve()
                 .bodyToMono(ColeccionAdminDTO.class);
