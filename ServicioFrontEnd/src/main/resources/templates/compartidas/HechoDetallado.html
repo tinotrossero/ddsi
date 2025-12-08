@@ -39,7 +39,6 @@
                         </div>
                     </div>
 
-
                     <div class="detail-section">
                         <h3 class="section-title">
                             <i class="fas fa-align-left"></i> Descripción
@@ -49,38 +48,48 @@
                         </div>
                     </div>
 
+                    <!-- ============================= -->
+                    <!-- SECCIÓN MULTIMEDIA CORREGIDA -->
+                    <!-- ============================= -->
+
                     <div class="detail-section" th:if="${hecho.cmDTO != null && !hecho.cmDTO.isEmpty()}">
                         <h3 class="section-title">
                             <i class="fas fa-images"></i> Contenido Multimedia
                             <span class="media-count" th:text="'(' + ${#lists.size(hecho.cmDTO)} + ')'"></span>
                         </h3>
+
                         <div class="multimedia-gallery">
                             <div th:each="archivo, stat : ${hecho.cmDTO}" class="gallery-item">
+
+                                <!-- Si es imagen -->
                                 <div th:if="${archivo.tipo != null && archivo.tipo.startsWith('image')}" class="image-item">
-                                    <img th:src="'/api/archivos/' + ${archivo.id}"
+                                    <img th:src="${archivo.ruta}"
                                          th:alt="'Imagen ' + ${stat.index + 1}"
                                          class="gallery-image">
                                     <div class="gallery-overlay">
                                         <button class="gallery-btn"
-                                                th:onclick="'openLightbox(\'' + '/api/archivos/' + ${archivo.id} + '\')'">
+                                                th:onclick="'openLightbox(\'' + ${archivo.ruta} + '\')'">
                                             <i class="fas fa-expand"></i>
                                         </button>
                                     </div>
                                 </div>
 
+                                <!-- Si NO es imagen -->
                                 <div th:unless="${archivo.tipo != null && archivo.tipo.startsWith('image')}" class="doc-item">
                                     <i class="fas fa-file"></i>
-                                    <span th:text="${archivo.nombre} ?: 'archivo'">documento</span>
-                                    <a th:href="'/api/archivos/' + ${archivo.id}"
+                                    <span>Archivo</span>
+                                    <a th:href="${archivo.ruta}"
                                        class="download-btn"
-                                       target="_blank"
-                                       th:download="${archivo.nombre}">
+                                       target="_blank">
                                         <i class="fas fa-download"></i> Descargar
                                     </a>
                                 </div>
+
                             </div>
                         </div>
                     </div>
+
+                    <!-- FIN SECCIÓN MULTIMEDIA -->
 
                     <div class="detail-section">
                         <h3 class="section-title">
@@ -92,14 +101,17 @@
                                     <span class="info-label">Categoría:</span>
                                     <span class="info-value" th:text="${hecho.categoria}">Categoría</span>
                                 </div>
+
                                 <div class="info-item" th:if="${hecho.fechaDelHecho}">
                                     <span class="info-label">Fecha del hecho:</span>
                                     <span class="info-value" th:text="${hecho.fechaDelHecho}">Fecha</span>
                                 </div>
+
                                 <div class="info-item" th:if="${hecho.provincia}">
                                     <span class="info-label">Provincia:</span>
                                     <span class="info-value" th:text="${hecho.provincia}">Provincia</span>
                                 </div>
+
                                 <div class="info-item" th:if="${hecho.coleccion}">
                                     <span class="info-label">Colección:</span>
                                     <span class="info-value" th:text="${hecho.coleccion}">Colección</span>
@@ -110,24 +122,23 @@
                 </div>
 
                 <div class="fact-detail-actions">
-
-
-
                     <button class="action-btn view-map-btn"
                             th:onclick="'location.href=\'/hechos/hechos-en-mapa?hechoId=' + ${hecho.idInterno} + '\''">
                         <i class="fas fa-map-marked-alt"></i> Ver en Mapa
                     </button>
+
                     <button class="action-btn share-btn" id="shareBtn">
                         <i class="fas fa-share-alt"></i> Compartir
                     </button>
+
                     <button class="action-btn delete-request-btn"
                             th:onclick="'location.href=\'/solicitudes/' + ${hecho.idInterno} + '\''">
                         <i class="fas fa-trash-alt"></i> Solicitar Eliminación
                     </button>
                 </div>
+
             </div>
         </div>
-    </div>
     </div>
 </main>
 
@@ -142,13 +153,11 @@
 
 <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
 <script th:inline="javascript">
     document.addEventListener('DOMContentLoaded', function() {
-        // Inicializar mapa mini si hay coordenadas
         const latitud = /*[[${hecho.latitud}]]*/ null;
         const longitud = /*[[${hecho.longitud}]]*/ null;
-
-        // ... (El resto del código JavaScript se mantiene igual)
 
         if (latitud && longitud) {
             const map = L.map('miniMap').setView([latitud, longitud], 13);
@@ -162,7 +171,6 @@
                 .openPopup();
         }
 
-        // Compartir hecho
         const shareBtn = document.getElementById('shareBtn');
         const shareUrl = window.location.href;
         const shareTitle = /*[[${hecho.titulo}]]*/ 'Hecho en Meta Mapa';
@@ -175,36 +183,28 @@
                     url: shareUrl
                 });
             } else {
-                // Fallback para navegadores que no soportan Web Share API
                 navigator.clipboard.writeText(shareUrl).then(() => {
                     alert('URL copiada al portapapeles');
-                }).catch(() => {
-                    prompt('Copia esta URL para compartir:', shareUrl);
                 });
             }
         });
     });
 
-    // Lightbox para imágenes
     function openLightbox(imageSrc) {
-        const lightbox = document.getElementById('imageLightbox');
-        const lightboxImage = document.getElementById('lightboxImage');
-
-        lightboxImage.src = imageSrc;
-        lightbox.style.display = 'flex';
+        document.getElementById('lightboxImage').src = imageSrc;
+        document.getElementById('imageLightbox').style.display = 'flex';
     }
 
     function closeLightbox() {
         document.getElementById('imageLightbox').style.display = 'none';
     }
 
-    // Cerrar lightbox al hacer clic fuera
     window.addEventListener('click', function(e) {
-        const lightbox = document.getElementById('imageLightbox');
-        if (e.target === lightbox) {
+        if (e.target === document.getElementById('imageLightbox')) {
             closeLightbox();
         }
     });
 </script>
+
 </body>
 </html>
