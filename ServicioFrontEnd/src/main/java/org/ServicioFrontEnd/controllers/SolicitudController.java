@@ -110,7 +110,7 @@ public class SolicitudController {
 
             if (hecho == null) {
                 redirectAttributes.addFlashAttribute("mensajeError", "Error: Hecho no encontrado.");
-                return "redirect:/hechos/" + hechoId;
+                return "redirect:/solicitudes/" + hechoId;
             }
 
             // AGREGAR EL NOMBRE DEL HECHO
@@ -131,8 +131,8 @@ public class SolicitudController {
             redirectAttributes.addFlashAttribute("mensajeError", "Error interno al guardar la solicitud: " + e.getMessage());
         }
 
-        // Redirigir al detalle del hecho
-        return "redirect:/hechos/" + hechoId;
+
+        return "redirect:/solicitudes/" + hechoId;
     }
 
 
