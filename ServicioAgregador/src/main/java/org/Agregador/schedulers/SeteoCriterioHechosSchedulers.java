@@ -20,9 +20,6 @@ import java.util.stream.Collectors;
 @Component
 public class SeteoCriterioHechosSchedulers {
 
-//    @Autowired
-//    private ComparadorSemanticoDeHechos comparador;
-
 
     private final IHechoRepository hechoRepository;
 
@@ -40,7 +37,8 @@ public class SeteoCriterioHechosSchedulers {
 //    private IAgregadorService agregadorService;
 
 
-    @Scheduled(cron = "0 10 3 * * *") // todos los dias a las 3:10 AM
+   // @Scheduled(cron = "0 10 3 * * *") // todos los dias a las 3:10 AM
+    @Scheduled(initialDelay = 5000, fixedRate = 5 * 60 * 1000)
     public void refrescarComparacionHechos(){
         List<Hecho> hechos = hechoRepository.findAll();
         List<Fuente> fuentes = fuenteRepository.findAll();

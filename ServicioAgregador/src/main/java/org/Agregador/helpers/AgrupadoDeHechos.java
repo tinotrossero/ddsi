@@ -15,7 +15,7 @@ public class AgrupadoDeHechos {
 
     private final HaversineUtil haversineUtil = new HaversineUtil();
     private static final double RADIO_KM = 5.0;
-    private ComparadorSemanticoDeHechos comparador;
+    private ComparadorSemanticoDeHechos comparador = new ComparadorSemanticoDeHechos();
 
     public List<GrupoHechos> agrupar(List<Hecho> hechos) {
         List<GrupoHechos> grupos = new ArrayList<>();
