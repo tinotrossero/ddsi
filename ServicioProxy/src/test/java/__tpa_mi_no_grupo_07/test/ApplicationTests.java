@@ -1,21 +1,17 @@
 package __tpa_mi_no_grupo_07.test;
 
-import __tpa_mi_no_grupo_07.models.repository.IFuenteRepository;
-import __tpa_mi_no_grupo_07.models.repository.IHechoRepository;
-import __tpa_mi_no_grupo_07.services.IFuenteService;
+import org.ServicioProxy.models.entities.Fuentes.AdapterImportadorProxyCatedra;
+import org.ServicioProxy.models.entities.Fuentes.Fuente;
+import org.ServicioProxy.models.entities.Fuentes.ImportadorFuente;
+import org.ServicioProxy.models.entities.Fuentes.ImportadorProxyCatedra;
+import org.ServicioProxy.models.repository.IFuenteRepository;
+import org.ServicioProxy.models.repository.IHechoRepository;
+import org.ServicioProxy.services.IFuenteService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ContextConfiguration;
 
 import __tpa_mi_no_grupo_07.Application;
-import __tpa_mi_no_grupo_07.models.dtos.Coleccion.HechoDTO;
-
-import __tpa_mi_no_grupo_07.models.entities.Fuentes.*;
-import __tpa_mi_no_grupo_07.models.repository.impl.HechoRepository;
-import __tpa_mi_no_grupo_07.services.impl.FuenteService;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 

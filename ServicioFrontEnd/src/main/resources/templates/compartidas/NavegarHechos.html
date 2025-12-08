@@ -83,12 +83,12 @@
 
                                 <div class="filter-group">
                                     <label for="fuente-filter">Fuente:</label>
-                                    <select id="fuente-filter" name="fuente" class="filter-select">
+                                    <select id="fuente-filter" name="fuenteSelec" class="filter-select">
                                         <option value="">Todas</option>
                                         <option th:each="fuente : ${fuentesUnicas}"
                                                 th:value="${fuente}"
                                                 th:text="${fuente}"
-                                                th:selected="${fuente == fuente}"> Fuente
+                                                th:selected="${fuente == fuenteSelec}"> Fuente
                                         </option>
                                     </select>
                                 </div>

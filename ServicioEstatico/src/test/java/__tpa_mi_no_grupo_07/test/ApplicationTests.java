@@ -6,8 +6,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 
 import __tpa_mi_no_grupo_07.Application;
-import __tpa_mi_no_grupo_07.models.repository.IHechoRepository;
-import __tpa_mi_no_grupo_07.services.impl.FuenteService;
+import org.ServicioEstatico.models.repository.IHechoRepository;
+import org.ServicioEstatico.services.impl.FuenteService;
 
 import static org.junit.jupiter.api.Assertions.*;
 
