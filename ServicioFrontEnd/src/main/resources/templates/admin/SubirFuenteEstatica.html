@@ -4,365 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Subir Fuente Estática - Meta Mapa</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background-color: #E8E6F2;
-            color: #333;
-        }
-
-        .upload-container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 30px 20px;
-        }
-
-        .upload-content {
-            background: white;
-            border-radius: 15px;
-            padding: 40px;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .upload-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .upload-title {
-            color: #35327D;
-            font-size: 2.2rem;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-
-        .upload-subtitle {
-            color: #666;
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-        }
-
-        .separator {
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #35327D, transparent);
-            margin: 30px 0;
-        }
-
-        .upload-form {
-            display: flex;
-            flex-direction: column;
-            gap: 25px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .form-group label {
-            color: #35327D;
-            font-weight: bold;
-            margin-bottom: 8px;
-            font-size: 1rem;
-        }
-
-        .required {
-            color: #e74c3c;
-        }
-
-        .form-group input {
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: border-color 0.3s;
-        }
-
-        .form-group input:focus {
-            border-color: #35327D;
-            outline: none;
-        }
-
-        .help-text {
-            color: #666;
-            font-size: 0.9rem;
-            margin-top: 5px;
-            line-height: 1.4;
-        }
-
-        .file-upload-area {
-            border: 2px dashed #e0e0e0;
-            border-radius: 12px;
-            padding: 40px 20px;
-            text-align: center;
-            background: #f8f9fa;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-        .file-upload-area:hover {
-            border-color: #35327D;
-            background: #f0f4ff;
-        }
-
-        .file-upload-area.dragover {
-            border-color: #35327D;
-            background: #e8f4fd;
-        }
-
-        .upload-icon {
-            font-size: 3rem;
-            color: #35327D;
-            margin-bottom: 15px;
-        }
-
-        .upload-text {
-            font-size: 1.1rem;
-            color: #333;
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-        .upload-subtext {
-            font-size: 0.9rem;
-            color: #666;
-            margin-bottom: 20px;
-        }
-
-        .select-file-btn {
-            background: #35327D;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 25px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: background 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .select-file-btn:hover {
-            background: #2a2764;
-        }
-
-        .file-info {
-            display: none;
-            align-items: center;
-            gap: 12px;
-            padding: 15px;
-            background: #f0fff4;
-            border: 2px solid #27ae60;
-            border-radius: 8px;
-            margin-top: 15px;
-        }
-
-        .file-info i {
-            color: #27ae60;
-            font-size: 1.2rem;
-        }
-
-        .file-info span {
-            flex: 1;
-            color: #155724;
-            font-weight: 500;
-        }
-
-        .remove-file-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.3s;
-        }
-
-        .remove-file-btn:hover {
-            background: #c0392b;
-        }
-
-        .form-actions {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
-        }
-
-        .cancel-btn, .upload-btn {
-            padding: 12px 25px;
-            border: none;
-            border-radius: 25px;
-            font-size: 1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .cancel-btn {
-            background: transparent;
-            color: #666;
-            border: 2px solid #ccc;
-        }
-
-        .cancel-btn:hover {
-            background: #f0f0f0;
-        }
-
-        .upload-btn {
-            background: #35327D;
-            color: white;
-        }
-
-        .upload-btn:hover:not(:disabled) {
-            background: #2a2764;
-        }
-
-        .upload-btn:disabled {
-            background: #bdc3c7;
-            cursor: not-allowed;
-            opacity: 0.7;
-        }
-
-        .upload-info {
-            margin-top: 40px;
-            padding-top: 30px;
-            border-top: 1px solid #eee;
-        }
-
-        .upload-info h3 {
-            color: #35327D;
-            margin-bottom: 20px;
-            text-align: center;
-            font-size: 1.4rem;
-        }
-
-        .info-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .info-card {
-            background: #f8f9fa;
-            padding: 25px;
-            border-radius: 10px;
-            border-left: 4px solid #35327D;
-        }
-
-        .info-card i {
-            font-size: 2rem;
-            color: #35327D;
-            margin-bottom: 15px;
-        }
-
-        .info-card h4 {
-            color: #35327D;
-            margin-bottom: 10px;
-            font-size: 1.1rem;
-        }
-
-        .info-card p {
-            color: #666;
-            line-height: 1.5;
-            font-size: 0.9rem;
-        }
-
-        /* Alert Messages */
-        .alert {
-            padding: 15px 20px;
-            margin-bottom: 25px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-left: 5px solid;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border-left-color: #28a745;
-        }
-
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border-left-color: #dc3545;
-        }
-
-        .alert i {
-            font-size: 1.2rem;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .upload-container {
-                padding: 20px 15px;
-            }
-
-            .upload-content {
-                padding: 30px 20px;
-            }
-
-            .upload-title {
-                font-size: 1.8rem;
-            }
-
-            .form-actions {
-                flex-direction: column;
-            }
-
-            .info-cards {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .upload-title {
-                font-size: 1.6rem;
-            }
-
-            .upload-subtitle {
-                font-size: 1rem;
-            }
-
-            .cancel-btn, .upload-btn {
-                padding: 10px 20px;
-                font-size: 0.9rem;
-                width: 100%;
-                justify-content: center;
-            }
-
-            .form-actions {
-                gap: 10px;
-            }
-
-            .file-upload-area {
-                padding: 30px 15px;
-            }
-
-            .upload-icon {
-                font-size: 2.5rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/css/SubirFuenteEstatica.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
 <body>
@@ -387,7 +30,9 @@
             <div class="separator"></div>
 
             <form class="upload-form" id="uploadForm" th:action="@{/hechos/cargar-csv}" method="post" enctype="multipart/form-data">
-                <!-- <input type="hidden" name="_csrf" th:value="${_csrf.token}" /> -->
+                <!-- CORREGIDO: Uso correcto del token CSRF -->
+                <input type="hidden" th:name="${_csrf != null ? _csrf.parameterName : '_csrf'}"
+                       th:value="${_csrf != null ? _csrf.token : ''}" />
 
                 <div class="form-group">
                     <label for="nombreFuente">Nombre de la Fuente <span class="required">(*)</span></label>
@@ -419,7 +64,7 @@
                     <button type="button" class="cancel-btn" onclick="history.back()">
                         <i class="fas fa-times"></i> Cancelar
                     </button>
-                    <button type="submit" class="upload-btn" disabled>
+                    <button type="submit" class="upload-btn" id="uploadBtn" disabled>
                         <i class="fas fa-cloud-upload-alt"></i> Subir Fuente
                     </button>
                 </div>
@@ -433,11 +78,6 @@
                         <h4>Estructura de datos</h4>
                         <p>El archivo debe estar en formato CSV con codificación UTF-8. Asegúrate de que los datos estén limpios y bien estructurados para una integración exitosa.</p>
                     </div>
-                    <div class="info-card">
-                        <i class="fas fa-shield-alt"></i>
-                        <h4>Seguridad</h4>
-                        <p>Todos los archivos son escaneados por virus antes de ser procesados por el sistema.</p>
-                    </div>
                 </div>
             </div>
         </div>
@@ -450,7 +90,7 @@
             const dropZone = document.getElementById('dropZone');
             const fileInfo = document.getElementById('fileInfo');
             const fileName = document.getElementById('fileName');
-            const uploadBtn = document.querySelector('.upload-btn');
+            const uploadBtn = document.getElementById('uploadBtn');
             const nombreFuente = document.getElementById('nombreFuente');
 
             // Inicializar estado del formulario
