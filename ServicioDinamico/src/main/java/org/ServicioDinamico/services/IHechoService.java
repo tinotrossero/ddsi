@@ -12,6 +12,7 @@ public interface IHechoService {
     void crearHecho(CreacionHechoInputDTO creacionHechoInputDTO, Long authenticatedUserId);
     void editarHecho(EdicionHechoInputDTO edicionHechoInputDTO, Long authenticatedUserId);
     void aprobarHecho(long id, Long authenticatedAdminId);
+    void rechazarHecho(long id, Long authenticatedAdminId);
     List<HechoOutputDTO> devolverHechos();
     List<HechoOutputDTO> obtenerHechosPendientesDeValidacion();
     List<HechoOutputDTO> obtenerHechosPendientesDeValidacionPorAdmin(Long adminId);

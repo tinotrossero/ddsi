@@ -42,12 +42,24 @@ public class HechoController {
         return this.hechoService.devolverHechosEditables(id);
     }
 
+
+    // PARA ACEPTAR EDICION
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/hecho/{id}/aprobar")
     public void aprobarHecho(@PathVariable Long id, HttpServletRequest request) {
         Long adminId = (Long) request.getAttribute("userId");
         this.hechoService.aprobarHecho(id, adminId);
     }
+
+    // PARA RECHAZAR EDICION
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/hecho/{id}/rechazar")
+    public void rechazarHecho(@PathVariable Long id, HttpServletRequest request) {
+        Long adminId = (Long) request.getAttribute("userId");
+        this.hechoService.rechazarHecho(id, adminId);
+    }
+
+
 
     @DeleteMapping("/hechos")
     public boolean eliminarHecho(@RequestBody Long hecho_id, HttpServletRequest request) {

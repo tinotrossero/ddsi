@@ -120,6 +120,10 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
 //        NombreFuenteDTO desastre_proxy_csv = new NombreFuenteDTO("este_titulo_no_deberia_llegar.csv", "PROXY");
 //        NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
 //        fuenteService.cargarFuentes(List.of(desastre_nat_csv, desastre_proxy_csv, desastre_sanitario_csv));
+//
+//
+//
+//
 //        Ubicacion ubicacion = new Ubicacion(
 //                -34.6037,       // latitud
 //                -58.3816,       // longitud

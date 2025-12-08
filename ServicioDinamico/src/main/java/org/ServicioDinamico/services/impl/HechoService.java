@@ -138,7 +138,29 @@ public class HechoService implements IHechoService {
             throw new ForbiddenException("Solo el administrador asignado puede aprobar este hecho");
         }
 
-        log.info("Admin {} aprobando hecho {}", authenticatedAdminId, hecho_id);
+        log.info("Admin {} aprobando edicion hecho {}", authenticatedAdminId, hecho_id);
+        hecho.setValidado(true);
+        hechosRepository.save(hecho);
+    }
+
+    @Override
+    public void rechazarHecho(long hecho_id, Long authenticatedAdminId) {
+        Hecho hecho = hechosRepository.findById(hecho_id)
+                .orElseThrow(() -> new RuntimeException("Hecho no encontrado"));
+
+
+        if (hecho.getIdAdminExterno() == null) {
+            log.warn("Hecho {} no tiene admin asignado, permitiendo aprobación", hecho_id);
+        } else if (!hecho.getIdAdminExterno().equals(authenticatedAdminId)) {
+            throw new ForbiddenException("Solo el administrador asignado puede aprobar este hecho");
+        }
+
+        log.info("Admin {} rechazando edicion hecho {}", authenticatedAdminId, hecho_id);
+        HechoHistorial historial = hechoHistorialRepository.getReferenceById(hecho_id);
+        if (historial == null) {
+            hecho.setTitulo(historial.getTitulo());
+            hecho.setDescripcion(historial.getDescripcion());
+        }
         hecho.setValidado(true);
         hechosRepository.save(hecho);
     }
