@@ -38,13 +38,13 @@ public class SolicitudController {
         return "admin/SolicitudesPendientes";
     }
 
-//    @GetMapping("/navegar-solicitudes-edicion")
-//    @PreAuthorize("hasRole('ADMIN')")
-//    public String navegarSolicitudesEdicion(Model model) {
-//        List<SolicitudEliminacionDTO> solicitudes = solicitudEliminacionService.obtenerSolicitudesPendientes().block();
-//        model.addAttribute("solicitudes", solicitudes != null ? solicitudes : List.of());
-//        return "admin/SolicitudesPendientes";
-//    }
+    @GetMapping("/navegar-solicitudes-edicion")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String navegarSolicitudesEdicion(Model model) {
+        List<SolicitudEliminacionDTO> solicitudes = solicitudEliminacionService.obtenerSolicitudesPendientes().block();
+        model.addAttribute("solicitudes", solicitudes != null ? solicitudes : List.of());
+        return "admin/SolicitudesPendientes";
+    }
 
     @GetMapping("/{idHecho}")
     public Mono<String> visualizarFormularioEliminacion(@PathVariable Long idHecho, Model model) {

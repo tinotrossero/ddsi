@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Editar Hecho - Meta Mapa'">Editar Hecho</title>
+
+    <link rel="stylesheet" th:href="@{/css/SolicitudesEliminacion.css}">
+</head>
+
+<body>
+<main class="main-container">
+    <div th:fragment="contenido">
+
+        <div class="requests-container">
+            <div class="requests-content">
+
+                <!-- MENSAJES FLASH -->
+                <div th:if="${mensajeExito != null}" class="alert alert-success">
+                    <span th:text="${mensajeExito}"></span>
+                </div>
+
+                <div th:if="${mensajeError != null}" class="alert alert-error">
+                    <span th:text="${mensajeError}"></span>
+                </div>
+
+                <!-- HEADER -->
+                <div class="requests-header">
+                    <h2 class="requests-title">Editar Hecho</h2>
+                    <p class="requests-subtitle">
+                        Modificá el contenido del hecho y administrá su contenido multimedia.
+                    </p>
+                </div>
+
+                <div class="separator"></div>
+
+                <!-- FORMULARIO DE EDICIÓN DEL HECHO -->
+                <form th:action="@{'/hechos/' + ${hecho.id} + '/editar'}"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="edit-form">
+
+                    <!-- CSRF -->
+                    <th:block th:if="${_csrf != null}">
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}"/>
+                    </th:block>
+
+                    <!-- TÍTULO -->
+                    <div class="form-group">
+                        <label>Título</label>
+                        <input type="text"
+                               name="titulo"
+                               class="input-text"
+                               th:value="${hecho.titulo}"
+                               required>
+                    </div>
+
+                    <!-- DESCRIPCIÓN -->
+                    <div class="form-group">
+                        <label>Descripción</label>
+                        <textarea name="descripcion"
+                                  class="input-textarea"
+                                  rows="5"
+                                  required
+                                  th:text="${hecho.descripcion}"></textarea>
+                    </div>
+
+                    <!-- MULTIMEDIA EXISTENTE -->
+                    <h3 class="section-title">Contenido Multimedia</h3>
+
+                    <div th:if="${#lists.isEmpty(hecho.multimedia)}">
+                        <p>No hay contenido multimedia cargado.</p>
+                    </div>
+
+                    <div class="media-grid"
+                         th:unless="${#lists.isEmpty(hecho.multimedia)}">
+
+                        <div class="media-item"
+                             th:each="media : ${hecho.multimedia}">
+
+                            <div class="media-preview">
+                                <img th:if="${media.tipo == 'IMAGEN'}"
+                                     th:src="@{'/media/' + ${media.id}}"
+                                     alt="imagen">
+
+                                <video th:if="${media.tipo == 'VIDEO'}"
+                                       controls
+                                       th:src="@{'/media/' + ${media.id}}">
+                                </video>
+
+                                <a th:if="${media.tipo != 'IMAGEN' and media.tipo != 'VIDEO'}"
+                                   th:href="@{'/media/' + ${media.id}}"
+                                   target="_blank">
+                                    Descargar archivo
+                                </a>
+                            </div>
+
+                            <!-- BOTÓN ELIMINAR MULTIMEDIA -->
+                            <form th:action="@{'/hechos/multimedia/' + ${media.id} + '/eliminar'}"
+                                  method="post"
+                                  class="inline-form">
+
+                                <th:block th:if="${_csrf != null}">
+                                    <input type="hidden"
+                                           th:name="${_csrf.parameterName}"
+                                           th:value="${_csrf.token}"/>
+                                </th:block>
+
+                                <button type="submit"
+                                        class="btn btn-danger small-btn"
+                                        onclick="return confirm('¿Eliminar este archivo?');">
+                                    Eliminar
+                                </button>
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- SUBIR NUEVO MULTIMEDIA -->
+                    <div class="form-group">
+                        <label>Agregar nuevo contenido multimedia</label>
+                        <input type="file" name="nuevosArchivos" multiple>
+                        <p class="help-text">Podés subir imágenes, videos o documentos.</p>
+                    </div>
+
+                    <!-- BOTONES -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            Guardar cambios
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                th:attr="onclick=|location.href='/hechos/${hecho.id}'|">
+                            Cancelar
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</main>
+</body>
+</html>
