@@ -71,7 +71,7 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
         criterioDePertenenciaRepository.save(criterioFecha);
 
         Consenso mayoria_simple = new Consenso("MAYORIA_SIMPLE", "Al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");
-        Consenso mayoria_absoluta = new Consenso("ABSOLUTA", "Si todas las fuentes contienen el mismo, se lo considera consensuado. ");
+        Consenso mayoria_absoluta = new Consenso("MAYORIA_ABSOLUTA", "Si todas las fuentes contienen el mismo, se lo considera consensuado. ");
         Consenso  multiples_menciones = new Consenso("MULTIPLES_MENCIONES", "Al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");
 
         consensoRepository.save(mayoria_simple);
