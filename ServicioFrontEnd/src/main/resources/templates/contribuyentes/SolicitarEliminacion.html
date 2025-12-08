@@ -30,6 +30,12 @@
                     <span th:text="${mensajeError}"></span>
                 </div>
 
+                <!-- NUEVO: Mensaje para solicitud rechazada -->
+                <div th:if="${solicitudRechazada}" class="submission-feedback feedback-warning">
+                    <i class="fas fa-exclamation-triangle feedback-icon"></i>
+                    <span>Tu solicitud de eliminación ha sido rechazada. Por favor, revisa los motivos y contacta al administrador si necesitas más información.</span>
+                </div>
+
                 <form th:action="@{/solicitudes/eliminacion/{id}(id=${hecho.idInterno})}"
                       th:object="${solicitudForm}"
                       method="post"
@@ -45,7 +51,9 @@
                         <div class="fact-card">
                             <div class="fact-header">
                                 <h4 class="fact-name" th:text="${hecho.titulo}">Título del hecho</h4>
-                                <span class="fact-status status-pendiente">Cargado</span>
+                                <!-- Estado dinámico basado en si hay una solicitud rechazada -->
+                                <span th:if="${solicitudRechazada}" class="fact-status status-rechazado">Solicitud Rechazada</span>
+                                <span th:unless="${solicitudRechazada}" class="fact-status status-pendiente">Cargado</span>
                             </div>
                             <div class="fact-details">
                                 <div class="fact-location">
@@ -76,7 +84,8 @@
                                       th:field="*{descripcion}"
                                       placeholder="El hecho debe eliminarse porque..."
                                       rows="8"
-                                      maxlength="1000"></textarea>
+                                      maxlength="1000"
+                                      th:disabled="${solicitudRechazada}"></textarea>
 
                             <!-- Validación en tiempo real -->
                             <div class="validation-indicator" id="validationIndicator">
@@ -92,6 +101,12 @@
                             <small class="help-text">
                                 Debe proporcionar entre <strong>500 y 1000 caracteres</strong> de justificación.
                             </small>
+
+                            <!-- Mostrar mensaje si la solicitud fue rechazada -->
+                            <div th:if="${solicitudRechazada}" class="rejection-notice">
+                                <i class="fas fa-ban"></i>
+                                <strong>Nota:</strong> No puedes enviar una nueva solicitud mientras exista una solicitud rechazada activa.
+                            </div>
                         </div>
                     </div>
 
@@ -107,8 +122,12 @@
                         <button type="button" class="cancel-btn" th:onclick="'location.href=\'/hechos/' + ${hecho.idInterno} + '\''">
                             <i class="fas fa-times"></i> Cancelar
                         </button>
-                        <button type="submit" class="submit-deletion-btn" id="submitBtn">
-                            <i class="fas fa-paper-plane"></i> Enviar solicitud
+                        <!-- Deshabilitar botón si hay solicitud rechazada -->
+                        <button type="submit" class="submit-deletion-btn" id="submitBtn"
+                                th:disabled="${solicitudRechazada}">
+                            <i class="fas fa-paper-plane"></i>
+                            <span th:if="${solicitudRechazada}">Solicitud Rechazada</span>
+                            <span th:unless="${solicitudRechazada}">Enviar solicitud</span>
                         </button>
                     </div>
                 </form>
@@ -124,9 +143,6 @@
         const textarea = document.getElementById('deletion-details');
         const validationIndicator = document.getElementById('validationIndicator');
         const validationText = document.getElementById('validationText');
-        const charCounter = document.getElementById('charCounter');
-        const charCount = document.getElementById('charCount');
-        const charStatus = document.getElementById('charStatus');
         const submitBtn = document.getElementById('submitBtn');
         const progressContainer = document.getElementById('progressContainer');
         const progressFill = document.getElementById('progressFill');
@@ -136,16 +152,24 @@
         const MAX_CHARS = 1000;
         let isSubmitting = false;
 
+        // Verificar si hay solicitud rechazada (deshabilitar todo)
+        const isRejected = /*[[${solicitudRechazada}]]*/ false;
+
+        if (isRejected) {
+            // Deshabilitar validación si la solicitud está rechazada
+            submitBtn.disabled = true;
+            textarea.disabled = true;
+            return;
+        }
+
         // Función para actualizar la validación en tiempo real
         function updateValidation() {
             const currentLength = textarea.value.trim().length;
-            charCount.textContent = currentLength;
 
             // Actualizar clases del textarea
             if (currentLength === 0) {
                 textarea.classList.remove('validation-valid', 'validation-invalid');
                 validationIndicator.style.display = 'none';
-                charCounter.classList.remove('valid', 'invalid', 'warning');
                 submitBtn.disabled = true;
                 return;
             }
@@ -160,9 +184,6 @@
                 validationIndicator.classList.remove('validation-valid');
                 validationIndicator.classList.add('validation-invalid');
                 validationText.textContent = `Faltan ${remaining} caracteres para alcanzar el mínimo requerido (${MIN_CHARS})`;
-                charCounter.classList.remove('valid', 'warning');
-                charCounter.classList.add('invalid');
-                charStatus.textContent = ' - Demasiado corto';
                 submitBtn.disabled = true;
 
             } else if (currentLength > MAX_CHARS) {
@@ -173,9 +194,6 @@
                 validationIndicator.classList.remove('validation-valid');
                 validationIndicator.classList.add('validation-invalid');
                 validationText.textContent = `Excede el límite por ${excess} caracteres. Máximo permitido: ${MAX_CHARS}`;
-                charCounter.classList.remove('valid', 'warning');
-                charCounter.classList.add('invalid');
-                charStatus.textContent = ' - Demasiado largo';
                 submitBtn.disabled = true;
 
             } else if (currentLength >= MIN_CHARS && currentLength <= MAX_CHARS) {
@@ -185,18 +203,6 @@
                 validationIndicator.classList.remove('validation-invalid');
                 validationIndicator.classList.add('validation-valid');
                 validationText.textContent = `✅ Descripción válida (${currentLength}/${MAX_CHARS} caracteres)`;
-                charCounter.classList.remove('invalid');
-
-                // Cambiar color según cuánto queda
-                if (currentLength >= MAX_CHARS - 100) {
-                    charCounter.classList.remove('valid');
-                    charCounter.classList.add('warning');
-                    charStatus.textContent = ' - Casi al límite';
-                } else {
-                    charCounter.classList.remove('warning');
-                    charCounter.classList.add('valid');
-                    charStatus.textContent = ' - Válido';
-                }
                 submitBtn.disabled = false;
             }
         }

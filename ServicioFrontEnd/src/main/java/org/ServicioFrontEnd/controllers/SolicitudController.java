@@ -125,10 +125,10 @@ public class SolicitudController {
             // 3. Éxito
             redirectAttributes.addFlashAttribute("mensajeExito", "Solicitud de eliminación enviada con éxito.");
         } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("mensajeError", "Error al procesar la solicitud: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("mensajeError", "Solicitud rechazada");
         } catch (Exception e) {
             // Capturamos cualquier error, incluyendo posibles errores de WebClient/block()
-            redirectAttributes.addFlashAttribute("mensajeError", "Error interno al guardar la solicitud: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("mensajeError", "Solicitud rechazada");
         }
 
 
