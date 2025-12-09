@@ -41,7 +41,7 @@ FROM eclipse-temurin:17-jre-alpine AS runner
 WORKDIR /app
 
 # Exponemos el puerto estándar de Spring Boot (u otro que uses).
-EXPOSE 8080 8081 8082 8083 8084 8085 8086
+EXPOSE 8083 8040 8020 8030 8001 8050 8082
 
 COPY start.sh /app/start.sh
 RUN sed -i 's/\r$//' /app/start.sh

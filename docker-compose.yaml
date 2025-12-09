@@ -8,7 +8,7 @@ services:
       dockerfile: Dockerfile
     container_name: mi-proyecto-java
     ports:
-      - "8082:8082"
+      - "8040:8082"
     environment:
       # **CAMBIO CLAVE:** Usamos la URL y el driver para MySQL.
       # Usamos 'db_proyecto' como el hostname para que resuelva al contenedor de MySQL.
@@ -39,6 +39,12 @@ services:
 
     networks:
       - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u$$MYSQL_USER", "-p$$MYSQL_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s # Espera inicial
 
 # Definición de las redes y volúmenes
 networks:
