@@ -1,8 +1,8 @@
 package org.ServicioDinamico.services.impl;
 
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Transactional;
 import org.ServicioDinamico.exceptions.ForbiddenException;
 import org.ServicioDinamico.models.dtos.input.ContenidoMultimediaDTO;
 import org.ServicioDinamico.models.dtos.input.CreacionHechoInputDTO;
@@ -281,6 +281,7 @@ public class HechoService implements IHechoService {
         }
 
         @Override
+        @Transactional(readOnly = true)
         public HechoOutputDTO obtenerHechoPorId(Long id) {
             Hecho hecho = hechosRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Hecho no encontrado"));

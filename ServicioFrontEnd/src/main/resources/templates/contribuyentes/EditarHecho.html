@@ -225,6 +225,14 @@
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 
+<!-- Datos existentes del hecho para JavaScript -->
+<script th:inline="javascript">
+    var existingMultimedia = /*[[${hecho.contenidoMultimedia}]]*/ [];
+    var hechoId = /*[[${hecho.id}]]*/ null;
+    console.log('Hecho ID:', hechoId);
+    console.log('Hecho contenidoMultimedia from Thymeleaf:', /*[[${hecho.contenidoMultimedia}]]*/ null);
+</script>
+
 <script>
     // ===== ALERTAS =====
     function showAlert(type, title, message, onConfirm) {
@@ -405,14 +413,62 @@
         const preview = document.getElementById('preview-container');
         const contenidos = []; // array local de {ruta, tipo}
 
-        filesInput.addEventListener('change', function (evt) {
+        // Cargar contenidos multimedia existentes desde la variable global
+        console.log('existingMultimedia:', existingMultimedia);
+        if (typeof existingMultimedia !== 'undefined' && existingMultimedia && existingMultimedia.length > 0) {
+            console.log('Loading existing multimedia, count:', existingMultimedia.length);
+            existingMultimedia.forEach(function(item) {
+                contenidos.push({
+                    ruta: item.ruta || '',
+                    tipo: item.tipo || 'OTRO'
+                });
+            });
+        } else {
+            console.log('No existing multimedia found');
+        }
+
+        // Renderizar los contenidos existentes al cargar la página
+        console.log('contenidos array:', contenidos);
+        if (contenidos.length > 0) {
+            console.log('Rendering contenidos list');
+            renderContenidosList(contenidos);
+        }
+
+        filesInput.addEventListener('change', async function (evt) {
             preview.innerHTML = '';
             const files = Array.from(filesInput.files);
 
-            files.forEach((f, idx) => {
-                // por defecto usamos file.name como "ruta"
+            for (const f of files) {
                 const tipo = mimeToTipo(f.type);
-                contenidos.push({ ruta: f.name, tipo: tipo });
+
+                // Subir archivo al servidor
+                const formData = new FormData();
+                formData.append('file', f);
+
+                try {
+                    const response = await fetch('/hechos/upload-multimedia', {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('input[name="_csrf"]')?.value || ''
+                        }
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success === 'true') {
+                        // Usar la URL devuelta por el servidor
+                        contenidos.push({ ruta: result.url, tipo: tipo });
+                    } else {
+                        showAlert('error', 'Error al subir archivo',
+                            `No se pudo subir ${f.name}: ${result.message}`);
+                        continue;
+                    }
+                } catch (error) {
+                    showAlert('error', 'Error al subir archivo',
+                        `Error al subir ${f.name}: ${error.message}`);
+                    continue;
+                }
 
                 // mostrar mini-preview solo para imágenes (opcional)
                 if (tipo === 'IMAGEN') {
@@ -432,7 +488,7 @@
                     icon.style.marginBottom = '4px';
                     preview.appendChild(icon);
                 }
-            });
+            }
 
             renderContenidosList(contenidos);
         });

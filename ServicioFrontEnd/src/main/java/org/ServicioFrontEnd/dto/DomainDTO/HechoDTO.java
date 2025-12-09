@@ -20,7 +20,7 @@ public class HechoDTO {
     private String fechaDeCarga;
     private String fechaDeActualizacion;
     private Boolean procesado;
-    private List<ContenidoMultimediaDTO> cmDTO;
+    private List<ContenidoMultimediaDTO> contenidoMultimedia;
 
 
 }
