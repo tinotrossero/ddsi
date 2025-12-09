@@ -8,8 +8,8 @@
         Solicitudes de Edición - Meta Mapa
     </title>
 
-    <!-- CSS DINÁMICO -->
-    <link rel="stylesheet" th:href="@{/css/SolicitudesEliminacion.css}">
+    <!-- CSS PARA SOLICITUDES DE EDICIÓN -->
+    <link rel="stylesheet" th:href="@{/css/SolicitudesEdicionPendientes.css}">
 </head>
 
 <body>
@@ -30,7 +30,7 @@
                 <div class="requests-header">
                     <h2 class="requests-title">Solicitudes de Edición</h2>
                     <p class="requests-subtitle">
-                        Gestioná los hechos que tienen ediciones pendientes de validación.
+                        Gestioná los hechos que tienen cambios pendientes de validación.
                     </p>
                 </div>
 
@@ -39,11 +39,11 @@
                 <!-- SIN SOLICITUDES -->
                 <div th:if="${#lists.isEmpty(solicitudes)}" class="no-requests-message">
                     <i class="fas fa-check-circle"></i>
-                    <h3>No hay solicitudes pendientes</h3>
-                    <p>No tenés solicitudes de edición asignadas en este momento.</p>
+                    <h3>No hay solicitudes de edición pendientes</h3>
+                    <p>No tenés hechos en espera de aprobación de cambios en este momento.</p>
                 </div>
 
-                <!-- LISTA DE SOLICITUDES (SIN PAGINACIÓN) -->
+                <!-- LISTA DE HECHOS PENDIENTES -->
                 <div th:unless="${#lists.isEmpty(solicitudes)}" class="requests-list">
 
                     <div th:each="hecho : ${solicitudes}"
@@ -61,34 +61,6 @@
                                 </span>
                             </div>
 
-                            <!-- Meta: colección / categoría / provincia -->
-                            <p class="request-meta-top">
-                                <span class="request-user">
-                                    <i class="fas fa-layer-group"></i>
-                                    Colección:
-                                    <strong th:text="${hecho.coleccion != null ? hecho.coleccion : 'Sin colección'}">
-                                        Colección
-                                    </strong>
-                                </span>
-                            </p>
-
-                            <p class="request-meta-top">
-                                <span class="request-user">
-                                    <i class="fas fa-tag"></i>
-                                    Categoría:
-                                    <strong th:text="${hecho.categoria != null ? hecho.categoria : 'Sin categoría'}">
-                                        Categoría
-                                    </strong>
-                                </span>
-                                <span class="request-user" style="margin-left: 1rem;">
-                                    <i class="fas fa-map-marker-alt"></i>
-                                    Provincia:
-                                    <strong th:text="${hecho.provincia != null ? hecho.provincia : 'Sin provincia'}">
-                                        Provincia
-                                    </strong>
-                                </span>
-                            </p>
-
                             <!-- Resumen del hecho -->
                             <div class="fact-summary">
                                 <p class="fact-summary-title">
@@ -98,21 +70,48 @@
                                     </span>
                                 </p>
 
-                                <p class="fact-summary-title">
-                                    <strong>Descripción:</strong>
-                                    <span th:text="${hecho.descripcion != null ? hecho.descripcion : 'Sin descripción'}">
-                                        Descripción del hecho...
+                                <p class="fact-summary-description">
+                                    <strong>Descripción propuesta:</strong>
+                                    <span th:text="${#strings.abbreviate(hecho.descripcion, 260)}">
+                                        Resumen de la descripción del hecho que está pendiente de edición...
                                     </span>
                                 </p>
+                            </div>
 
-                                <p class="fact-summary-title">
-                                    <strong>Última actualización:</strong>
-                                    <span th:text="${hecho.fechaDeActualizacion != null ?
-                                                   hecho.fechaDeActualizacion :
-                                                   'Sin fecha de actualización'}">
-                                        Fecha de actualización
+                            <!-- Detalles adicionales -->
+                            <div class="fact-details">
+
+                                <div class="fact-detail-item" th:if="${hecho.provincia != null}">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>
+                                        <strong>Provincia:</strong>
+                                        <span th:text="${hecho.provincia}">Provincia</span>
                                     </span>
-                                </p>
+                                </div>
+
+                                <div class="fact-detail-item" th:if="${hecho.categoria != null}">
+                                    <i class="fas fa-tag"></i>
+                                    <span>
+                                        <strong>Categoría:</strong>
+                                        <span th:text="${hecho.categoria}">Categoría</span>
+                                    </span>
+                                </div>
+
+                                <div class="fact-detail-item" th:if="${hecho.fechaDeActualizacion != null}">
+                                    <i class="fas fa-clock"></i>
+                                    <span>
+                                        <strong>Última actualización:</strong>
+                                        <span th:text="${hecho.fechaDeActualizacion}">Fecha actualización</span>
+                                    </span>
+                                </div>
+
+                                <div class="fact-detail-item" th:if="${hecho.fechaDelHecho != null}">
+                                    <i class="fas fa-calendar-day"></i>
+                                    <span>
+                                        <strong>Fecha del hecho:</strong>
+                                        <span th:text="${hecho.fechaDelHecho}">Fecha hecho</span>
+                                    </span>
+                                </div>
                             </div>
 
                         </div>
@@ -120,11 +119,11 @@
                         <!-- ACCIONES -->
                         <div class="request-actions">
 
-                            <!-- Ver detalle / edición del hecho -->
+                            <!-- Ver detalle del hecho -->
                             <button class="btn btn-secondary view-detail-btn"
                                     th:if="${hecho.id != null}"
-                                    th:attr="onclick=|location.href='/hechos/${hecho.id}/editar'|">
-                                <i class="fas fa-info-circle"></i> Ver y editar hecho
+                                    th:attr="onclick=|location.href='/hechos/${hecho.id}'|">
+                                <i class="fas fa-info-circle"></i> Ver detalle del hecho
                             </button>
 
                             <div class="request-actions-right">
@@ -142,8 +141,8 @@
 
                                     <button type="submit"
                                             class="btn btn-primary accept-btn"
-                                            onclick="return confirm('¿Confirmás aprobar la edición de este hecho?');">
-                                        <i class="fas fa-check"></i> Aceptar edición
+                                            onclick="return confirm('¿Confirmás aprobar los cambios de este hecho?');">
+                                        <i class="fas fa-check"></i> Aceptar cambios
                                     </button>
                                 </form>
 
@@ -160,7 +159,7 @@
 
                                     <button type="submit"
                                             class="btn btn-danger reject-btn"
-                                            onclick="return confirm('¿Confirmás rechazar la edición de este hecho?');">
+                                            onclick="return confirm('¿Confirmás rechazar los cambios propuestos para este hecho?');">
                                         <i class="fas fa-times"></i> Rechazar
                                     </button>
                                 </form>
