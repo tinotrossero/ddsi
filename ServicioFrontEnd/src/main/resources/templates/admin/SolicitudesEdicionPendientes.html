@@ -4,146 +4,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="'Editar Hecho - Meta Mapa'">Editar Hecho</title>
+    <title th:text="'Solicitudes de Edición - Meta Mapa'">
+        Solicitudes de Edición - Meta Mapa
+    </title>
 
+    <!-- CSS DINÁMICO -->
     <link rel="stylesheet" th:href="@{/css/SolicitudesEliminacion.css}">
 </head>
 
 <body>
 <main class="main-container">
     <div th:fragment="contenido">
-
         <div class="requests-container">
             <div class="requests-content">
 
                 <!-- MENSAJES FLASH -->
                 <div th:if="${mensajeExito != null}" class="alert alert-success">
-                    <span th:text="${mensajeExito}"></span>
+                    <span th:text="${mensajeExito}">Acción realizada correctamente.</span>
                 </div>
-
                 <div th:if="${mensajeError != null}" class="alert alert-error">
-                    <span th:text="${mensajeError}"></span>
+                    <span th:text="${mensajeError}">Ocurrió un error.</span>
                 </div>
 
                 <!-- HEADER -->
                 <div class="requests-header">
-                    <h2 class="requests-title">Editar Hecho</h2>
+                    <h2 class="requests-title">Solicitudes de Edición</h2>
                     <p class="requests-subtitle">
-                        Modificá el contenido del hecho y administrá su contenido multimedia.
+                        Gestioná los hechos que tienen ediciones pendientes de validación.
                     </p>
                 </div>
 
                 <div class="separator"></div>
 
-                <!-- FORMULARIO DE EDICIÓN DEL HECHO -->
-                <form th:action="@{'/hechos/' + ${hecho.id} + '/editar'}"
-                      method="post"
-                      enctype="multipart/form-data"
-                      class="edit-form">
+                <!-- SIN SOLICITUDES -->
+                <div th:if="${#lists.isEmpty(solicitudes)}" class="no-requests-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>No hay solicitudes pendientes</h3>
+                    <p>No tenés solicitudes de edición asignadas en este momento.</p>
+                </div>
 
-                    <!-- CSRF -->
-                    <th:block th:if="${_csrf != null}">
-                        <input type="hidden"
-                               th:name="${_csrf.parameterName}"
-                               th:value="${_csrf.token}"/>
-                    </th:block>
+                <!-- LISTA DE SOLICITUDES (SIN PAGINACIÓN) -->
+                <div th:unless="${#lists.isEmpty(solicitudes)}" class="requests-list">
 
-                    <!-- TÍTULO -->
-                    <div class="form-group">
-                        <label>Título</label>
-                        <input type="text"
-                               name="titulo"
-                               class="input-text"
-                               th:value="${hecho.titulo}"
-                               required>
-                    </div>
+                    <div th:each="hecho : ${solicitudes}"
+                         class="request-card">
 
-                    <!-- DESCRIPCIÓN -->
-                    <div class="form-group">
-                        <label>Descripción</label>
-                        <textarea name="descripcion"
-                                  class="input-textarea"
-                                  rows="5"
-                                  required
-                                  th:text="${hecho.descripcion}"></textarea>
-                    </div>
+                        <div class="request-info">
 
-                    <!-- MULTIMEDIA EXISTENTE -->
-                    <h3 class="section-title">Contenido Multimedia</h3>
-
-                    <div th:if="${#lists.isEmpty(hecho.multimedia)}">
-                        <p>No hay contenido multimedia cargado.</p>
-                    </div>
-
-                    <div class="media-grid"
-                         th:unless="${#lists.isEmpty(hecho.multimedia)}">
-
-                        <div class="media-item"
-                             th:each="media : ${hecho.multimedia}">
-
-                            <div class="media-preview">
-                                <img th:if="${media.tipo == 'IMAGEN'}"
-                                     th:src="@{'/media/' + ${media.id}}"
-                                     alt="imagen">
-
-                                <video th:if="${media.tipo == 'VIDEO'}"
-                                       controls
-                                       th:src="@{'/media/' + ${media.id}}">
-                                </video>
-
-                                <a th:if="${media.tipo != 'IMAGEN' and media.tipo != 'VIDEO'}"
-                                   th:href="@{'/media/' + ${media.id}}"
-                                   target="_blank">
-                                    Descargar archivo
-                                </a>
+                            <!-- Encabezado -->
+                            <div class="request-header-line">
+                                <h3 class="request-title">
+                                    Hecho #<span th:text="${hecho.id}">ID</span>
+                                </h3>
+                                <span class="request-type-badge">
+                                    <i class="fas fa-edit"></i> Edición pendiente
+                                </span>
                             </div>
 
-                            <!-- BOTÓN ELIMINAR MULTIMEDIA -->
-                            <form th:action="@{'/hechos/multimedia/' + ${media.id} + '/eliminar'}"
-                                  method="post"
-                                  class="inline-form">
+                            <!-- Meta: colección / categoría / provincia -->
+                            <p class="request-meta-top">
+                                <span class="request-user">
+                                    <i class="fas fa-layer-group"></i>
+                                    Colección:
+                                    <strong th:text="${hecho.coleccion != null ? hecho.coleccion : 'Sin colección'}">
+                                        Colección
+                                    </strong>
+                                </span>
+                            </p>
 
-                                <th:block th:if="${_csrf != null}">
-                                    <input type="hidden"
-                                           th:name="${_csrf.parameterName}"
-                                           th:value="${_csrf.token}"/>
-                                </th:block>
+                            <p class="request-meta-top">
+                                <span class="request-user">
+                                    <i class="fas fa-tag"></i>
+                                    Categoría:
+                                    <strong th:text="${hecho.categoria != null ? hecho.categoria : 'Sin categoría'}">
+                                        Categoría
+                                    </strong>
+                                </span>
+                                <span class="request-user" style="margin-left: 1rem;">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Provincia:
+                                    <strong th:text="${hecho.provincia != null ? hecho.provincia : 'Sin provincia'}">
+                                        Provincia
+                                    </strong>
+                                </span>
+                            </p>
 
-                                <button type="submit"
-                                        class="btn btn-danger small-btn"
-                                        onclick="return confirm('¿Eliminar este archivo?');">
-                                    Eliminar
-                                </button>
-                            </form>
+                            <!-- Resumen del hecho -->
+                            <div class="fact-summary">
+                                <p class="fact-summary-title">
+                                    <strong>Título:</strong>
+                                    <span th:text="${hecho.titulo != null ? hecho.titulo : 'Sin título'}">
+                                        Título del hecho
+                                    </span>
+                                </p>
+
+                                <p class="fact-summary-title">
+                                    <strong>Descripción:</strong>
+                                    <span th:text="${hecho.descripcion != null ? hecho.descripcion : 'Sin descripción'}">
+                                        Descripción del hecho...
+                                    </span>
+                                </p>
+
+                                <p class="fact-summary-title">
+                                    <strong>Última actualización:</strong>
+                                    <span th:text="${hecho.fechaDeActualizacion != null ?
+                                                   hecho.fechaDeActualizacion :
+                                                   'Sin fecha de actualización'}">
+                                        Fecha de actualización
+                                    </span>
+                                </p>
+                            </div>
 
                         </div>
-                    </div>
 
-                    <!-- SUBIR NUEVO MULTIMEDIA -->
-                    <div class="form-group">
-                        <label>Agregar nuevo contenido multimedia</label>
-                        <input type="file" name="nuevosArchivos" multiple>
-                        <p class="help-text">Podés subir imágenes, videos o documentos.</p>
-                    </div>
+                        <!-- ACCIONES -->
+                        <div class="request-actions">
 
-                    <!-- BOTONES -->
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary">
-                            Guardar cambios
-                        </button>
+                            <!-- Ver detalle / edición del hecho -->
+                            <button class="btn btn-secondary view-detail-btn"
+                                    th:if="${hecho.id != null}"
+                                    th:attr="onclick=|location.href='/hechos/${hecho.id}/editar'|">
+                                <i class="fas fa-info-circle"></i> Ver y editar hecho
+                            </button>
 
-                        <button type="button"
-                                class="btn btn-secondary"
-                                th:attr="onclick=|location.href='/hechos/${hecho.id}'|">
-                            Cancelar
-                        </button>
-                    </div>
+                            <div class="request-actions-right">
 
-                </form>
+                                <!-- ACEPTAR EDICIÓN -->
+                                <form th:action="@{'/solicitudes/edicion/' + ${hecho.id} + '/aceptar'}"
+                                      method="post"
+                                      class="inline-form">
+
+                                    <th:block th:if="${_csrf != null}">
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}"/>
+                                    </th:block>
+
+                                    <button type="submit"
+                                            class="btn btn-primary accept-btn"
+                                            onclick="return confirm('¿Confirmás aprobar la edición de este hecho?');">
+                                        <i class="fas fa-check"></i> Aceptar edición
+                                    </button>
+                                </form>
+
+                                <!-- RECHAZAR EDICIÓN -->
+                                <form th:action="@{'/solicitudes/edicion/' + ${hecho.id} + '/rechazar'}"
+                                      method="post"
+                                      class="inline-form">
+
+                                    <th:block th:if="${_csrf != null}">
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}"/>
+                                    </th:block>
+
+                                    <button type="submit"
+                                            class="btn btn-danger reject-btn"
+                                            onclick="return confirm('¿Confirmás rechazar la edición de este hecho?');">
+                                        <i class="fas fa-times"></i> Rechazar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                    </div> <!-- /request-card -->
+
+                </div> <!-- /requests-list -->
 
             </div>
         </div>
-
     </div>
 </main>
 </body>
