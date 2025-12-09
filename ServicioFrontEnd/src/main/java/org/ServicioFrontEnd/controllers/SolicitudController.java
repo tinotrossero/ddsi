@@ -198,4 +198,64 @@ public class SolicitudController {
         return "redirect:/solicitudes/navegar-solicitudes-eliminacion";
     }
 
+
+
+
+
+    //ACEPTAR Y RECHAZAR EDICION
+    @PostMapping("/edicion/{id}/aceptar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String aceptarSolicitudEdicion(@PathVariable("id") Long hechoId,
+                                          RedirectAttributes redirectAttributes) {
+
+        try {
+            // Llamás al backend para aprobar la edición del hecho
+            solicitudEdicionService.aceptarSolicitudEdicion(hechoId).block();
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "La edición del hecho #" + hechoId + " fue aprobada correctamente."
+            );
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error al aprobar la edición del hecho #" + hechoId + ": " + e.getMessage()
+            );
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error interno al aprobar la edición del hecho #" + hechoId
+            );
+        }
+
+        return "redirect:/solicitudes/navegar-solicitudes-edicion";
+    }
+
+    @PostMapping("/edicion/{id}/rechazar")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String rechazarSolicitudEdicion(@PathVariable("id") Long hechoId,
+                                           RedirectAttributes redirectAttributes) {
+
+        try {
+            // Llamás al backend para rechazar la edición del hecho
+            solicitudEdicionService.rechazarSolicitudEdicion(hechoId).block();
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeExito",
+                    "La edición del hecho #" + hechoId + " fue rechazada."
+            );
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error al rechazar la edición del hecho #" + hechoId + ": " + e.getMessage()
+            );
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute(
+                    "mensajeError",
+                    "Error interno al rechazar la edición del hecho #" + hechoId
+            );
+        }
+
+        return "redirect:/solicitudes/navegar-solicitudes-edicion";
+    }
 }
