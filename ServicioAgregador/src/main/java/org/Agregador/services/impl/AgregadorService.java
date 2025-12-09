@@ -181,7 +181,7 @@ public class AgregadorService implements IAgregadorService {
                 .map(LocalDateTime::parse)
                 .orElse(null);
 
-        List<ContenidoMultimedia> contenidosMultimedia = Optional.ofNullable(dto.getContenidoMultimedia()).orElse(Collections.emptyList())
+        List<ContenidoMultimedia> contenidosMultimedia = Optional.ofNullable(dto.getCmDTO()).orElse(Collections.emptyList())
                 .stream()
                 .map(this::mapperContenidoMultimedia)
                 .toList();

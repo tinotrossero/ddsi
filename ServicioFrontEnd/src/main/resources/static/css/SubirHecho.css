@@ -419,6 +419,8 @@ footer {
         flex-direction: column;
         gap: 10px;
     }
+    /* Agrega esta regla para ocultar visualmente los elementos sin afectar su valor */
+
 }
 
 @media (max-width: 480px) {
@@ -435,4 +437,8 @@ footer {
     .user-profile-header {
         justify-content: center;
     }
+
+}
+.oculto-edicion-minima {
+    display: none !important;
 }

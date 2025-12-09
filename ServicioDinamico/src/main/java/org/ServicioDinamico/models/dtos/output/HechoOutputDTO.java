@@ -21,7 +21,7 @@ public class HechoOutputDTO {
     private String fechaDelHecho;
     private String fechaDeCarga;
     private String fechaDeActualizacion;
-    private List<ContenidoMultimediaDTO> contenidoMultimedia;
+    private List<ContenidoMultimediaDTO> cmDTO;
     private Long id_usuario;
 
 }

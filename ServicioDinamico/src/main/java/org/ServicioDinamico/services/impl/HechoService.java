@@ -188,7 +188,7 @@ public class HechoService implements IHechoService {
             dto.setFechaDelHecho(hecho.getFechaDelHecho().toString());
             dto.setFechaDeCarga(hecho.getFechaDeCarga().toString());
             dto.setFechaDeActualizacion(hecho.getFechaActualizacion().toString());
-            dto.setContenidoMultimedia(hecho.getContenidosMultimedia().stream().map(this::mappearCMDTO).collect(Collectors.toList()));
+            dto.setCmDTO(hecho.getContenidosMultimedia().stream().map(this::mappearCMDTO).collect(Collectors.toList()));
             dto.setIdUsuario(hecho.getIdUsuario());
 
             return dto;

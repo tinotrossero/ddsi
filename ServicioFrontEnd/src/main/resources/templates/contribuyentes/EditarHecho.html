@@ -7,13 +7,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Subir Hecho - Meta Mapa</title>
 
-    <!-- FontAwesome -->
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
 
-    <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"/>
 
-    <!-- CSS -->
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/SubirHecho.css">
 </head>
@@ -25,7 +22,6 @@
         <h2>Sistema de gestión de mapeos colaborativos</h2>
     </div>
     <div class="header-right">
-        <!-- Usuarios NO autenticados (sin dialecto de seguridad) -->
         <div sec:authorize="!isAuthenticated()">
             <button class="login-btn" th:onclick="|location.href='@{/auth/login}'|">
                 <i class="fas fa-user"></i> Iniciar Sesión
@@ -33,7 +29,6 @@
             <button class="register-btn" th:onclick="|location.href='@{/auth/register}'|">Registrarse</button>
         </div>
 
-        <!-- Usuarios autenticados con rol CONTRIBUYENTE (usando isUserInRole) -->
         <div sec:authorize="hasRole('CONTRIBUYENTE')">
             <div class="user-profile-header" style="cursor:pointer;">
                 <span sec:authentication="name">Usuario</span>
@@ -42,15 +37,6 @@
                 <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
             </button>
         </div>
-        <!-- Usuarios autenticados con rol ADMIN -->
-        <!-- <div sec:authorize="hasRole('ADMIN')">
-            <div class="user-profile-header" style="cursor:pointer;">
-                <span sec:authentication="name">Administrador</span>
-            </div>
-            <button class="logout-btn" onclick="location.href='/logout'">
-                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
-            </button>
-        </div> -->
     </div>
 </header>
 
@@ -71,7 +57,6 @@
                 <span th:text="${error}"></span>
             </div>
 
-            <!-- NOTE: no hace falta enctype si no subimos archivos reales -->
             <form class="upload-form"
                   th:action="@{/hechos/editar}"
                   th:object="${hecho}"
@@ -83,10 +68,8 @@
                        th:if="${_csrf != null}"
                        th:name="${_csrf.parameterName}"
                        th:value="${_csrf.token}"/>
-                  <!-- Hidden id field to identify the model being edited -->
-                  <input type="hidden" id="id" th:field="*{id}" />
+                <input type="hidden" id="id" th:field="*{id}" />
 
-                <!-- Título + descripción -->
                 <div class="form-section">
                     <div class="form-group">
                         <label for="titulo">Título <span class="required">(*)</span></label>
@@ -115,8 +98,7 @@
                     </div>
                 </div>
 
-                <!-- Categoría + fecha -->
-                <div class="form-section">
+                <div class="form-section oculto-edicion-minima">
                     <div class="form-group">
                         <label for="categoria">Categoría</label>
                         <select id="categoria" name="categoria" class="form-select" th:field="*{categoria}" required>
@@ -139,10 +121,7 @@
                     </div>
                 </div>
 
-                <!-- PROVINCIA ELIMINADA -->
-
-                <!-- MAPA + COORDENADAS -->
-                <div class="form-section">
+                <div class="form-section oculto-edicion-minima">
                     <div class="form-group">
                         <label>Ubicación en Mapa (Coordenadas)</label>
 
@@ -160,8 +139,7 @@
                     </div>
                 </div>
 
-                <!-- ARCHIVOS MULTIMEDIA (solo para metadata) -->
-                <div class="form-section">
+                <div class="form-section oculto-edicion-minima">
                     <div class="form-group">
                         <label for="multimedia">Archivos multimedia (selección local)</label>
                         <input type="file" id="multimedia" accept="image/*,video/*,audio/*" multiple>
@@ -171,7 +149,6 @@
                         <div id="preview-container" class="preview-container" style="margin-top:8px;"></div>
                     </div>
 
-                    <!-- Lista visual de contenidos agregados (si querés agregar rutas manuales, la lógica también soporta) -->
                     <div class="form-group">
                         <label>Contenidos detectados</label>
                         <ul id="contenidos-lista" class="contenidos-lista"></ul>
@@ -179,8 +156,7 @@
                     </div>
                 </div>
 
-                <!-- Aquí se añadirán inputs dinámicos contenidosMultimedia[i].ruta / .tipo para binding -->
-                <div id="contenidos-hidden-container"></div>
+                <div id="contenidos-hidden-container" class="oculto-edicion-minima"></div>
 
                 <div class="form-actions">
                     <button type="button" class="cancel-btn" onclick="history.back()">
@@ -205,7 +181,6 @@
     </div>
 </footer>
 
-<!-- Modal alertas -->
 <div class="modal" id="alertModal" style="display:none;">
     <div class="modal-content alert-modal-content">
         <div class="modal-header alert-header">
@@ -222,15 +197,13 @@
     </div>
 </div>
 
-<!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
 
-<!-- Datos existentes del hecho para JavaScript -->
 <script th:inline="javascript">
-    var existingMultimedia = /*[[${hecho.contenidoMultimedia}]]*/ [];
+    var existingMultimedia = /*[[${hecho.cmDTO}]]*/ [];
     var hechoId = /*[[${hecho.id}]]*/ null;
     console.log('Hecho ID:', hechoId);
-    console.log('Hecho contenidoMultimedia from Thymeleaf:', /*[[${hecho.contenidoMultimedia}]]*/ null);
+    console.log('Hecho contenidoMultimedia from Thymeleaf:', /*[[${hecho.cmDTO}]]*/ null);
 </script>
 
 <script>
