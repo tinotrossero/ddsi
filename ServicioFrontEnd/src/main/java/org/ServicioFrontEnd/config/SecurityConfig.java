@@ -54,6 +54,7 @@ public class SecurityConfig {
                 "/css/**",        // recursos estáticos
                 "/js/**",
                 "/img/**",
+                "/uploads/**",    // archivos subidos
                 "/PaginaPrincipal",
                 "/",
                 "/Index",
