@@ -130,11 +130,23 @@ public class AgregadorService implements IAgregadorService {
         Categoria categoria = null;
         Categoria nula;
         Usuario usuario;
-        if(hechoRepository.obtenerIdHechoDinamico(dto.getId()) != null){
-            // Si entra acá, significa que el hecho que llega es una nueva versión de uno que YA FUE cargado.
-            Long idHechoDinamico = hechoRepository.obtenerIdHechoDinamico(dto.getId());
-            hechoRepository.borrarPorIdDinamico(idHechoDinamico);
+//        if(hechoRepository.obtenerIdHechoDinamico(dto.getId()) != null){
+//            // Si entra acá, significa que el hecho que llega es una nueva versión de uno que YA FUE cargado.
+//            Long idHechoDinamico = hechoRepository.obtenerIdHechoDinamico(dto.getId());
+//            hechoRepository.borrarPorIdDinamico(idHechoDinamico);
+//        }
+
+        if (hechoRepository.obtenerIdHechoDinamico(dto.getId()) != null) {
+            hechoRepository.borrarPorIdDinamico(dto.getId()); // borrado logico
         }
+        //INTENTO FINAL, PROBAR
+//        if (hechoRepository.obtenerIdHechoDinamico(dto.getId()) != null) {
+//            Hecho hechoEditado = hechoRepository.findByIdExternoAndFuente_TipoFuente(dto.getId(),TipoFuente.ESTATICA).get();
+//            hechoEditado.setTitulo(dto.getTitulo());
+//            hechoEditado.setDescripcion(dto.getDescripcion());
+//            hechoRepository.save(hechoEditado);
+//            return hechoEditado;
+//        }
         String titulo = Optional.ofNullable(dto.getTitulo()).map(normalizador::normalizar).orElse(null);
         String descr = Optional.ofNullable(dto.getDescripcion()).map(normalizador::normalizar).orElse(null);
         String tipoCategoria = Optional.ofNullable(dto.getCategoria())
