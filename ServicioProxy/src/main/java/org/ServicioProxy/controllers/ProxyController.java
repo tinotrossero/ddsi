@@ -28,7 +28,7 @@ public class ProxyController {
 //      return fuenteService.buscarHechos();
 //    }
 
-    @GetMapping("/hechos/proxy")
+    @GetMapping("/proxy/hechos")
     public List<HechoDTO> obtenerHechosConParam(
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String fecha_reporte_desde,
@@ -52,7 +52,7 @@ public class ProxyController {
     }
 
 
-    @GetMapping("/hechos/{fuente_id}/fuente")
+    @GetMapping("/hechos/{fuente_id}")
     public List<HechoDTO> buscarHechosDeFuente(@PathVariable String fuente_id) {
       return fuenteService.buscarHechosDeFuente(fuente_id);
     }

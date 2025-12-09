@@ -120,29 +120,35 @@ public class HechoService implements IHechoService {
 
         int half = Math.max(1, size / 2);
 
+        // Nuevo: ¿hay filtro por provincia activo?
+        boolean tieneFiltroProvincia = params.getProvincia() != null;
         PageResponse<Hecho> hechosProxyPage = null;
-        try {
-            hechosProxyPage = serviceProxy.obtenerHechosProxy(params, page, half)
-                    .filter(Objects::nonNull)
-                    .block();
-            System.out.println("LLEGARON LOS HECHOS DE PROXY");
-        } catch (Exception ex) {
-            System.err.println("Error al conectar con el servicio proxy: " + ex.getMessage());
+        if(!tieneFiltroProvincia){
+
+            try {
+                hechosProxyPage = serviceProxy.obtenerHechosProxy(params, page, half)
+                        .filter(Objects::nonNull)
+                        .block();
+                System.out.println("LLEGARON LOS HECHOS DE PROXY");
+            } catch (Exception ex) {
+                System.err.println("Error al conectar con el servicio proxy: " + ex.getMessage());
+            }
+
+            // Normalizar hechos del proxy (SIN NPE)
+            if (hechosProxyPage != null && hechosProxyPage.getContent() != null) {
+                hechosProxyPage.getContent().forEach(h -> {
+                    if (h.getTitulo() != null)
+                        h.setTitulo(normalizador.normalizar(h.getTitulo()));
+
+                    if (h.getCategoria() != null && h.getCategoria().getTipo() != null)
+                        h.getCategoria().setTipo(normalizador.normalizar(h.getCategoria().getTipo()));
+
+                    if (h.getFuente() != null && h.getFuente().getNombre() != null)
+                        h.getFuente().setNombre(h.getFuente().getNombre());
+                });
+            }
         }
 
-        // Normalizar hechos del proxy (SIN NPE)
-        if (hechosProxyPage != null && hechosProxyPage.getContent() != null) {
-            hechosProxyPage.getContent().forEach(h -> {
-                if (h.getTitulo() != null)
-                    h.setTitulo(normalizador.normalizar(h.getTitulo()));
-
-                if (h.getCategoria() != null && h.getCategoria().getTipo() != null)
-                    h.getCategoria().setTipo(normalizador.normalizar(h.getCategoria().getTipo()));
-
-                if (h.getFuente() != null && h.getFuente().getNombre() != null)
-                    h.getFuente().setNombre(h.getFuente().getNombre());
-            });
-        }
 
         // Obtener hechos de base
         Page<Hecho> hechosPageBDD = paginarHechos(page, half, params);
@@ -150,18 +156,23 @@ public class HechoService implements IHechoService {
         // Combinar páginas
         List<HechoOutputDTO> resultado = new ArrayList<>();
 
-        if (hechosProxyPage != null && hechosProxyPage.getContent() != null)
-            resultado.addAll(
-                    hechosProxyPage.getContent().stream()
-                            .map(this::hechoToDTO)
-                            .toList()
-            );
-
         resultado.addAll(
                 hechosPageBDD.getContent().stream()
                         .map(this::hechoToDTO)
                         .toList()
         );
+
+        // Solo agrego proxy si NO hay filtro provincia y llego algo
+        if (!tieneFiltroProvincia &&
+                hechosProxyPage != null &&
+                hechosProxyPage.getContent() != null) {
+
+            resultado.addAll(
+                    hechosProxyPage.getContent().stream()
+                            .map(this::hechoToDTO)
+                            .toList()
+            );
+        }
 
         Long total = hechosPageBDD.getTotalElements() +
                 (hechosProxyPage != null ? hechosProxyPage.getTotalElements() : 0);
