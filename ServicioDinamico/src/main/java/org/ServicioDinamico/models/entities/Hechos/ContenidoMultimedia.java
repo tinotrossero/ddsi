@@ -15,7 +15,7 @@ public class ContenidoMultimedia {
     private Long id;
     String ruta;
     @Enumerated(EnumType.STRING)
-    @Column(nullable=false)
+    @Column(nullable=false, length=20)
     TipoMultimedia tipo;
 
 

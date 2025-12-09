@@ -62,20 +62,19 @@
                             <div th:each="archivo, stat : ${hecho.cmDTO}" class="gallery-item">
 
                                 <!-- Si es imagen -->
-                                <div th:if="${archivo.tipo != null && archivo.tipo.startsWith('image')}" class="image-item">
+                                <div th:if="${archivo.tipo != null && archivo.tipo == 'IMAGEN'}" class="image-item">
                                     <img th:src="${archivo.ruta}"
                                          th:alt="'Imagen ' + ${stat.index + 1}"
                                          class="gallery-image">
                                     <div class="gallery-overlay">
-                                        <button class="gallery-btn"
-                                                th:onclick="'openLightbox(\'' + ${archivo.ruta} + '\')'">
-                                            <i class="fas fa-expand"></i>
-                                        </button>
+                                        <a th:href="${archivo.ruta}" download class="gallery-btn">
+                                            <i class="fas fa-download"></i>
+                                        </a>
                                     </div>
                                 </div>
 
                                 <!-- Si NO es imagen -->
-                                <div th:unless="${archivo.tipo != null && archivo.tipo.startsWith('image')}" class="doc-item">
+                                <div th:unless="${archivo.tipo != null && archivo.tipo == 'IMAGEN'}" class="doc-item">
                                     <i class="fas fa-file"></i>
                                     <span>Archivo</span>
                                     <a th:href="${archivo.ruta}"
