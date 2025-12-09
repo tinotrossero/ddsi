@@ -11,13 +11,19 @@ import org.ServicioProxy.services.IFuenteService;
 @RestController
 @CrossOrigin(origins = "http://localhost:8040")
 public class ProxyController {
-    @Autowired
-    private IFuenteService fuenteService;
+
+
+    private final IFuenteService fuenteService;
+
+    public ProxyController(IFuenteService fuenteService) {
+        this.fuenteService = fuenteService;
+    }
 
     @GetMapping("/hechos/proxy")
     public List<HechoDTO> buscarHechos() {
       return fuenteService.buscarHechos();
     }
+
     @GetMapping("/hechos/{fuente_id}")
     public List<HechoDTO> buscarHechosDeFuente(@PathVariable String fuente_id) {
       return fuenteService.buscarHechosDeFuente(fuente_id);

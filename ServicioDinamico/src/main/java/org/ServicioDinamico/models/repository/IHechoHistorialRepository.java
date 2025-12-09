@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IHechoHistorialRepository extends JpaRepository<HechoHistorial, Long> {
@@ -27,4 +28,8 @@ public interface IHechoHistorialRepository extends JpaRepository<HechoHistorial,
     // --- Buscar todos los historiales dentro de los últimos X días (útil para ventana de 7 días) ---
     @Query("SELECT hh FROM HechoHistorial hh WHERE hh.fechaActualizacion >= CURRENT_TIMESTAMP - :dias DAY ORDER BY hh.fechaActualizacion DESC")
     List<HechoHistorial> buscarUltimosDias(int dias);
+
+    HechoHistorial findTopByHecho_IdOrderByFechaActualizacionDesc(Long hechoId);
+
+
 }

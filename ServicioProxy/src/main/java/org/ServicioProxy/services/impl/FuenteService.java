@@ -39,12 +39,13 @@ public class FuenteService implements IFuenteService{
 
     @Override
     public Long cargarFuente(String nombre, String ruta){
-
+        System.out.println("ESTOY POR CARGAR LA FUENTE:" + ruta);
         Fuente fuente = new Fuente(nombre, ruta);
         fuente.setImportadorAdapter(new AdapterImportadorProxyCatedra(new ImportadorProxyCatedra(fuente.getRuta())));
         var hechos = fuente.getImportadorAdapter().importarFuente(fuente, this.webClient);
         hechoRepository.guardar(hechos);
         fuenteRepository.guardar(fuente);
+        System.out.println("CARGUE LA FUENTE:" + ruta);
         return fuente.getId();
     }
 
@@ -74,7 +75,12 @@ public class FuenteService implements IFuenteService{
     
     @Override
     public List<Long> cargarFuentes(List<RutaDTO> rutas) {
-        return rutas.stream().map(ruta -> this.cargarFuente(ruta.getNombre(), ruta.getRuta())).toList();
+        System.out.println("ESTOY EN CARGAR FUENTES:" +
+                rutas.stream()
+                        .findFirst()
+                        .map(RutaDTO::getNombre)   // acá pedís el atributo
+                        .orElse(null));
+        return rutas.stream().map(ruta -> this.cargarFuente(ruta.getNombre(), ruta.getNombre())).toList();
     }
 
     private HechoDTO hechoToDTO(Hecho hecho) {
