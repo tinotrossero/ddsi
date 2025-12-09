@@ -5,6 +5,7 @@ import org.ServicioFrontEnd.dto.DomainDTO.HechoDTO;
 import org.ServicioFrontEnd.dto.DomainDTO.HechoDinamicoDTO;
 import org.ServicioFrontEnd.dto.DomainDTO.PageResponse;
 import org.ServicioFrontEnd.services.HechoService;
+import org.ServicioFrontEnd.services.FileStorageService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +31,7 @@ import java.util.Map;
 public class HechoController {
 
     private final HechoService hechoService;
+    private final FileStorageService fileStorageService;
     private static final int PAGE_SIZE = 40;
 
     @PostMapping("/editar")
@@ -386,5 +388,23 @@ public class HechoController {
     @PreAuthorize("hasRole('ADMIN')")
     public String mostrarFormularioImportarFuente() {
         return "admin/SubirFuenteEstatica";
+    }
+
+    @PostMapping("/upload-multimedia")
+    @ResponseBody
+    public Map<String, String> uploadMultimedia(@RequestParam("file") MultipartFile file) {
+        try {
+            String fileUrl = fileStorageService.saveFile(file);
+            return Map.of(
+                "success", "true",
+                "url", fileUrl,
+                "message", "Archivo subido exitosamente"
+            );
+        } catch (Exception e) {
+            return Map.of(
+                "success", "false",
+                "message", "Error al subir archivo: " + e.getMessage()
+            );
+        }
     }
 }

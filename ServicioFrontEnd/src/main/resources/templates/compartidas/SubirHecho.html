@@ -375,14 +375,41 @@
         const preview = document.getElementById('preview-container');
         const contenidos = []; // array local de {ruta, tipo}
 
-        filesInput.addEventListener('change', function (evt) {
+        filesInput.addEventListener('change', async function (evt) {
             preview.innerHTML = '';
             const files = Array.from(filesInput.files);
 
-            files.forEach((f, idx) => {
-                // por defecto usamos file.name como "ruta"
+            for (const f of files) {
                 const tipo = mimeToTipo(f.type);
-                contenidos.push({ ruta: f.name, tipo: tipo });
+
+                // Subir archivo al servidor
+                const formData = new FormData();
+                formData.append('file', f);
+
+                try {
+                    const response = await fetch('/hechos/upload-multimedia', {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('input[name="_csrf"]')?.value || ''
+                        }
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success === 'true') {
+                        // Usar la URL devuelta por el servidor
+                        contenidos.push({ ruta: result.url, tipo: tipo });
+                    } else {
+                        showAlert('error', 'Error al subir archivo',
+                            `No se pudo subir ${f.name}: ${result.message}`);
+                        continue;
+                    }
+                } catch (error) {
+                    showAlert('error', 'Error al subir archivo',
+                        `Error al subir ${f.name}: ${error.message}`);
+                    continue;
+                }
 
                 // mostrar mini-preview solo para imágenes (opcional)
                 if (tipo === 'IMAGEN') {
@@ -402,7 +429,7 @@
                     icon.style.marginBottom = '4px';
                     preview.appendChild(icon);
                 }
-            });
+            }
 
             renderContenidosList(contenidos);
         });
