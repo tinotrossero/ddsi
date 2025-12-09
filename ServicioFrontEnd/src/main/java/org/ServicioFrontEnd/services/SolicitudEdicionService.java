@@ -1,6 +1,7 @@
 package org.ServicioFrontEnd.services;
 
 import org.ServicioFrontEnd.dto.DomainDTO.ColeccionDTO;
+import org.ServicioFrontEnd.dto.DomainDTO.HechoDTO;
 import org.ServicioFrontEnd.dto.DomainDTO.SolicitudEliminacionDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -18,13 +19,13 @@ public class SolicitudEdicionService {
     this.solicitudWebClient = webClientBuilder.baseUrl("http://localhost:8030").build();
   }
 
-  public Mono<List<SolicitudEliminacionDTO>> obtenerSolicitudesPendientes(){
+  public Mono<List<HechoDTO>> obtenerSolicitudesPendientes(){
     return solicitudWebClient
         .get()
         .uri("/hechos/pendiente_validacion")
         .header("Authorization", "Bearer " + getTokenService.getAccessToken("accessToken"))
         .retrieve()
-        .bodyToFlux(SolicitudEliminacionDTO.class)
+        .bodyToFlux(HechoDTO.class)
         .collectList();
   }
 

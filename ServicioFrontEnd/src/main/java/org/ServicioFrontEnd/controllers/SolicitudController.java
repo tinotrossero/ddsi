@@ -7,6 +7,7 @@ import org.ServicioFrontEnd.dto.DomainDTO.HechoDTO;
 
 import org.ServicioFrontEnd.dto.DomainDTO.SolicitudEliminacionDTO;
 import org.ServicioFrontEnd.services.HechoService;
+import org.ServicioFrontEnd.services.SolicitudEdicionService;
 import org.ServicioFrontEnd.services.SolicitudEliminacionService;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,6 +30,7 @@ public class SolicitudController {
 
     private final HechoService hechoService;
     private final SolicitudEliminacionService solicitudEliminacionService;
+    private final SolicitudEdicionService solicitudEdicionService;
 
     @GetMapping("/navegar-solicitudes-eliminacion")
     @PreAuthorize("hasRole('ADMIN')")
@@ -41,9 +43,9 @@ public class SolicitudController {
     @GetMapping("/navegar-solicitudes-edicion")
     @PreAuthorize("hasRole('ADMIN')")
     public String navegarSolicitudesEdicion(Model model) {
-        //CAMBIAR A OTRO SERVICE
-        //List<SolicitudEliminacionDTO> solicitudes = solicitudEliminacionService.obtenerSolicitudesPendientes().block();
-        //model.addAttribute("solicitudes", solicitudes != null ? solicitudes : List.of());
+
+        List<HechoDTO> solicitudes = solicitudEdicionService.obtenerSolicitudesPendientes().block();
+        model.addAttribute("solicitudes", solicitudes != null ? solicitudes : List.of());
         return "admin/SolicitudesEdicionPendientes";
     }
 
