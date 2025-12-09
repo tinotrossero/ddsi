@@ -13,7 +13,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class FuenteRepository implements IFuenteRepository {
 
-  private List<Fuente> fuentes;
+  private final List<Fuente> fuentes;
   private final AtomicLong idGenerator = new AtomicLong(1);
   public FuenteRepository(){
     this.fuentes = new ArrayList<>();
@@ -22,8 +22,10 @@ public class FuenteRepository implements IFuenteRepository {
   public void guardar(Fuente fuente) {
     if(fuente.getId()==null){
       fuente.setId(idGenerator.getAndIncrement());
+      this.fuentes.add(fuente);
     }
-    this.fuentes.add(fuente);
+    else
+        this.fuentes.add(fuente);
   }
 
   @Override

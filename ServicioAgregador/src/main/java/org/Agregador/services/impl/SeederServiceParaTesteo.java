@@ -74,6 +74,13 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
         criterioFecha.aniadirDescripcion();
         criterioDePertenenciaRepository.save(criterioFecha);
 
+         //Fuente disiLab = new Fuente(TipoFuente.PROXY, "https://api-ddsi.disilab.ar/");
+        NombreFuenteDTO disiLab = new NombreFuenteDTO("https://api-ddsi.disilab.ar/public", "PROXY");
+
+        //fuenteRepository.save(disiLab);
+         fuenteService.cargarFuentes(List.of(disiLab));
+//        Fuente desastres_sanitarios_csv = new Fuente(TipoFuente.ESTATICA, "desastres_sanitarios_contaminacion_argentina.csv");
+
         Consenso mayoria_simple = new Consenso("MAYORIA_SIMPLE", "Al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");
         Consenso mayoria_absoluta = new Consenso("MAYORIA_ABSOLUTA", "Si todas las fuentes contienen el mismo, se lo considera consensuado. ");
         Consenso  multiples_menciones = new Consenso("MULTIPLES_MENCIONES", "Al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");

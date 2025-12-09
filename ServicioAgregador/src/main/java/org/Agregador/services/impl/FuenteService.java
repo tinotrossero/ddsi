@@ -35,19 +35,27 @@ public class FuenteService implements IFuenteService {
 
     @Override
     public void enviarFuentes(List<NombreFuenteDTO> rutas) {
-        List<NombreFuenteODTO> nombresFuenteEstatica = rutas.stream()
-                .filter(dto -> obtenerTipoFuente(dto.getTipo()).equals(TipoFuente.ESTATICA))
-                .map(nombreFuenteDTO -> new NombreFuenteODTO(nombreFuenteDTO.getNombre()))
-                .toList();
-//        List<NombreFuenteODTO> nombresFuenteProxy = rutas.stream()
-//                .filter(nombre -> obtenerTipoFuente(nombre.getNombre()).equals(TipoFuente.PROXY))
-//                .map(nombreFuenteDTO -> new NombreFuenteODTO(nombreFuenteDTO.getNombre()))
-//                .toList();
+        boolean existenFuentesEstaticas = rutas.stream().anyMatch(dto -> obtenerTipoFuente(dto.getTipo()).equals(TipoFuente.ESTATICA));
+        boolean existenFuentesProxy = rutas.stream().anyMatch(dto -> obtenerTipoFuente(dto.getTipo()).equals(TipoFuente.PROXY));
+        List<NombreFuenteODTO> nombresFuenteEstatica = List.of();
+        List<NombreFuenteODTO> nombresFuenteProxy = List.of();
+        if(existenFuentesEstaticas) {
+             nombresFuenteEstatica = rutas.stream()
+                    .filter(dto -> obtenerTipoFuente(dto.getTipo()).equals(TipoFuente.ESTATICA))
+                    .map(nombreFuenteDTO -> new NombreFuenteODTO(nombreFuenteDTO.getNombre()))
+                    .toList();
+        }
+        if(existenFuentesProxy) {
+             nombresFuenteProxy = rutas.stream()
+                    .filter(nombre -> obtenerTipoFuente(nombre.getTipo()).equals(TipoFuente.PROXY))
+                    .map(nombreFuenteDTO -> new NombreFuenteODTO(nombreFuenteDTO.getNombre()))
+                    .toList();
+        }
         // A VER... enviar fuentes va a terminar de ejecutar y los enviarFuentes
         // se separan del flujo mediante el .block()
 
         serviceEstatica.enviarFuentes(nombresFuenteEstatica).subscribe();
-        //serviceProxy.enviarFuentes(nombresFuenteProxy).subscribe();
+        serviceProxy.enviarFuentes(nombresFuenteProxy).subscribe();
     }
 
     @Override
