@@ -145,8 +145,8 @@ public class HechoService implements IHechoService {
         }
 
         log.info("Admin {} rechazando edicion hecho {}", authenticatedAdminId, hecho_id);
-        HechoHistorial historial = hechoHistorialRepository.getReferenceById(hecho_id);
-        if (historial == null) {
+        HechoHistorial historial = hechoHistorialRepository.findTopByHecho_IdOrderByFechaActualizacionDesc(hecho_id);
+        if (historial != null) {
             hecho.setTitulo(historial.getTitulo());
             hecho.setDescripcion(historial.getDescripcion());
         }
