@@ -46,13 +46,13 @@ public class FuenteService implements IFuenteService{
         hechoRepository.guardar(hechos);
         fuenteRepository.guardar(fuente);
         System.out.println("CARGUE LA FUENTE:" + ruta);
+        System.out.println("CANTIDAD DE HECHOS:" + (long) hechoRepository.buscarATodos().size());
         return fuente.getId();
     }
 
     @Override
-    public List<HechoDTO> buscarHechos() {
-        List<Hecho> hechos = this.hechoRepository.buscarATodos();
-        return hechos.stream().map(this::hechoToDTO).toList();
+    public List<Hecho> buscarHechos() {
+        return this.hechoRepository.buscarATodos();
     }
 
     @Override

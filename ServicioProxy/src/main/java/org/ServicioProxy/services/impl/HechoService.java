@@ -1,5 +1,6 @@
 package org.ServicioProxy.services.impl;
 
+import org.ServicioProxy.helpers.NormalizadorStrings;
 import org.ServicioProxy.models.dtos.Coleccion.HechoDTO;
 import org.ServicioProxy.models.dtos.Coleccion.QueryParamsHechoInputDTO;
 import org.ServicioProxy.models.entities.Coleccion.Hecho;
@@ -14,20 +15,21 @@ import java.util.List;
 public class HechoService implements IHechoService {
 
     private final IFuenteService fuenteService;
+    private final NormalizadorStrings normalizador;
 
-    public HechoService(IFuenteService fuenteService) {
+    public HechoService(IFuenteService fuenteService, NormalizadorStrings normalizadorStrings) {
         this.fuenteService = fuenteService;
+        this.normalizador = normalizadorStrings;
     }
 
     @Override
     public List<HechoDTO> FiltrarPorParamsPaginados(QueryParamsHechoInputDTO params, Integer page, Integer size) {
-        List<HechoDTO> hechosDTO = fuenteService.buscarHechos();
-        List<HechoDTO> filtradosDTO = getHechosFiltrados(params, hechosDTO, normalizador);
+        List<Hecho> hechosDTO = fuenteService.buscarHechos();
 
-        return filtradosDTO;
+        return getHechosFiltrados(params, hechosDTO, normalizador);
     }
 
-    static List<HechoDTO> getHechosFiltrados(QueryParamsHechoInputDTO paramsHechoInputDTO, List<Hecho> hechos, NormalizadorStrings normalizador) {
+    List<HechoDTO> getHechosFiltrados(QueryParamsHechoInputDTO paramsHechoInputDTO, List<Hecho> hechos, NormalizadorStrings normalizador) {
         if(paramsHechoInputDTO.getCategoria() != null){
             //NORMALIZO LA CATEGORIA DE FILTRO
             String categoriaFiltro = normalizador.normalizar(paramsHechoInputDTO.getCategoria());
@@ -51,6 +53,21 @@ public class HechoService implements IHechoService {
             LocalDateTime fechaAcontecimientoHasta = LocalDateTime.parse(paramsHechoInputDTO.getFecha_acontecimiento_hasta());
             hechos = hechos.stream().filter(hecho -> hecho.getFechaDelHecho().isBefore(fechaAcontecimientoHasta)).toList();
         }
-        return hechos;
+        return hechos.stream().map(this::hechoToDTO).toList();
+    }
+
+
+    private HechoDTO hechoToDTO(Hecho hecho) {
+        var hechoDTO = new HechoDTO();
+        hechoDTO.setId(hecho.getId());
+        hechoDTO.setCategoria(hecho.getCategoria().getTipo());
+        hechoDTO.setFecha_hecho(hecho.getFechaDelHecho().toString());
+        hechoDTO.setDescripcion(hecho.getDescripcion());
+        hechoDTO.setLatitud(hecho.getUbicacion().getLatitud());
+        hechoDTO.setLongitud(hecho.getUbicacion().getLongitud());
+        hechoDTO.setTitulo(hecho.getTitulo());
+        hechoDTO.setCreated_at(hecho.getFechaDeCarga().toString());
+        hechoDTO.setUpdated_at(hecho.getFechaActualizacion().toString());
+        return hechoDTO;
     }
 }
