@@ -241,6 +241,11 @@ public class HechoService implements IHechoService {
                         + " | procesado=" + h.getProcesado()
         ));
 
+        todos.forEach(h -> System.out.println(
+                "      cm count=" + (h.getContenidosMultimedia() == null ? 0 : h.getContenidosMultimedia().size())
+                        + " | rutas=" + (h.getContenidosMultimedia() == null ? "[]" : h.getContenidosMultimedia().stream().map(ContenidoMultimedia::getRuta).toList())
+        ));
+
         // 3) Filtrar no procesados
         List<Hecho> hechosNoProcesados = todos.stream()
                 .filter(h -> h.getProcesado() == null || Boolean.FALSE.equals(h.getProcesado()))

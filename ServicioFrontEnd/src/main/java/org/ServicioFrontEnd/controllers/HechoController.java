@@ -27,7 +27,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -426,6 +430,11 @@ public class HechoController {
             return Mono.just(ResponseEntity.badRequest().build());
         }
 
+        if (fileUrl.startsWith("/uploads/")) {
+            return Mono.fromCallable(() -> servirArchivoLocal(fileUrl, nombreBase))
+                    .onErrorResume(e -> Mono.just(ResponseEntity.status(HttpStatus.BAD_GATEWAY).build()));
+        }
+
         String filename = construirNombreArchivo(fileUrl, nombreBase);
         URI uri = buildAbsoluteUri(fileUrl);
 
@@ -445,6 +454,33 @@ public class HechoController {
                             .body(body);
                 })
                 .onErrorResume(ex -> Mono.just(ResponseEntity.status(HttpStatus.BAD_GATEWAY).build()));
+    }
+
+    private ResponseEntity<byte[]> servirArchivoLocal(String fileUrl, String nombreBase) throws IOException {
+        Path uploadPath = resolverRutaUploads();
+        String relativeName = fileUrl.substring("/uploads/".length());
+        Path filePath = uploadPath.resolve(relativeName);
+
+        if (!Files.exists(filePath) || !Files.isReadable(filePath)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        byte[] data = Files.readAllBytes(filePath);
+        MediaType mediaType = Files.probeContentType(filePath) != null ? MediaType.parseMediaType(Files.probeContentType(filePath)) : MediaType.APPLICATION_OCTET_STREAM;
+        String filename = construirNombreArchivo(fileUrl, nombreBase);
+
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .body(data);
+    }
+
+    private Path resolverRutaUploads() {
+        String moduleDir = System.getProperty("user.dir");
+        if (moduleDir.endsWith("2025-tpa-mi-no-grupo-07")) {
+            return Paths.get(moduleDir, "ServicioFrontEnd/src/main/resources/static/uploads/");
+        }
+        return Paths.get(moduleDir, "src/main/resources/static/uploads/");
     }
 
     private URI buildAbsoluteUri(String fileUrl) {

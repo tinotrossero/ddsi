@@ -17,6 +17,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -146,6 +147,17 @@ public class AgregadorService implements IAgregadorService {
             String descr = Optional.ofNullable(dto.getDescripcion()).map(normalizador::normalizar).orElse(null);
             hechoEditado.setTitulo(titulo);
             hechoEditado.setDescripcion(descr);
+            List<ContenidoMultimedia> nuevosContenidos = Optional.ofNullable(dto.getCmDTO()).orElse(Collections.emptyList())
+                    .stream()
+                    .map(this::mapperContenidoMultimedia)
+                    .toList();
+
+            System.out.println("[InputDinamicaToHecho] Hecho dinámico existente idExterno=" + dto.getId()
+                    + " | cmDTO size=" + (dto.getCmDTO() == null ? 0 : dto.getCmDTO().size())
+                    + " | rutas=" + (dto.getCmDTO() == null ? "[]" : dto.getCmDTO().stream().map(ContenidoMultimediaDTO::getRuta).toList()));
+
+            // Reemplazar multimedia para reflejar cambios de la fuente dinámica
+            hechoEditado.setContenidosMultimedia(new ArrayList<>(nuevosContenidos));
             hechoRepository.save(hechoEditado);
             return hechoEditado;
         }
@@ -185,6 +197,9 @@ public class AgregadorService implements IAgregadorService {
                 .stream()
                 .map(this::mapperContenidoMultimedia)
                 .toList();
+        System.out.println("[InputDinamicaToHecho] Nuevo hecho dinámico idExterno=" + dto.getId()
+                + " | cmDTO size=" + contenidosMultimedia.size()
+                + " | rutas=" + contenidosMultimedia.stream().map(ContenidoMultimedia::getRuta).toList());
         if(dto.getId_usuario() == null)
             usuario = null;
         else
@@ -312,6 +327,8 @@ public class AgregadorService implements IAgregadorService {
     TipoMultimedia tipo = TipoMultimedia.valueOf(dto.getTipo().toUpperCase());
     contenidoMultimedia.setTipo(tipo);
 
+    System.out.println("[mapperContenidoMultimedia] ruta=" + dto.getRuta() + " | tipo=" + dto.getTipo());
+
     return contenidoMultimedia;
   }
 
@@ -346,6 +363,3 @@ public class AgregadorService implements IAgregadorService {
 
 
 }
-
-
-
