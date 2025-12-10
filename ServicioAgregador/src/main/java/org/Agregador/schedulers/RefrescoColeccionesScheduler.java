@@ -17,7 +17,7 @@ public class RefrescoColeccionesScheduler {
 
     public RefrescoColeccionesScheduler(IAgregadorService agregadorService) {this.agregadorService = agregadorService;}
 
-    @Scheduled(initialDelay = 1000*30, fixedRate = 1000*30*1) //1000 ms = 1 s
+    @Scheduled(initialDelay = 1000*30, fixedRate = 1000*60*1) //1000 ms = 1 s  CADA 1 MIN
     public void refrescarColecciones() {
         logger.info(">>> Iniciando scheduler de refresco de colecciones");
 

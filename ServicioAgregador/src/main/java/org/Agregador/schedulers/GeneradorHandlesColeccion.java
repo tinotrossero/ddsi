@@ -17,7 +17,7 @@ public class GeneradorHandlesColeccion {
         this.coleccionRepository = coleccionRepository;
     }
 
-    @Scheduled( fixedRate = 1000*60*60*2) //1000 ms = 1 s
+    @Scheduled( fixedRate = 1000*60*15) //1000 ms = 1 s CADA 15 MIN
     public void generarHandlesColecciones() {
         List<Coleccion>  colecciones = coleccionRepository.findAll();
         for(Coleccion coleccion : colecciones) {
