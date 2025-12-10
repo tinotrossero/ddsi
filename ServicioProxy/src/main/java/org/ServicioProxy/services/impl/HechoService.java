@@ -130,6 +130,7 @@ public class HechoService implements IHechoService {
         hechoDTO.setTitulo(hecho.getTitulo());
         hechoDTO.setCreated_at(hecho.getFechaDeCarga().toString());
         hechoDTO.setUpdated_at(hecho.getFechaActualizacion().toString());
+        hechoDTO.setRutaFuente(hecho.getFuente().getRuta());
         return hechoDTO;
     }
 }

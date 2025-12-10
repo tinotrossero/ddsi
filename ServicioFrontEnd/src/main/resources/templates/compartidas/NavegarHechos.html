@@ -83,15 +83,17 @@
 
                                 <div class="filter-group">
                                     <label for="fuente-filter">Fuente:</label>
-                                    <select id="fuente-filter" name="fuenteSelec" class="filter-select">
+                                    <select id="fuente-filter" name="fuente" class="filter-select">
                                         <option value="">Todas</option>
-                                        <option th:each="fuente : ${fuentesUnicas}"
-                                                th:value="${fuente}"
-                                                th:text="${fuente}"
-                                                th:selected="${fuente == fuenteSelec}"> Fuente
+                                        <option th:each="f : ${fuentesUnicas}"
+                                                th:value="${f}"
+                                                th:text="${f}"
+                                                th:selected="${f == fuente}"> <!-- 'fuente' es el atributo que pusiste en el model -->
+                                            Fuente
                                         </option>
                                     </select>
                                 </div>
+
 
                                 <input th:if="${coleccionId != null}" type="hidden" name="modoNav" th:value="${modoNav}" />
 

@@ -85,9 +85,13 @@ public class HechoService implements IHechoService {
         LocalDateTime fechaDesde;
         LocalDateTime fechaHasta;
 
+
+        System.out.println("Filtro fuente recibido (original): " + params.getFuente());
+        System.out.println("Filtro fuente normalizado: " + normalizador.normalizarONull(params.getFuente()));
+
         String categoria = normalizador.normalizarONull(params.getCategoria());
         String provincia = normalizador.normalizarONull(params.getProvincia());
-        String fuente = params.getFuente();
+        String fuente = normalizador.normalizarONull(params.getFuente());
         if(params.getFecha_acontecimiento_desde() != null){
             fechaDesde = LocalDateTime.parse(params.getFecha_acontecimiento_desde());
             fechaHasta = LocalDateTime.parse(params.getFecha_acontecimiento_hasta());
@@ -162,17 +166,14 @@ public class HechoService implements IHechoService {
                         .toList()
         );
 
-        // Solo agrego proxy si NO hay filtro provincia y llego algo
-        if (!tieneFiltroProvincia &&
-                hechosProxyPage != null &&
-                hechosProxyPage.getContent() != null) {
-
+        if (hechosProxyPage != null && hechosProxyPage.getContent() != null)
             resultado.addAll(
                     hechosProxyPage.getContent().stream()
                             .map(this::hechoToDTO)
                             .toList()
             );
-        }
+
+
 
         Long total = hechosPageBDD.getTotalElements() +
                 (hechosProxyPage != null ? hechosProxyPage.getTotalElements() : 0);
