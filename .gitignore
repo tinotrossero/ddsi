@@ -3,6 +3,8 @@ target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+ServicioFrontEnd/src/main/resources/static/uploads/**
+
 
 ### STS ###
 .apt_generated
