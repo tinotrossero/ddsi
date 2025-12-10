@@ -156,6 +156,17 @@
 }
 
 .gallery-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.image-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.image-item {
     position: relative;
     border-radius: 10px;
     overflow: hidden;
@@ -178,11 +189,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     opacity: 0;
     transition: opacity 0.3s;
 }
 
-.gallery-item:hover .gallery-overlay {
+.image-item:hover .gallery-overlay {
     opacity: 1;
 }
 
@@ -196,6 +208,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: all 0.3s;
+}
+
+.gallery-btn:hover {
+    background: white;
+    transform: scale(1.1);
 }
 
 .gallery-btn i {
@@ -221,8 +239,35 @@
     color: #35327D;
 }
 
-.download-btn {
+.doc-actions {
     margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.view-file-btn {
+    padding: 8px 15px;
+    background: white;
+    color: #35327D;
+    border: 2px solid #35327D;
+    border-radius: 20px;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+}
+
+.view-file-btn:hover {
+    background: #35327D;
+    color: white;
+}
+
+.download-btn {
     padding: 8px 15px;
     background: #35327D;
     color: white;
@@ -234,11 +279,58 @@
     align-items: center;
     gap: 5px;
     font-size: 0.9rem;
+    transition: all 0.3s;
+    font-family: inherit;
 }
 
 .download-btn:hover {
     background: #2a2764;
     color: white;
+}
+
+/* Ensure button download link looks correct */
+button.download-link {
+    padding: 8px 15px;
+    background: #35327D;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button.download-link:hover {
+    background: #2a2764;
+}
+
+/* For gallery buttons */
+button.gallery-btn {
+    padding: 0;
+    font-family: inherit;
+}
+
+/* Download button below images */
+.image-download-btn {
+    width: 100%;
+    padding: 10px 15px;
+    background: #35327D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: all 0.3s;
+}
+
+.image-download-btn:hover {
+    background: #2a2764;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 .info-grid {

@@ -6,11 +6,18 @@ import org.ServicioFrontEnd.dto.DomainDTO.HechoDinamicoDTO;
 import org.ServicioFrontEnd.dto.DomainDTO.PageResponse;
 import org.ServicioFrontEnd.services.HechoService;
 import org.ServicioFrontEnd.services.FileStorageService;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -20,6 +27,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 
+import java.net.URI;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
@@ -406,5 +414,65 @@ public class HechoController {
                 "message", "Error al subir archivo: " + e.getMessage()
             );
         }
+    }
+
+    @GetMapping("/descargar-archivo")
+    @ResponseBody
+    public Mono<ResponseEntity<byte[]>> descargarArchivo(
+            @RequestParam("url") String fileUrl,
+            @RequestParam(value = "nombre", required = false) String nombreBase
+    ) {
+        if (fileUrl == null || fileUrl.isBlank()) {
+            return Mono.just(ResponseEntity.badRequest().build());
+        }
+
+        String filename = construirNombreArchivo(fileUrl, nombreBase);
+        URI uri = buildAbsoluteUri(fileUrl);
+
+        return WebClient.create()
+                .get()
+                .uri(uri)
+                .accept(MediaType.ALL)
+                .retrieve()
+                .toEntity(byte[].class)
+                .map(response -> {
+                    MediaType contentType = response.getHeaders().getContentType();
+                    byte[] body = response.getBody() != null ? response.getBody() : new byte[0];
+
+                    return ResponseEntity.ok()
+                            .contentType(contentType != null ? contentType : MediaType.APPLICATION_OCTET_STREAM)
+                            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                            .body(body);
+                })
+                .onErrorResume(ex -> Mono.just(ResponseEntity.status(HttpStatus.BAD_GATEWAY).build()));
+    }
+
+    private URI buildAbsoluteUri(String fileUrl) {
+        URI uri = UriComponentsBuilder.fromUriString(fileUrl).build(true).toUri();
+        if (uri.isAbsolute()) {
+            return uri;
+        }
+
+        String path = uri.getPath();
+        return ServletUriComponentsBuilder
+                .fromCurrentContextPath()
+                .path(path != null ? path : fileUrl)
+                .build(true)
+                .toUri();
+    }
+
+    private String construirNombreArchivo(String fileUrl, String nombreBase) {
+        String base = (nombreBase != null && !nombreBase.isBlank()) ? nombreBase : "archivo";
+
+        String nombre = fileUrl;
+        int lastSlash = nombre.lastIndexOf('/') + 1;
+        if (lastSlash > 0 && lastSlash < nombre.length()) {
+            nombre = nombre.substring(lastSlash);
+        }
+
+        int lastDot = nombre.lastIndexOf('.');
+        String extension = lastDot >= 0 ? nombre.substring(lastDot) : "";
+
+        return base + extension;
     }
 }

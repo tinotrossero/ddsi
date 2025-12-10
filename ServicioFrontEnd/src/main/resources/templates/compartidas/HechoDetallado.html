@@ -62,28 +62,46 @@
                             <div th:each="archivo, stat : ${hecho.cmDTO}" class="gallery-item">
 
                                 <!-- Si es imagen -->
-                                <div th:if="${archivo.tipo != null && archivo.tipo == 'IMAGEN'}" class="image-item">
-                                    <img th:src="${archivo.ruta}"
-                                         th:alt="'Imagen ' + ${stat.index + 1}"
-                                         class="gallery-image">
-                                    <div class="gallery-overlay">
-                                        <a th:href="${archivo.ruta}"
-                                           class="gallery-btn download-link"
-                                           th:attr="data-filename=${hecho.titulo + '-imagen-' + (stat.index + 1)}">
-                                            <i class="fas fa-download"></i>
-                                        </a>
+                                <div th:if="${archivo.tipo != null && archivo.tipo == 'IMAGEN'}" class="image-container">
+                                    <div class="image-item">
+                                        <img th:src="${archivo.ruta}"
+                                             th:alt="'Imagen ' + ${stat.index + 1}"
+                                             class="gallery-image">
+                                        <div class="gallery-overlay">
+                                            <a th:href="${archivo.ruta}"
+                                               class="gallery-btn view-btn"
+                                               target="_blank"
+                                               title="Ver imagen">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </div>
                                     </div>
+                                    <a class="image-download-btn download-link"
+                                       th:href="@{|/hechos/descargar-archivo?url=${archivo.ruta}&nombre=${hecho.titulo + '-imagen-' + (stat.index + 1)}|}"
+                                       th:attr="data-url=${archivo.ruta},data-filename=${hecho.titulo + '-imagen-' + (stat.index + 1)}"
+                                       title="Descargar imagen">
+                                        <i class="fas fa-download"></i> Descargar
+                                    </a>
                                 </div>
 
                                 <!-- Si NO es imagen -->
                                 <div th:unless="${archivo.tipo != null && archivo.tipo == 'IMAGEN'}" class="doc-item">
                                     <i class="fas fa-file"></i>
                                     <span>Archivo</span>
-                                    <a th:href="${archivo.ruta}"
-                                       class="download-btn download-link"
-                                       th:attr="data-filename=${hecho.titulo + '-archivo-' + (stat.index + 1)}">
-                                        <i class="fas fa-download"></i> Descargar
-                                    </a>
+                                    <div class="doc-actions">
+                                        <a th:href="${archivo.ruta}"
+                                           class="view-file-btn"
+                                           target="_blank"
+                                           title="Ver archivo">
+                                            <i class="fas fa-eye"></i> Ver
+                                        </a>
+                                        <a class="download-btn download-link"
+                                           th:href="@{|/hechos/descargar-archivo?url=${archivo.ruta}&nombre=${hecho.titulo + '-archivo-' + (stat.index + 1)}|}"
+                                           th:attr="data-url=${archivo.ruta},data-filename=${hecho.titulo + '-archivo-' + (stat.index + 1)}"
+                                           title="Descargar archivo">
+                                            <i class="fas fa-download"></i> Descargar
+                                        </a>
+                                    </div>
                                 </div>
 
                             </div>
@@ -141,108 +159,121 @@
             </div>
         </div>
     </div>
-</main>
+        <div class="lightbox" id="imageLightbox">
+            <div class="lightbox-content">
+                <button class="lightbox-close" onclick="closeLightbox()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <img src="" alt="" class="lightbox-image" id="lightboxImage">
+            </div>
+        </div>
 
-<div class="lightbox" id="imageLightbox">
-    <div class="lightbox-content">
-        <button class="lightbox-close" onclick="closeLightbox()">
-            <i class="fas fa-times"></i>
-        </button>
-        <img src="" alt="" class="lightbox-image" id="lightboxImage">
-    </div>
-</div>
+        <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
 
-<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                const latitud = /*[[${hecho.latitud}]]*/ null;
+                const longitud = /*[[${hecho.longitud}]]*/ null;
 
-<script th:inline="javascript">
-    document.addEventListener('DOMContentLoaded', function() {
-        const latitud = /*[[${hecho.latitud}]]*/ null;
-        const longitud = /*[[${hecho.longitud}]]*/ null;
+                if (latitud && longitud) {
+                    const map = L.map('miniMap').setView([latitud, longitud], 13);
 
-        if (latitud && longitud) {
-            const map = L.map('miniMap').setView([latitud, longitud], 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(map);
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors'
-            }).addTo(map);
+                    L.marker([latitud, longitud]).addTo(map)
+                        .bindPopup(/*[[${hecho.titulo}]]*/ 'Hecho')
+                        .openPopup();
+                }
 
-            L.marker([latitud, longitud]).addTo(map)
-                .bindPopup(/*[[${hecho.titulo}]]*/ 'Hecho')
-                .openPopup();
-        }
+                const shareBtn = document.getElementById('shareBtn');
+                const shareUrl = window.location.href;
+                const shareTitle = /*[[${hecho.titulo}]]*/ 'Hecho en Meta Mapa';
 
-        const shareBtn = document.getElementById('shareBtn');
-        const shareUrl = window.location.href;
-        const shareTitle = /*[[${hecho.titulo}]]*/ 'Hecho en Meta Mapa';
-
-        shareBtn.addEventListener('click', function() {
-            if (navigator.share) {
-                navigator.share({
-                    title: shareTitle,
-                    text: 'Mira este hecho en Meta Mapa: ' + /*[[${hecho.descripcion ?: ''}]]*/ '',
-                    url: shareUrl
+                shareBtn.addEventListener('click', function() {
+                    if (navigator.share) {
+                        navigator.share({
+                            title: shareTitle,
+                            text: 'Mira este hecho en Meta Mapa: ' + /*[[${hecho.descripcion ?: ''}]]*/ '',
+                            url: shareUrl
+                        });
+                    } else {
+                        navigator.clipboard.writeText(shareUrl).then(() => {
+                            alert('URL copiada al portapapeles');
+                        });
+                    }
                 });
-            } else {
-                navigator.clipboard.writeText(shareUrl).then(() => {
-                    alert('URL copiada al portapapeles');
+
+                // Handle download buttons with proper filenames
+                const downloadButtons = document.querySelectorAll('.download-link');
+                console.log('=== Download Handler Setup ===');
+                console.log('Found download buttons:', downloadButtons.length);
+                console.log('Download buttons:', downloadButtons);
+
+                if (downloadButtons.length === 0) {
+                    console.warn('WARNING: No download buttons found! Check if elements have class "download-link"');
+                }
+
+                downloadButtons.forEach((button, index) => {
+                    const url = button.getAttribute('data-url');
+                    const filename = button.getAttribute('data-filename');
+                    console.log(`Button ${index}:`, {
+                        element: button,
+                        url: url,
+                        filename: filename,
+                        classes: button.className
+                    });
+
+                    button.addEventListener('click', function(e) {
+                        console.log('=== Download Button Clicked ===');
+                        console.log('Event:', e);
+                        console.log('Button:', this);
+
+                        const url = this.getAttribute('data-url');
+                        const baseFilename = this.getAttribute('data-filename');
+
+                        console.log('URL:', url);
+                        console.log('Base filename:', baseFilename);
+
+                        if (!url) {
+                            console.error('ERROR: No URL found on button!');
+                            alert('Error: No se encontró la URL del archivo');
+                            return;
+                        }
+
+                        const downloadUrl = `/hechos/descargar-archivo?url=${encodeURIComponent(url)}&nombre=${encodeURIComponent(baseFilename)}`;
+
+                        console.log('Download URL:', downloadUrl);
+
+                        if (e && e.preventDefault) {
+                            e.preventDefault();
+                        }
+
+                        window.location.href = downloadUrl;
+                    });
                 });
-            }
-        });
-
-        // Handle download links with proper filenames
-        const downloadLinks = document.querySelectorAll('.download-link');
-        console.log('=== Download Handler Setup ===');
-        console.log('Found download links:', downloadLinks.length);
-
-        downloadLinks.forEach((link, index) => {
-            console.log(`Link ${index}:`, link.getAttribute('href'));
-
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                console.log('=== Download Clicked ===');
-
-                const url = this.getAttribute('href');
-                const baseFilename = this.getAttribute('data-filename');
-
-                console.log('URL:', url);
-                console.log('Base filename:', baseFilename);
-
-                // Extract extension from URL
-                const extension = url.substring(url.lastIndexOf('.'));
-                const filename = baseFilename + extension;
-
-                console.log('Extension:', extension);
-                console.log('Final filename:', filename);
-
-                // Create temporary link to trigger download
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = filename;
-                document.body.appendChild(a);
-                console.log('Triggering download...');
-                a.click();
-                document.body.removeChild(a);
-                console.log('Download triggered');
             });
-        });
-    });
 
-    function openLightbox(imageSrc) {
-        document.getElementById('lightboxImage').src = imageSrc;
-        document.getElementById('imageLightbox').style.display = 'flex';
-    }
+            function openLightbox(imageSrc) {
+                document.getElementById('lightboxImage').src = imageSrc;
+                document.getElementById('imageLightbox').style.display = 'flex';
+            }
 
-    function closeLightbox() {
-        document.getElementById('imageLightbox').style.display = 'none';
-    }
+            function closeLightbox() {
+                document.getElementById('imageLightbox').style.display = 'none';
+            }
 
-    window.addEventListener('click', function(e) {
-        if (e.target === document.getElementById('imageLightbox')) {
-            closeLightbox();
-        }
-    });
-</script>
+            window.addEventListener('click', function(e) {
+                if (e.target === document.getElementById('imageLightbox')) {
+                    closeLightbox();
+                }
+            });
+        </script>
+
+    </div>
+</main>
 
 </body>
 </html>
