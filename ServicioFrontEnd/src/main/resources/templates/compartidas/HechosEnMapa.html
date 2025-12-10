@@ -114,6 +114,9 @@
     const hechos = /*[[${hechos}]]*/ [];
     const hechosConCoordenadas = hechos.filter(h => h.latitud != null && h.longitud != null);
 
+    // 🔹 Constante para la fuente "pública" sin detalle
+    const API_PUBLIC_URL = 'HTTPS://API-DDSI.DISILAB.AR/PUBLIC';
+
     // Configuración de estilos (igual al original)
     const DEFAULT_STYLE = {
         color: '#35327D',
@@ -142,7 +145,6 @@
         markers = L.layerGroup().addTo(map);
 
         hechosConCoordenadas.forEach(hecho => {
-            // Crear marcador personalizado como en el original
             const customIcon = L.divIcon({
                 html: `<div class="custom-marker" style="background-color: ${DEFAULT_STYLE.color}">
                           <i class="${DEFAULT_STYLE.icon}"></i>
@@ -156,12 +158,17 @@
                 icon: customIcon
             }).addTo(markers);
 
-            // Popup básico como en el original
+            // 🔹 Sólo mostramos el botón de "Ver detalles" si la fuente permite detalle
+            const tieneDetalle = hecho.fuente && hecho.fuente !== API_PUBLIC_URL;
+            const detalleBtnHtml = tieneDetalle
+                ? `<button onclick="showHechoDetails(${hecho.id})" class="popup-details-btn">Ver detalles</button>`
+                : '';
+
             marker.bindPopup(`
                 <div class="map-popup-content">
                     <h4>${hecho.titulo || 'Sin título'}</h4>
                     <p>${hecho.descripcion ? (hecho.descripcion.substring(0, 100) + '...') : 'Sin descripción'}</p>
-                    <button onclick="showHechoDetails(${hecho.id})" class="popup-details-btn">Ver detalles</button>
+                    ${detalleBtnHtml}
                 </div>
             `);
 
@@ -188,7 +195,7 @@
         const categoriaFilter = document.getElementById('categoria-filter');
         const currentLocationBtn = document.getElementById('currentLocationBtn');
 
-        // Función para mostrar detalles del hecho (mejorada con estilo original)
+        // Función para mostrar detalles del hecho
         window.showHechoDetails = function(hecho) {
             const titulo = hecho.titulo || 'Sin título';
             const descripcion = hecho.descripcion || 'Sin descripción disponible.';
@@ -199,6 +206,21 @@
             const usuario = hecho.usuario || 'Usuario anónimo';
             const idInterno = hecho.idInterno || hecho.id || 'N/A';
             const categoria = hecho.categoria || 'Sin categoría';
+
+            // 🔹 Misma lógica: ¿tiene detalle o no?
+            const tieneDetalle = hecho.fuente && hecho.fuente !== API_PUBLIC_URL;
+
+            const accionesHtml = tieneDetalle
+                ? `
+                    <button class="action-btn" onclick="location.href='/hechos/${idInterno}'">
+                        <i class="fas fa-info-circle"></i> Ver Detalle Completo
+                    </button>
+                  `
+                : `
+                    <p class="no-detail-msg">
+                        Este hecho no tiene un detalle disponible en Meta Mapa.
+                    </p>
+                  `;
 
             sidebarContent.innerHTML = `
                 <div class="hecho-header">
@@ -241,16 +263,13 @@
                 </div>
 
                 <div class="hecho-actions">
-                    <button class="action-btn" onclick="location.href='/hechos/${idInterno}'">
-                        <i class="fas fa-info-circle"></i> Ver Detalle Completo
-                    </button>
+                    ${accionesHtml}
                 </div>
             `;
 
             sidebar.classList.add('active');
         };
 
-        // Función para cerrar detalles del hecho
         window.closeHechoDetails = function() {
             sidebar.classList.remove('active');
         };
@@ -278,11 +297,17 @@
                         icon: customIcon
                     }).addTo(markers);
 
+                    // 🔹 Repetimos la misma lógica en el filtrado
+                    const tieneDetalle = h.fuente && h.fuente !== API_PUBLIC_URL;
+                    const detalleBtnHtml = tieneDetalle
+                        ? `<button onclick="showHechoDetails(${h.id})" class="popup-details-btn">Ver detalles</button>`
+                        : '';
+
                     marker.bindPopup(`
                         <div class="map-popup-content">
                             <h4>${h.titulo || 'Sin título'}</h4>
                             <p>${h.descripcion ? (h.descripcion.substring(0, 100) + '...') : 'Sin descripción'}</p>
-                            <button onclick="showHechoDetails(${h.id})" class="popup-details-btn">Ver detalles</button>
+                            ${detalleBtnHtml}
                         </div>
                     `);
 
@@ -293,7 +318,7 @@
             fitMapToMarkers();
         });
 
-        // Búsqueda en tiempo real
+        // Búsqueda
         searchInput.addEventListener('input', function() {
             const searchTerm = this.value.toLowerCase().trim();
 
@@ -329,7 +354,6 @@
                         ];
                         map.setView(latlng, 15);
 
-                        // Añadir marcador temporal de ubicación actual
                         L.marker(latlng, {
                             icon: L.divIcon({
                                 html: '<div class="current-location-marker"><i class="fas fa-circle"></i></div>',
@@ -349,7 +373,7 @@
             }
         });
 
-        // Reajustar mapa al cambiar tamaño de ventana
+        // Reajustar mapa al cambiar tamaño
         window.addEventListener('resize', function() {
             if (map) {
                 setTimeout(() => {
@@ -360,5 +384,6 @@
     }
     /*]]>*/
 </script>
+
 </body>
 </html>
