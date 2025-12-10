@@ -41,18 +41,19 @@ public class FuenteService implements IFuenteService{
     public Long cargarFuente(String nombre, String ruta){
         System.out.println("ESTOY POR CARGAR LA FUENTE:" + ruta);
         Fuente fuente = new Fuente(nombre, ruta);
-        fuente.setImportadorAdapter(new AdapterImportadorProxyCatedra(new ImportadorProxyCatedra(fuente.getRuta())));
-        var hechos = fuente.getImportadorAdapter().importarFuente(fuente, this.webClient);
-        hechoRepository.guardar(hechos);
         fuenteRepository.guardar(fuente);
         System.out.println("CARGUE LA FUENTE:" + ruta);
+        fuente.setImportadorAdapter(new AdapterImportadorProxyCatedra(new ImportadorProxyCatedra(fuente.getRuta())));
+        var hechos = fuente.getImportadorAdapter().importarFuente(fuente, this.webClient);
+        hechos.forEach(hecho -> hecho.setFuente(fuente));
+        hechoRepository.guardar(hechos);
+        System.out.println("CANTIDAD DE HECHOS:" + (long) hechoRepository.buscarATodos().size());
         return fuente.getId();
     }
 
     @Override
-    public List<HechoDTO> buscarHechos() {
-        List<Hecho> hechos = this.hechoRepository.buscarATodos();
-        return hechos.stream().map(this::hechoToDTO).toList();
+    public List<Hecho> buscarHechos() {
+        return this.hechoRepository.buscarATodos();
     }
 
     @Override
