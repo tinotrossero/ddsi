@@ -64,7 +64,7 @@ public class AServiceProxy implements IAServiceProxy {
         return proxyWebClient
                 .get()
                 .uri(uriBuilder -> uriBuilder
-                        .path("/hechos/proxy")
+                        .path("/proxy/hechos")
                         .queryParam("page", page)
                         .queryParam("size", size)
                         .queryParamIfPresent("categoria", Optional.ofNullable(queryParamsHechoInputDTO.categoria))
