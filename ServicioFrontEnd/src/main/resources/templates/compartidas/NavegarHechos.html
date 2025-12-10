@@ -196,12 +196,16 @@
                             </div>
                         </div>
 
-                        <div class="fact-actions">
+                        <div class="fact-actions"
+                             th:if="${hecho.fuente != null and hecho.fuente != 'HTTPS://API-DDSI.DISILAB.AR/PUBLIC'}">
+
                             <button class="view-detail-btn btn-primary"
                                     th:attr="onclick=|location.href='/hechos/${hecho.idInterno}'|">
                                 <i class="fas fa-info-circle"></i> Ver Detalle
                             </button>
                         </div>
+
+
                     </div>
                 </div>
 
