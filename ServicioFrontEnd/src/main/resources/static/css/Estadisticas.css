@@ -1,352 +1,233 @@
 /* ============================================
-   ESTILOS PARA PANEL DE ESTADÍSTICAS
-   Diseño moderno con cards y visualización clara
+   POWER BI STYLE – STATISTICS DASHBOARD
    ============================================ */
 
-/* Variables de colores - Tema púrpura elegante */
 :root {
-    --primary-color: #6D28D9;
-    --primary-dark: #5B21B6;
+    --primary: #6D28D9;
     --primary-light: #8B5CF6;
-    --secondary-color: #EC4899;
-    --background-color: #F8FAFC;
-    --card-bg: #FFFFFF;
-    --text-dark: #1F2937;
-    --text-medium: #6B7280;
-    --text-light: #9CA3AF;
-    --border-color: #E5E7EB;
-    --success-color: #10B981;
-    --warning-color: #F59E0B;
-    --info-color: #3B82F6;
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --primary-dark: #5B21B6;
+
+    --accent: #EC4899;
+
+    --bg-page: #F3F4F6;
+    --bg-card: #FFFFFF;
+
+    --text-1: #111827;
+    --text-2: #4B5563;
+    --text-3: #9CA3AF;
+
+    --shadow: 0px 2px 6px rgba(0, 0, 0, 0.06);
+    --shadow-strong: 0px 6px 14px rgba(0, 0, 0, 0.08);
+
+    --radius: 10px;
+    --transition: .2s ease-out;
 }
 
-/* Contenedor principal */
+/* Background & layout */
 .estadisticas-container {
-    flex: 1;
-    padding: 30px 20px;
+    padding: 30px 24px;
+    background: var(--bg-page);
     min-height: calc(100vh - 140px);
-    background: linear-gradient(135deg, #f5f3ff 0%, #e0e7ff 100%);
-    background-attachment: fixed;
 }
 
 .estadisticas-content {
-    width: 100%;
     max-width: 1400px;
     margin: 0 auto;
-    animation: fadeIn 0.5s ease-out;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Encabezado */
+/* Header */
 .estadisticas-header {
-    text-align: center;
-    margin-bottom: 40px;
-    position: relative;
-}
-
-.estadisticas-header::after {
-    content: '';
-    position: absolute;
-    bottom: -15px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100px;
-    height: 4px;
-    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
-    border-radius: 2px;
+    text-align: left;
+    margin-bottom: 32px;
 }
 
 .estadisticas-title {
-    color: var(--primary-dark);
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 10px;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--text-1);
 }
 
 .estadisticas-subtitle {
-    color: var(--text-medium);
-    font-size: 1.1rem;
+    color: var(--text-2);
+    font-size: 1rem;
 }
 
-/* Sección de filtros */
+/* Filters */
 .filtros-section {
-    background: var(--card-bg);
-    padding: 30px;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    margin-bottom: 30px;
-}
-
-.section-title {
-    color: var(--primary-dark);
-    font-size: 1.3rem;
-    font-weight: 600;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.section-title i {
-    color: var(--primary-color);
+    background: var(--bg-card);
+    padding: 22px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 32px;
 }
 
 .filtros-form {
     display: grid;
-    grid-template-columns: 1fr 1fr auto auto;
-    gap: 15px;
-    align-items: end;
-}
-
-.filtro-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
 }
 
 .filtro-group label {
-    font-weight: 500;
-    color: var(--text-dark);
-    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-1);
 }
 
 .filtro-group input {
-    padding: 12px 16px;
-    border: 2px solid var(--border-color);
-    border-radius: var(--radius-md);
-    font-size: 1rem;
+    padding: 10px 14px;
+    border: 1px solid #D1D5DB;
+    border-radius: var(--radius);
     transition: var(--transition);
 }
 
 .filtro-group input:focus {
-    outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, .15);
 }
 
+/* Buttons */
 .btn-filtrar,
 .btn-limpiar {
-    padding: 12px 24px;
-    border-radius: var(--radius-md);
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    border: none;
     font-weight: 600;
-    font-size: 1rem;
+    color: white;
     cursor: pointer;
     transition: var(--transition);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    border: none;
 }
 
 .btn-filtrar {
-    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
-    color: white;
+    background: var(--primary);
 }
 
 .btn-filtrar:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    background: var(--primary-dark);
 }
 
 .btn-limpiar {
-    background: var(--text-light);
-    color: white;
+    background: var(--text-3);
 }
 
 .btn-limpiar:hover {
-    background: var(--text-medium);
+    background: var(--text-2);
 }
 
-/* Grid de estadísticas */
+/* POWER BI GRID */
 .estadisticas-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 30px;
-    margin-bottom: 30px;
-}
-
-/* La última card (solicitudes spam) se centra si está sola en su fila */
-.estadisticas-grid > .stat-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    max-width: 600px;
-    margin: 0 auto;
-    width: 100%;
-}
-
-/* Cards de estadísticas */
-.stat-card {
-    background: var(--card-bg);
-    padding: 35px;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    display: flex;
-    flex-direction: column;
+    /* auto-fit lets the cards stretch to use all the available space */
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
     gap: 20px;
-    align-items: flex-start;
+}
+
+.estadisticas-grid > *:not(.stat-card) {
+    display: contents;
+}
+
+/* POWER BI CARDS */
+.stat-card {
+    background: var(--bg-card);
+    padding: 22px 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    border-left: 4px solid transparent;
     transition: var(--transition);
-    border: 2px solid transparent;
-    min-height: 180px;
+    width: 100%;
 }
 
 .stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-strong);
+    transform: translateY(-2px);
 }
 
+/* Category card (big one) */
 .stat-card.destacada {
-    background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%);
-    color: white;
-    grid-column: span 2;
-    padding: 40px;
-    min-height: 200px;
-}
-
-.stat-card.destacada .stat-icon {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-    width: 80px;
-    height: 80px;
-    font-size: 2.5rem;
+    grid-column: 1 / -1;
+    padding: 28px 26px;
+    grid-template-columns: 64px 1fr;
+    background: white;
+    border-left: 6px solid var(--primary);
 }
 
 .stat-card.destacada h4 {
-    color: white;
+    color: var(--primary-dark);
     font-size: 1.3rem;
+    font-weight: 700;
 }
 
 .stat-card.destacada .stat-value {
-    color: white;
-    font-size: 2.5rem;
+    font-size: 2.4rem;
+    color: var(--primary);
+    font-weight: 900;
+    margin-top: 6px;
 }
 
-.stat-card.activa {
-    border-color: var(--success-color);
-}
-
-.stat-card.inactiva {
-    opacity: 0.6;
-    background: #F9FAFB;
-}
-
+/* Icon */
 .stat-icon {
-    width: 70px;
-    height: 70px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary-light), var(--secondary-color));
+    width: 48px;
+    height: 48px;
+    background: var(--primary-light);
+    color: white;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2rem;
-    color: white;
-    flex-shrink: 0;
+    border-radius: var(--radius);
+    font-size: 1.4rem;
 }
 
-.stat-content {
-    width: 100%;
-}
-
+/* Text structure */
 .stat-content h4 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: var(--text-medium);
-    margin-bottom: 12px;
-    line-height: 1.4;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-1);
 }
 
 .stat-label {
-    font-size: 0.9rem;
-    color: var(--text-light);
-    margin-bottom: 8px;
-}
-
-.stat-label span {
-    font-weight: 600;
-    color: var(--primary-color);
+    font-size: .9rem;
+    color: var(--text-2);
 }
 
 .stat-value {
-    font-size: 2.2rem;
-    font-weight: 700;
+    font-size: 1.9rem;
+    font-weight: 800;
     color: var(--primary-dark);
-    margin: 0;
-    word-wrap: break-word;
-    line-height: 1.2;
 }
 
-/* Sección de acciones */
+@media (max-width: 640px) {
+    .stat-card {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
+    }
+
+    .stat-icon {
+        margin-bottom: 4px;
+    }
+}
+
+/* Back button */
 .actions-section {
     display: flex;
     justify-content: center;
-    margin-top: 30px;
+    margin-top: 35px;
 }
 
 .btn-back {
-    padding: 14px 32px;
-    background: linear-gradient(135deg, var(--text-medium), var(--text-dark));
+    padding: 10px 22px;
+    background: var(--text-2);
     color: white;
+    border-radius: var(--radius);
     text-decoration: none;
-    border-radius: var(--radius-md);
     font-weight: 600;
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 10px;
     transition: var(--transition);
 }
 
 .btn-back:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-    .estadisticas-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .stat-card.destacada {
-        grid-column: span 1;
-    }
-}
-
-@media (max-width: 768px) {
-    .filtros-form {
-        grid-template-columns: 1fr;
-    }
-
-    .estadisticas-title {
-        font-size: 2rem;
-    }
-
-    .stat-value {
-        font-size: 1.8rem;
-    }
-
-    .stat-card {
-        min-height: 150px;
-        padding: 25px;
-    }
-
-    .stat-icon {
-        width: 60px;
-        height: 60px;
-        font-size: 1.5rem;
-    }
+    background: var(--text-1);
+    box-shadow: var(--shadow);
 }
