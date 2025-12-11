@@ -68,11 +68,19 @@ public class ColeccionService implements IColeccionService {
     public void actualizarColeccion(ColeccionInputDTO coleccionInputDTO){
         Coleccion coleccion = coleccionesRepository.findById(coleccionInputDTO.getId()).get();
         Consenso consenso = consensoRepository.findByTipoConsenso(coleccionInputDTO.getTipoConsenso());
-        //AGREGADO X PANIC, SI NO FUNCIONA, BORRAR. SI SIGUE ESTAN ES XQ FUNCIONA
-        //ACTUALIZA FUENTES
 
-        coleccionInputDTO.getFuentesId().forEach(fuenteId -> {agregarFuente(coleccionInputDTO.getId(), fuenteId);});
-
+        //SON LAS FUENTES Q TIENE LA COLECCION
+        List<Long> idsFuentesEnColeccion = coleccion.getFuentes().stream().map(Fuente::getId).toList();
+        //SON LAS FUENTES Q VIENEN EN EL DTO
+        List<Long> idsFuentes = coleccionInputDTO.getFuentesId();
+        //AGREGO TODAS A LA COLECCION
+        idsFuentes.forEach(fuenteId -> {agregarFuente(coleccion.getId(), fuenteId);});
+        //ELIMINO LAS Q NO VINIERON EN EL DTO
+        for(Long idFuenteEnColeccion : idsFuentesEnColeccion) {
+            if(!idsFuentes.contains(idFuenteEnColeccion)){
+                eliminarFuente(coleccion.getId(),idFuenteEnColeccion);
+            }
+        }
         if(coleccionInputDTO.getTitulo() != null){
             coleccion.setTitulo(coleccionInputDTO.getTitulo());
         }
@@ -92,7 +100,7 @@ public class ColeccionService implements IColeccionService {
             }
             coleccion.setCriterioDePertenencia(criterioDePertenenciaRepository.findById(criteriosId.get(0)).get());
             //AL CAMBIAR EL CRITERIO DE PERTENENCIA, VACIO LA COLECCION DE HECHOS
-            List<Long> idsFuentes = coleccion.getFuentes().stream().map(Fuente::getId).toList();
+
             List<Hecho> hechos = this.hechoRepository.buscarPorListadoDeFuentes(idsFuentes);
             coleccion.vaciarHechos();
             coleccion.agregarHechos(hechos);
