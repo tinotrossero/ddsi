@@ -74,21 +74,26 @@ public class SeederService implements ISeederParaTesteo, CommandLineRunner {
 
         Ubicacion ubiVCPaz = new Ubicacion(-31.4183, -64.49008, "Villa Carlos Paz", "Cordoba");
         CriterioUbicacion criterioUbiVCPaz = new CriterioUbicacion(ubiVCPaz, 50.0);
+        criterioUbiVCPaz.aniadirDescripcion();
         criterioDePertenenciaRepository.save(criterioUbiVCPaz);
 
         Ubicacion ubiCABA = new Ubicacion(-34.61315, -58.37723, "CABA", "Buenos Aires");
         CriterioUbicacion criterioUbiCABA = new CriterioUbicacion(ubiCABA, 50.0);
+        criterioUbiCABA.aniadirDescripcion();
         criterioDePertenenciaRepository.save(criterioUbiCABA);
 
         Ubicacion ubiJujuy = new Ubicacion(-24.1928, -65.29342, "San Salvador de Jujuy", "Jujuy");
         CriterioUbicacion criterioUbiJujuy = new CriterioUbicacion(ubiJujuy, 100.0);
+        criterioUbiJujuy.aniadirDescripcion();
         criterioDePertenenciaRepository.save(criterioUbiJujuy);
 
 
         CriterioTitulo tituloAlud = new CriterioTitulo("ALUD");
+        tituloAlud.aniadirDescripcion();
         criterioDePertenenciaRepository.save(tituloAlud);
 
         CriterioTitulo tituloIncendio = new CriterioTitulo("INCENDIO");
+
         criterioDePertenenciaRepository.save(tituloIncendio);
 
         CriterioTitulo tituloInundacion = new CriterioTitulo("INUNDACION");
@@ -98,10 +103,10 @@ public class SeederService implements ISeederParaTesteo, CommandLineRunner {
 
 
          //Fuente disiLab = new Fuente(TipoFuente.PROXY, "https://api-ddsi.disilab.ar/");
-        NombreFuenteDTO disiLab = new NombreFuenteDTO("https://api-ddsi.disilab.ar/public", "PROXY");
-        NombreFuenteDTO desastre_nat_csv = new NombreFuenteDTO("desastres_naturales_argentina.csv", "ESTATICA");
-        NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
-         fuenteService.cargarFuentes(List.of(disiLab, desastre_sanitario_csv, desastre_nat_csv));
+//        NombreFuenteDTO disiLab = new NombreFuenteDTO("https://api-ddsi.disilab.ar/public", "PROXY");
+//        NombreFuenteDTO desastre_nat_csv = new NombreFuenteDTO("desastres_naturales_argentina.csv", "ESTATICA");
+//        NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
+//         fuenteService.cargarFuentes(List.of(disiLab, desastre_sanitario_csv, desastre_nat_csv));
 //        Fuente desastres_sanitarios_csv = new Fuente(TipoFuente.ESTATICA, "desastres_sanitarios_contaminacion_argentina.csv");
 
         Consenso mayoria_simple = new Consenso("MAYORIA_SIMPLE", "Al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");
