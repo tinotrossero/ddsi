@@ -26,9 +26,12 @@ public class CriterioTitulo extends CriterioPertenencia {
 
   @Override
   public List<Hecho> cumpleCriterio(List<Hecho> hechos) {
-    return hechos.stream()
-            .filter(hecho -> hecho.getTitulo().equals(this.titulo))
-            .toList();
+//    return hechos.stream()
+//            .filter(hecho -> hecho.getTitulo().equals(this.titulo))
+//            .toList();
+      return hechos.stream()
+              .filter(hecho -> hecho.getTitulo().contains(this.titulo))
+              .toList();
   }
 
   @Override
