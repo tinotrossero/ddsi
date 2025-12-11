@@ -45,7 +45,7 @@ public class FuenteService implements IFuenteService{
 
     @Override
     public String persistirArchivoFuente(MultipartFile file){
-         String baseCsvDir = System.getProperty("user.dir") + "/ServicioEstatico/src/main/resources/csv/";
+         String baseCsvDir = System.getProperty("user.dir") + "/ServicioEstatico/src/main/resources/";
             try {
                 String path = baseCsvDir + file.getOriginalFilename();
                 file.transferTo(new java.io.File(path));
@@ -78,9 +78,9 @@ public class FuenteService implements IFuenteService{
 
     @Override
     public List<Long> cargarFuentes(List<RutaDTO> rutas) {
-        String baseCsvDir = System.getProperty("user.dir") + "/ServicioEstatico/src/main/resources/csv/";
+        String baseCsvDir = System.getProperty("user.dir") + "/ServicioEstatico/src/main/resources/";
         return rutas.stream()
-            .map(ruta -> this.cargarFuente(ruta.getNombre(),baseCsvDir + ruta.getNombre()))
+            .map(ruta -> this.cargarFuente(ruta.getNombre(),baseCsvDir + ruta.getNombre().toLowerCase()))
             .toList();
     }
 

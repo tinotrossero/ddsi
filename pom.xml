@@ -28,7 +28,6 @@
 		<module>ServicioProxy</module>
 		<module>ServicioEstadisticas</module>
         <module>ServicioFrontEnd</module>
-        <module>ServicioFrontEnd</module>
         <module>ServicioGestorDeUsuarios</module>
 
 

@@ -14,7 +14,8 @@ services:
       # Usamos 'db_proyecto' como el hostname para que resuelva al contenedor de MySQL.
       MYSQL_PRIVATE_URL: mysql://root:root@host.docker.internal:3306
       # Otras variables de entorno...
-
+    volumes:
+      - ./csv-test-flujo/new/:/app/ServicioEstatico/src/main/resources/
     depends_on:
       - db_proyecto
     networks:
