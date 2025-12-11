@@ -3,6 +3,7 @@ package org.Agregador.controllers;
 import org.Agregador.models.dtos.output.HechoOutputDTO;
 import org.Agregador.models.repository.ISolicitudEliminacionRepository;
 import org.Agregador.services.IAServiceEstadisticas;
+import org.Agregador.services.ISpamStatsService;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,12 +17,12 @@ import java.util.List;
 public class EstadisticasController {
 
     private final IAServiceEstadisticas aServiceEstadisticas;
-    private final ISolicitudEliminacionRepository solicitudRepository;
+    private final ISpamStatsService spamStatsService;
 
     public EstadisticasController(IAServiceEstadisticas aServiceEstadisticas,
-                                  ISolicitudEliminacionRepository solicitudRepository) {
+                                  ISpamStatsService spamStatsService) {
         this.aServiceEstadisticas = aServiceEstadisticas;
-        this.solicitudRepository = solicitudRepository;
+        this.spamStatsService = spamStatsService;
     }
 
     @GetMapping("/hechos")
@@ -31,6 +32,6 @@ public class EstadisticasController {
 
     @GetMapping("/solicitudes-spam")
     public Long obtenerSolicitudesSpam() {
-        return solicitudRepository.countRechazadas();
+        return spamStatsService.getRejectedBySpamCount();
     }
 }
