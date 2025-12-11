@@ -93,10 +93,11 @@ public class SeederService implements ISeederParaTesteo, CommandLineRunner {
         criterioDePertenenciaRepository.save(tituloAlud);
 
         CriterioTitulo tituloIncendio = new CriterioTitulo("INCENDIO");
-
+        tituloIncendio.aniadirDescripcion();
         criterioDePertenenciaRepository.save(tituloIncendio);
 
         CriterioTitulo tituloInundacion = new CriterioTitulo("INUNDACION");
+        tituloInundacion.aniadirDescripcion();
         criterioDePertenenciaRepository.save(tituloInundacion);
 
 
