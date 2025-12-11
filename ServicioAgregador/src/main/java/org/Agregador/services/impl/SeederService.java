@@ -77,7 +77,7 @@ public class SeederService implements ISeederParaTesteo, CommandLineRunner {
         criterioUbiVCPaz.aniadirDescripcion();
         criterioDePertenenciaRepository.save(criterioUbiVCPaz);
 
-        Ubicacion ubiCABA = new Ubicacion(-34.61315, -58.37723, "CABA", "Buenos Aires");
+        Ubicacion ubiCABA = new Ubicacion(-34.61315, -58.37723, "CABA", "Ciudad Autónoma de Buenos Aires");
         CriterioUbicacion criterioUbiCABA = new CriterioUbicacion(ubiCABA, 50.0);
         criterioUbiCABA.aniadirDescripcion();
         criterioDePertenenciaRepository.save(criterioUbiCABA);
