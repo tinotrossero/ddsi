@@ -9,7 +9,6 @@ import lombok.Getter;
 import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import static java.lang.Long.parseLong;
@@ -80,6 +79,11 @@ public class Coleccion {
         else
             return fuentes.get(0).getId();
     }
+    public void vaciarHechos() {
+        this.hechos.clear();
+    }
+
+
     public void agregarHecho(Hecho hecho){
 //        System.out.println("ESTOY POR GUARDAR UN HECHO JUJU.");
 //        System.out.println("el criterio es: " + criterioDePertenencia.getId());
@@ -108,9 +112,11 @@ public class Coleccion {
     public void generarHandle(Long id) {
         this.setHandle(String.format("COL%05d", id));   // Ej: COL00001
     }
-    public List<Hecho> getHechos() {
+
+    public List<Hecho> getHechosActivos() {
         return hechos.stream().filter(hecho -> !hecho.getEliminado()).collect(Collectors.toList());
     }
+
 
     public void agregarFuente(Fuente fuente){
         fuentes.add(fuente);

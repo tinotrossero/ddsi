@@ -1,6 +1,7 @@
 package org.Agregador.services.impl;
 
 
+import jakarta.transaction.Transactional;
 import org.Agregador.helpers.HaversineUtil;
 import org.Agregador.helpers.NormalizadorStrings;
 import org.Agregador.models.dtos.ContenidoMultimediaDTO;
@@ -14,10 +15,8 @@ import org.Agregador.models.entities.Coleccion.*;
 import org.Agregador.models.entities.CriteriosPertenencia.*;
 import org.Agregador.models.repository.*;
 import org.Agregador.services.IColeccionService;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-import java.awt.print.Pageable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -63,14 +62,14 @@ public class ColeccionService implements IColeccionService {
         Coleccion coleccion = coleccionesRepository.findById(id).get();
         coleccionesRepository.delete(coleccion);
     }
-
+    @Transactional
     @Override
     public void actualizarColeccion(ColeccionInputDTO coleccionInputDTO){
         Coleccion coleccion = coleccionesRepository.findById(coleccionInputDTO.getId()).get();
         Consenso consenso = consensoRepository.findByTipoConsenso(coleccionInputDTO.getTipoConsenso());
         //AGREGADO X PANIC, SI NO FUNCIONA, BORRAR. SI SIGUE ESTAN ES XQ FUNCIONA
         //ACTUALIZA FUENTES
-        coleccion.getFuentes().clear();
+
         coleccionInputDTO.getFuentesId().forEach(fuenteId -> {agregarFuente(coleccionInputDTO.getId(), fuenteId);});
 
         if(coleccionInputDTO.getTitulo() != null){
@@ -92,7 +91,7 @@ public class ColeccionService implements IColeccionService {
             }
             coleccion.setCriterioDePertenencia(criterioDePertenenciaRepository.findById(criteriosId.get(0)).get());
             //AL CAMBIAR EL CRITERIO DE PERTENENCIA, VACIO LA COLECCION DE HECHOS
-            coleccion.getHechos().clear();
+            coleccion.vaciarHechos();
         }
         if(coleccionInputDTO.getTipoConsenso() != null){
             coleccion.setTipoConsenso(consenso);
@@ -100,13 +99,16 @@ public class ColeccionService implements IColeccionService {
 
         coleccionesRepository.save(coleccion);
     }
-
+    @Transactional
     @Override
     public void agregarFuente(Long idCole, Long idInterno) {
         try {
             Coleccion coleccionRepos = coleccionesRepository.findById(idCole).get();
-            coleccionRepos.agregarFuente(fuenteRepository.findyByIdInterno(idInterno));
-            coleccionesRepository.save(coleccionRepos);
+            List<Long> idsFuentes = coleccionRepos.getFuentes().stream().map(Fuente::getId).toList();
+            if(!idsFuentes.contains(idInterno)){
+                coleccionRepos.agregarFuente(fuenteRepository.findyById(idInterno));
+                coleccionesRepository.save(coleccionRepos);
+            }
         }
         catch (Exception e){
             System.out.println("El id proporcionado no está asociado a ninguna fuente o coleccion." + e.getMessage());
@@ -117,7 +119,7 @@ public class ColeccionService implements IColeccionService {
     public void eliminarFuente(Long idCole, Long idInterno) {
         try {
             Coleccion coleccionRepos = coleccionesRepository.findById(idCole).get();
-            coleccionRepos.eliminarFuente(fuenteRepository.findyByIdInterno(idInterno));
+            coleccionRepos.eliminarFuente(fuenteRepository.findyById(idInterno));
             coleccionesRepository.save(coleccionRepos);
         }
         catch(Exception e){
@@ -198,12 +200,12 @@ public class ColeccionService implements IColeccionService {
     public ColeccionOutputDTO coleccionToDTO(Coleccion coleccion){
         if(!criterioDePertenenciaRepository.esCompuesto(coleccion.getCriterioDePertenencia().getId()).isEmpty()) {
             CriterioCompuesto compuesto = criterioDePertenenciaRepository.obtenerCriterioCompuesto(coleccion.getCriterioDePertenencia().getId());
-            return new ColeccionOutputDTO(coleccion.getId(), coleccion.getTitulo(), coleccion.getHechos().stream().map(Hecho::getTitulo).toList(), coleccion.getDescripcion(),
+            return new ColeccionOutputDTO(coleccion.getId(), coleccion.getTitulo(), coleccion.getHechosActivos().stream().map(Hecho::getTitulo).toList(), coleccion.getDescripcion(),
                     compuesto.getCriterios().stream().map(CriterioPertenencia::getDescripcion).toList());
         }
         else
             return new ColeccionOutputDTO(coleccion.getId(), coleccion.getTitulo(),
-                    coleccion.getHechos().stream().map(Hecho::getTitulo).toList(), coleccion.getDescripcion(),
+                    coleccion.getHechosActivos().stream().map(Hecho::getTitulo).toList(), coleccion.getDescripcion(),
                     Optional.ofNullable(coleccion.getCriterioDePertenencia().getDescripcion())
                             .map(List::of)
                             .orElseGet(List::of));
@@ -212,7 +214,7 @@ public class ColeccionService implements IColeccionService {
     @Override
     public PageResponse<HechoOutputDTO> filtrarHechosDeColeccionPaginados(Long idColeccion, QueryParamsHechoInputDTO paramsHechoInputDTO, Integer page, Integer size) {
         Coleccion coleccion = coleccionesRepository.findById(idColeccion).get();
-        List<Hecho> hechosDeColeccion = coleccion.getHechos();
+        List<Hecho> hechosDeColeccion = coleccion.getHechosActivos();
 
         List<Hecho> hechos = getHechos(paramsHechoInputDTO, hechosDeColeccion, this.normalizador);
         if (paramsHechoInputDTO.provincia != null)
@@ -240,7 +242,7 @@ public class ColeccionService implements IColeccionService {
     public PageResponse<HechoOutputDTO> navegacionCuradaPaginada(Long id, QueryParamsHechoInputDTO paramsHechoInputDTO, Integer page, Integer size) {
 
         Coleccion coleccion = coleccionesRepository.findById(id).get();
-        List<Hecho> hechosDeColeccion = coleccion.getHechos();
+        List<Hecho> hechosDeColeccion = coleccion.getHechosActivos();
         List<Hecho> hechosFiltradosXConsenso = coleccion.filtarPorConsenso(hechosDeColeccion);
 
         List<Hecho> hechos = getHechos(paramsHechoInputDTO, hechosFiltradosXConsenso, this.normalizador);

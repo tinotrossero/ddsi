@@ -27,8 +27,8 @@ public interface IFuenteRepository extends JpaRepository<Fuente, Long> {
 
     List<Fuente> findByIdIn(List<Long> ids);
 
-    @Query("SELECT f FROM Fuente f WHERE f.id = :idInterno")
-    Fuente findyByIdInterno(Long id); ///???
+    @Query("SELECT f FROM Fuente f WHERE f.id = :id")
+    Fuente findyById(Long id); ///???
     Optional<Fuente> findFirstByTipoFuente(TipoFuente tipoFuente);
 
     @Query("SELECT f FROM Fuente f WHERE f.nombre = :nombre AND f.tipoFuente = :tipoFuente")

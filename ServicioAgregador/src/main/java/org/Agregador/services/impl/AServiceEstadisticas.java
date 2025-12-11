@@ -107,7 +107,7 @@ public class AServiceEstadisticas implements IAServiceEstadisticas {
     private String obtenerColeccion(Hecho hecho) {
         List<Coleccion> colecciones = coleccionesRepository.findAll();
         return colecciones.stream()
-                .filter(col -> col.getHechos().stream().anyMatch(h -> h.getId().equals(hecho.getId())))
+                .filter(col -> col.getHechosActivos().stream().anyMatch(h -> h.getId().equals(hecho.getId())))
                 .map(Coleccion::getTitulo)
                 .findFirst()
                 .orElse(null);
