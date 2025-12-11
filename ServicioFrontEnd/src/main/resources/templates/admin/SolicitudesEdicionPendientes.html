@@ -146,6 +146,12 @@
                                     </button>
                                 </form>
 
+                                <!-- EDITAR HECHO -->
+                                <button class="btn btn-primary accept-btn"
+                                        th:onclick="|location.href='/hechos/aceptar-con-mod/' + ${hecho.id}|">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+
                                 <!-- RECHAZAR EDICIÓN -->
                                 <form th:action="@{'/solicitudes/edicion/' + ${hecho.id} + '/rechazar'}"
                                       method="post"
@@ -174,5 +180,19 @@
         </div>
     </div>
 </main>
+
+<script>
+    function abrirModalEditar(id, titulo, descripcion) {
+        document.getElementById('edit-id').value = id;
+        document.getElementById('edit-titulo').value = titulo;
+        document.getElementById('edit-descripcion').value = descripcion;
+
+        document.getElementById('modalEditar').style.display = "block";
+    }
+
+    function cerrarModal() {
+        document.getElementById('modalEditar').style.display = "none";
+    }
+</script>
 </body>
 </html>

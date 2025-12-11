@@ -31,6 +31,12 @@ public class HechoController {
         this.hechoService.editarHecho(edicionHechoInputDTO, userId);
     }
 
+    @PutMapping("/hecho/editar-admin")
+    public void editarHechoAdmin(@RequestBody EdicionHechoInputDTO edicionHechoInputDTO, HttpServletRequest request) {
+        //Long userId = (Long) request.getAttribute("userId");
+        this.hechoService.editarHechoAdmin(edicionHechoInputDTO);
+    }
+
     @GetMapping("/hecho/{id}")
     public HechoOutputDTO editarHecho(@PathVariable Long id, HttpServletRequest request) {
         return this.hechoService.obtenerHechoPorId(id);

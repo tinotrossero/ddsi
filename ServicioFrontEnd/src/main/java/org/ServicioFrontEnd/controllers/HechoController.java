@@ -53,6 +53,13 @@ public class HechoController {
         return "redirect:/hechos/mios";
     }
 
+    @PostMapping("/aceptar-con-mod")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String aceptarModificadoHecho(@RequestBody HechoDTO hechoDTO, RedirectAttributes redirectAttributes) {
+        hechoService.editarHechoAdmin(hechoDTO).block();
+        return "redirect:/solicitudes/navegar-solicitudes-edicion";
+    }
+
     /**
      * Navegar hechos generales (sin colección)
      */
@@ -394,6 +401,25 @@ public class HechoController {
         model.addAttribute("hecho", hechoDinamico);
 
         return "contribuyentes/EditarHecho";
+    }
+
+    @GetMapping("aceptar-con-mod/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public String verHechooDetalladoDinamicaAdmin(@PathVariable Long id, Model model) {
+
+        // 2) Obtenemos los hechos del usuario de forma segura (sin null)
+        Mono<HechoDTO> hechoMono = hechoService
+            .obtenerHechoDinamico(id);
+        HechoDTO hechoDinamico = hechoMono.onErrorReturn(new HechoDTO()).block();
+        hechoDinamico.setId(id);
+        List<CategoriaDTO> categoriasDTO = hechoService
+            .obtenerCategoriasDesdeBackend()
+            .block();
+        // 3) Atributos para la vista
+        model.addAttribute("categorias",categoriasDTO);
+        model.addAttribute("hecho", hechoDinamico);
+
+        return "admin/AceptarConModificaciones";
     }
 
     @GetMapping("/importar-fuente")

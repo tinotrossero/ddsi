@@ -115,6 +115,40 @@ public class HechoService implements IHechoService {
         }
     }
 
+    @Transactional
+    public void editarHechoAdmin(EdicionHechoInputDTO edicionHechoInputDTO) {
+        int limite_dias_para_editar = 7;
+        Hecho hecho = hechosRepository.findById(edicionHechoInputDTO.getId())
+            .orElseThrow(() -> new RuntimeException("Hecho no encontrado"));
+
+        // Validar ventana de 7 días
+        if (hecho.getFechaDeCarga().plusDays(limite_dias_para_editar).isAfter(LocalDateTime.now())) {
+
+            // --- Guardar estado anterior en historial ---
+            HechoHistorial historial = new HechoHistorial();
+            historial.setHecho(hecho);
+            historial.setTitulo(hecho.getTitulo());
+            historial.setDescripcion(hecho.getDescripcion());
+            historial.setFechaActualizacion(LocalDateTime.now());
+            hechoHistorialRepository.save(historial);
+
+            // --- Actualizar el hecho ---
+            hecho.setTitulo(edicionHechoInputDTO.getTitulo());
+            hecho.setDescripcion(edicionHechoInputDTO.getDescripcion());
+
+
+            //SOLO SE DEBE ACTUALIZAR EL TITULO y/o DESCRIPCION
+
+
+            // Al editar, el hecho debe volver a ser validado por un admin
+            hecho.setValidado(true);
+            hecho.setProcesado(false);
+            hecho.setFechaActualizacion(LocalDateTime.now());
+
+            hechosRepository.save(hecho);
+        }
+    }
+
     @Override
     public void aprobarHecho(long hecho_id, Long authenticatedAdminId) {
         Hecho hecho = hechosRepository.findById(hecho_id)

@@ -57,7 +57,7 @@ public class HechoService {
                 // 💡 Asegurar que las categorías guardadas estén en MAYÚSCULAS
                 .map(String::toUpperCase)
                 .forEach(categoriasGuardadas::add);
-        
+
         hechos.stream()
                 .map(HechoDTO::getFuente)
                 .filter(c -> c != null && !c.isBlank())
@@ -111,7 +111,7 @@ public class HechoService {
                 .bodyToMono(new ParameterizedTypeReference<List<FuenteDTO>>() {})
                 .onErrorReturn(List.of());
     }
-    
+
     // Crear hecho - usa DINAMICO (8030)
     public Mono<Void> crearHecho(HechoDinamicoDTO hechoDTO) {
         return dinamicoWebClient
@@ -149,7 +149,7 @@ public class HechoService {
             return Mono.error(e);
         }
     }
-    
+
 public Mono<Void> notificarAgregadorDeNuevaFuente(String nombreFuente) {
         return agregadorWebClient
                         .post()
@@ -386,11 +386,22 @@ public Mono<Void> notificarAgregadorDeNuevaFuente(String nombreFuente) {
     public Mono<Void> editarHecho(HechoDTO hecho){
         return dinamicoWebClient
                 .method(HttpMethod.PUT)
-                .uri("/hecho/editar") 
+                .uri("/hecho/editar")
                 .header("Authorization", "Bearer " + getTokenService.getAccessToken("accessToken"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(hecho)
                 .retrieve()
                 .bodyToMono(Void.class);
+    }
+
+    public Mono<Void> editarHechoAdmin(HechoDTO hecho){
+        return dinamicoWebClient
+            .method(HttpMethod.PUT)
+            .uri("/hecho/editar-admin")
+            .header("Authorization", "Bearer " + getTokenService.getAccessToken("accessToken"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .bodyValue(hecho)
+            .retrieve()
+            .bodyToMono(Void.class);
     }
 }
