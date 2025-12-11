@@ -1,0 +1,344 @@
+/* ============================================
+   ESTILOS PARA PANEL DE ESTADÍSTICAS
+   Diseño moderno con cards y visualización clara
+   ============================================ */
+
+/* Variables de colores - Tema púrpura elegante */
+:root {
+    --primary-color: #6D28D9;
+    --primary-dark: #5B21B6;
+    --primary-light: #8B5CF6;
+    --secondary-color: #EC4899;
+    --background-color: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --text-dark: #1F2937;
+    --text-medium: #6B7280;
+    --text-light: #9CA3AF;
+    --border-color: #E5E7EB;
+    --success-color: #10B981;
+    --warning-color: #F59E0B;
+    --info-color: #3B82F6;
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Contenedor principal */
+.estadisticas-container {
+    flex: 1;
+    padding: 30px 20px;
+    min-height: calc(100vh - 140px);
+    background: linear-gradient(135deg, #f5f3ff 0%, #e0e7ff 100%);
+    background-attachment: fixed;
+}
+
+.estadisticas-content {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Encabezado */
+.estadisticas-header {
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+}
+
+.estadisticas-header::after {
+    content: '';
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    border-radius: 2px;
+}
+
+.estadisticas-title {
+    color: var(--primary-dark);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.estadisticas-subtitle {
+    color: var(--text-medium);
+    font-size: 1.1rem;
+}
+
+/* Sección de filtros */
+.filtros-section {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 30px;
+}
+
+.section-title {
+    color: var(--primary-dark);
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title i {
+    color: var(--primary-color);
+}
+
+.filtros-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.filtro-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filtro-group label {
+    font-weight: 500;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+}
+
+.filtro-group input {
+    padding: 12px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    transition: var(--transition);
+}
+
+.filtro-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+}
+
+.btn-filtrar,
+.btn-limpiar {
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    border: none;
+}
+
+.btn-filtrar {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    color: white;
+}
+
+.btn-filtrar:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn-limpiar {
+    background: var(--text-light);
+    color: white;
+}
+
+.btn-limpiar:hover {
+    background: var(--text-medium);
+}
+
+/* Grid de estadísticas */
+.estadisticas-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+/* Cards de estadísticas */
+.stat-card {
+    background: var(--card-bg);
+    padding: 35px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+    transition: var(--transition);
+    border: 2px solid transparent;
+    min-height: 180px;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-card.destacada {
+    background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%);
+    color: white;
+    grid-column: span 2;
+    padding: 40px;
+    min-height: 200px;
+}
+
+.stat-card.destacada .stat-icon {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    width: 80px;
+    height: 80px;
+    font-size: 2.5rem;
+}
+
+.stat-card.destacada h4 {
+    color: white;
+    font-size: 1.3rem;
+}
+
+.stat-card.destacada .stat-value {
+    color: white;
+    font-size: 2.5rem;
+}
+
+.stat-card.activa {
+    border-color: var(--success-color);
+}
+
+.stat-card.inactiva {
+    opacity: 0.6;
+    background: #F9FAFB;
+}
+
+.stat-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-light), var(--secondary-color));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.stat-content {
+    width: 100%;
+}
+
+.stat-content h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-medium);
+    margin-bottom: 12px;
+    line-height: 1.4;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-bottom: 8px;
+}
+
+.stat-label span {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 0;
+    word-wrap: break-word;
+    line-height: 1.2;
+}
+
+/* Sección de acciones */
+.actions-section {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.btn-back {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--text-medium), var(--text-dark));
+    color: white;
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transition);
+}
+
+.btn-back:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .estadisticas-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-card.destacada {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .filtros-form {
+        grid-template-columns: 1fr;
+    }
+
+    .estadisticas-title {
+        font-size: 2rem;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+    }
+
+    .stat-card {
+        min-height: 150px;
+        padding: 25px;
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+    }
+}

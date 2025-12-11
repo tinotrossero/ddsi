@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Estadísticas - Meta Mapa'">
+        Estadísticas - Meta Mapa
+    </title>
+
+    <!-- CSS DINÁMICO -->
+    <link rel="stylesheet" th:href="@{/css/Estadisticas.css}">
+</head>
+
+<body>
+<main th:fragment="contenido">
+    <div class="estadisticas-container">
+        <div class="estadisticas-content">
+            <div class="estadisticas-header">
+                <h2 class="estadisticas-title">Panel de Estadísticas</h2>
+                <p class="estadisticas-subtitle">Visualiza las métricas más importantes del sistema</p>
+            </div>
+
+            <!-- Filtros opcionales -->
+            <div class="filtros-section">
+                <h3 class="section-title">
+                    <i class="fas fa-filter"></i> Filtros (Opcionales)
+                </h3>
+                <form th:action="@{/admin/estadisticas}" method="get" class="filtros-form">
+                    <div class="filtro-group">
+                        <label for="coleccion">Colección:</label>
+                        <input type="text" id="coleccion" name="coleccion"
+                               th:value="${coleccion}"
+                               placeholder="Nombre de la colección">
+                    </div>
+                    <div class="filtro-group">
+                        <label for="categoria">Categoría:</label>
+                        <input type="text" id="categoria" name="categoria"
+                               th:value="${categoria}"
+                               placeholder="Nombre de la categoría">
+                    </div>
+                    <button type="submit" class="btn-filtrar">
+                        <i class="fas fa-search"></i> Aplicar Filtros
+                    </button>
+                    <a th:href="@{/admin/estadisticas}" class="btn-limpiar">
+                        <i class="fas fa-times"></i> Limpiar
+                    </a>
+                </form>
+            </div>
+
+            <!-- Estadísticas Generales -->
+            <div class="estadisticas-grid">
+                <!-- Categoría con Mayor Hechos -->
+                <div class="stat-card destacada">
+                    <div class="stat-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Categoría con Mayor Cantidad de Hechos</h4>
+                        <p class="stat-value" th:text="${estadisticas.categoriaMayorHechos ?: 'N/A'}">N/A</p>
+                    </div>
+                </div>
+
+                <!-- Provincia Mayor Hechos Colección -->
+                <div class="stat-card" th:classappend="${coleccion != null ? 'activa' : 'inactiva'}">
+                    <div class="stat-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Provincia con Más Hechos por Coleccion</h4>
+                        <p class="stat-label" th:if="${coleccion != null}">Colección: <span th:text="${coleccion}"></span></p>
+                        <p class="stat-value" th:text="${estadisticas.provinciaMayorHechosColeccion ?: 'Filtro no aplicado'}">Filtro no aplicado</p>
+                    </div>
+                </div>
+
+                <!-- Provincia Mayor Hechos Categoría -->
+                <div class="stat-card" th:classappend="${categoria != null ? 'activa' : 'inactiva'}">
+                    <div class="stat-icon">
+                        <i class="fas fa-location-arrow"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Provincia con Más Hechos por Categoría</h4>
+                        <p class="stat-label" th:if="${categoria != null}">Categoría: <span th:text="${categoria}"></span></p>
+                        <p class="stat-value" th:text="${estadisticas.provinciaMayorHechosCategoria ?: 'Filtro no aplicado'}">Filtro no aplicado</p>
+                    </div>
+                </div>
+
+                <!-- Hora Mayor Hechos Categoría -->
+                <div class="stat-card" th:classappend="${categoria != null ? 'activa' : 'inactiva'}">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Hora Pico de Hechos</h4>
+                        <p class="stat-label" th:if="${categoria != null}">Categoría: <span th:text="${categoria}"></span></p>
+                        <p class="stat-value" th:if="${estadisticas.horaMayorHechosCategoria != null}"
+                           th:text="${estadisticas.horaMayorHechosCategoria + ':00 hs'}">N/A</p>
+                        <p class="stat-value" th:if="${estadisticas.horaMayorHechosCategoria == null}">Filtro no aplicado</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón de Regreso -->
+            <div class="actions-section">
+                <a th:href="@{/PaginaPrincipal}" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Volver al Panel Principal
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
