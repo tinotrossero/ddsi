@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # --- 1. Servicio de la Aplicación Java (Igual, pero con URL MySQL) ---
+  aplicacion_java:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mi-proyecto-java
+    ports:
+      - "8040:8082"
+    environment:
+      # **CAMBIO CLAVE:** Usamos la URL y el driver para MySQL.
+      # Usamos 'db_proyecto' como el hostname para que resuelva al contenedor de MySQL.
+      MYSQL_PRIVATE_URL: mysql://root:root@host.docker.internal:3306
+      # Otras variables de entorno...
+
+    depends_on:
+      - db_proyecto
+    networks:
+      - app-network
+
+  # --- 2. Servicio de la Base de Datos MySQL ---
+  db_proyecto:
+    # **CAMBIO CLAVE:** Usamos la imagen oficial de MySQL.
+    image: mysql:8.0
+    container_name: mysql-db-proyecto
+    restart: always
+    environment:
+      # Variables de entorno específicas de MySQL
+      MYSQL_ROOT_PASSWORD: root  # Contraseña para el usuario 'root'
+    ports:
+      # Opcional: para acceder a la DB desde el host (el puerto estándar de MySQL es 3306).
+      - "3306:3306"
+    volumes:
+      # Persistencia de los datos para MySQL.
+      - db_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u$$MYSQL_USER", "-p$$MYSQL_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s # Espera inicial
+
+# Definición de las redes y volúmenes
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  db_data:
