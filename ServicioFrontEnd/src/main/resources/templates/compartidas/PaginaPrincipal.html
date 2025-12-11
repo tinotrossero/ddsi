@@ -78,6 +78,13 @@
                     <p>Gestiona usuarios y colecciones</p>
                     <a th:href="@{coleccion/admin}" class="action-btn">Ir al Panel</a>
                 </div>
+
+                <div class="action-card" sec:authorize="hasRole('ADMIN')">
+                    <div class="action-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>Estadísticas</h3>
+                    <p>Visualiza métricas del sistema</p>
+                    <a th:href="@{/admin/estadisticas}" class="action-btn">Ver Estadísticas</a>
+                </div>
             </div>
         </div>
     </section>

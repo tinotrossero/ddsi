@@ -17,4 +17,7 @@ public interface ISolicitudEliminacionRepository extends JpaRepository<Solicitud
 
   @Query("SELECT s FROM SolicitudDeEliminacion s WHERE s.adminId = :adminId AND s.estado = :estado")
   List<SolicitudDeEliminacion> findByAdminIdAndEstado(@Param("adminId") Long adminId, @Param("estado") TipoEstado estado);
+
+  @Query("SELECT COUNT(s) FROM SolicitudDeEliminacion s WHERE s.estado = 'RECHAZADO'")
+  Long countRechazadas();
 }

@@ -1,0 +1,233 @@
+/* ============================================
+   POWER BI STYLE – STATISTICS DASHBOARD
+   ============================================ */
+
+:root {
+    --primary: #6D28D9;
+    --primary-light: #8B5CF6;
+    --primary-dark: #5B21B6;
+
+    --accent: #EC4899;
+
+    --bg-page: #F3F4F6;
+    --bg-card: #FFFFFF;
+
+    --text-1: #111827;
+    --text-2: #4B5563;
+    --text-3: #9CA3AF;
+
+    --shadow: 0px 2px 6px rgba(0, 0, 0, 0.06);
+    --shadow-strong: 0px 6px 14px rgba(0, 0, 0, 0.08);
+
+    --radius: 10px;
+    --transition: .2s ease-out;
+}
+
+/* Background & layout */
+.estadisticas-container {
+    padding: 30px 24px;
+    background: var(--bg-page);
+    min-height: calc(100vh - 140px);
+}
+
+.estadisticas-content {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Header */
+.estadisticas-header {
+    text-align: left;
+    margin-bottom: 32px;
+}
+
+.estadisticas-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--text-1);
+}
+
+.estadisticas-subtitle {
+    color: var(--text-2);
+    font-size: 1rem;
+}
+
+/* Filters */
+.filtros-section {
+    background: var(--bg-card);
+    padding: 22px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 32px;
+}
+
+.filtros-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.filtro-group label {
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-1);
+}
+
+.filtro-group input {
+    padding: 10px 14px;
+    border: 1px solid #D1D5DB;
+    border-radius: var(--radius);
+    transition: var(--transition);
+}
+
+.filtro-group input:focus {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, .15);
+}
+
+/* Buttons */
+.btn-filtrar,
+.btn-limpiar {
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    border: none;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-filtrar {
+    background: var(--primary);
+}
+
+.btn-filtrar:hover {
+    background: var(--primary-dark);
+}
+
+.btn-limpiar {
+    background: var(--text-3);
+}
+
+.btn-limpiar:hover {
+    background: var(--text-2);
+}
+
+/* POWER BI GRID */
+.estadisticas-grid {
+    display: grid;
+    /* auto-fit lets the cards stretch to use all the available space */
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 20px;
+}
+
+.estadisticas-grid > *:not(.stat-card) {
+    display: contents;
+}
+
+/* POWER BI CARDS */
+.stat-card {
+    background: var(--bg-card);
+    padding: 22px 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    border-left: 4px solid transparent;
+    transition: var(--transition);
+    width: 100%;
+}
+
+.stat-card:hover {
+    box-shadow: var(--shadow-strong);
+    transform: translateY(-2px);
+}
+
+/* Category card (big one) */
+.stat-card.destacada {
+    grid-column: 1 / -1;
+    padding: 28px 26px;
+    grid-template-columns: 64px 1fr;
+    background: white;
+    border-left: 6px solid var(--primary);
+}
+
+.stat-card.destacada h4 {
+    color: var(--primary-dark);
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.stat-card.destacada .stat-value {
+    font-size: 2.4rem;
+    color: var(--primary);
+    font-weight: 900;
+    margin-top: 6px;
+}
+
+/* Icon */
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--primary-light);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    font-size: 1.4rem;
+}
+
+/* Text structure */
+.stat-content h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-1);
+}
+
+.stat-label {
+    font-size: .9rem;
+    color: var(--text-2);
+}
+
+.stat-value {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+}
+
+@media (max-width: 640px) {
+    .stat-card {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
+    }
+
+    .stat-icon {
+        margin-bottom: 4px;
+    }
+}
+
+/* Back button */
+.actions-section {
+    display: flex;
+    justify-content: center;
+    margin-top: 35px;
+}
+
+.btn-back {
+    padding: 10px 22px;
+    background: var(--text-2);
+    color: white;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.btn-back:hover {
+    background: var(--text-1);
+    box-shadow: var(--shadow);
+}
