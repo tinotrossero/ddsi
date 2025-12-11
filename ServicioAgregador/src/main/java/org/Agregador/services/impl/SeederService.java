@@ -88,23 +88,24 @@ public class SeederService implements ISeederParaTesteo, CommandLineRunner {
         criterioDePertenenciaRepository.save(criterioUbiJujuy);
 
 
-        CriterioTitulo tituloAlud = new CriterioTitulo("ALUD");
-        tituloAlud.aniadirDescripcion();
-        criterioDePertenenciaRepository.save(tituloAlud);
-
-        CriterioTitulo tituloIncendio = new CriterioTitulo("INCENDIO");
-        tituloIncendio.aniadirDescripcion();
-        criterioDePertenenciaRepository.save(tituloIncendio);
-
-        CriterioTitulo tituloInundacion = new CriterioTitulo("INUNDACION");
-        tituloInundacion.aniadirDescripcion();
-        criterioDePertenenciaRepository.save(tituloInundacion);
-
-
+//        CriterioTitulo tituloAlud = new CriterioTitulo("ALUD");
+//        tituloAlud.aniadirDescripcion();
+//        criterioDePertenenciaRepository.save(tituloAlud);
+//
+//        CriterioTitulo tituloIncendio = new CriterioTitulo("INCENDIO");
+//        tituloIncendio.aniadirDescripcion();
+//        criterioDePertenenciaRepository.save(tituloIncendio);
+//
+//        CriterioTitulo tituloInundacion = new CriterioTitulo("INUNDACION");
+//        tituloInundacion.aniadirDescripcion();
+//        criterioDePertenenciaRepository.save(tituloInundacion);
 
 
-         //Fuente disiLab = new Fuente(TipoFuente.PROXY, "https://api-ddsi.disilab.ar/");
-//        NombreFuenteDTO disiLab = new NombreFuenteDTO("https://api-ddsi.disilab.ar/public", "PROXY");
+
+
+
+        NombreFuenteDTO disiLab = new NombreFuenteDTO("https://api-ddsi.disilab.ar/public", "PROXY");
+        fuenteService.cargarFuentes(List.of(disiLab));
 //        NombreFuenteDTO desastre_nat_csv = new NombreFuenteDTO("desastres_naturales_argentina.csv", "ESTATICA");
 //        NombreFuenteDTO desastre_sanitario_csv = new NombreFuenteDTO("desastres_sanitarios_contaminacion_argentina.csv", "ESTATICA");
 //         fuenteService.cargarFuentes(List.of(disiLab, desastre_sanitario_csv, desastre_nat_csv));
