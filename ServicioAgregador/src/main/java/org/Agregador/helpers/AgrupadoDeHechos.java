@@ -10,11 +10,10 @@ import org.Agregador.models.entities.Coleccion.Ubicacion;
 import java.time.LocalDate;
 import java.util.*;
 
-
 public class AgrupadoDeHechos {
 
     private final HaversineUtil haversineUtil = new HaversineUtil();
-    private static final double RADIO_KM = 5.0;
+    private static final double RADIO_KM = 20.0;
     private ComparadorSemanticoDeHechos comparador = new ComparadorSemanticoDeHechos();
 
     public List<GrupoHechos> agrupar(List<Hecho> hechos) {
@@ -25,8 +24,8 @@ public class AgrupadoDeHechos {
 
             for (GrupoHechos grupo : grupos) {
                 if (esMismoDia(grupo.getFechaDia(), hecho.getFechaDelHecho().toLocalDate()) &&
-                    grupo.getCategoria().equals(hecho.getCategoria()) &&
-                    estaCerca(hecho.getUbicacion(), grupo.getUbicacionMedia()) &&
+                        grupo.getCategoria().equals(hecho.getCategoria()) &&
+                        estaCerca(hecho.getUbicacion(), grupo.getUbicacionMedia()) &&
                         hayCoincidenciaSemantica(grupo.getHechos(), hecho))
                 {
                     grupo.getHechos().add(hecho);
@@ -40,10 +39,10 @@ public class AgrupadoDeHechos {
             if (!agregado) {
                 GrupoHechos nuevoGrupo = new GrupoHechos();
                 nuevoGrupo.getHechos().add(hecho);
-                nuevoGrupo.setFechaDia(hecho.getFechaDeCarga().toLocalDate());
+                nuevoGrupo.setFechaDia(hecho.getFechaDelHecho().toLocalDate()); // <--- aquí el cambio
                 nuevoGrupo.setCategoria(hecho.getCategoria());
                 nuevoGrupo.setUbicacionMedia(hecho.getUbicacion());
-                nuevoGrupo.setCantFuentesDistintas(1);
+                nuevoGrupo.setCantFuentesDistintas(contarFuentesUnicas(nuevoGrupo.getHechos())); // <--- más robusto
                 grupos.add(nuevoGrupo);
             }
         }
@@ -73,8 +72,7 @@ public class AgrupadoDeHechos {
     }
 
     private Ubicacion recalcularUbicacionMedia(List<Hecho> hechos) {
-        // Distancias relativamente cercanas (MENOS DE 5KM)
-        // No es necesaria la formula de Haversine para este calculo
+        // Distancias relativamente cercanas (ver RADIO_KM)
         double sumaLat = 0;
         double sumaLon = 0;
         for (Hecho h : hechos) {

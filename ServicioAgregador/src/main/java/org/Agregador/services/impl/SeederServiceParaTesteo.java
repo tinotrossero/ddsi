@@ -82,8 +82,8 @@ public class SeederServiceParaTesteo implements ISeederParaTesteo, CommandLineRu
 //        Fuente desastres_sanitarios_csv = new Fuente(TipoFuente.ESTATICA, "desastres_sanitarios_contaminacion_argentina.csv");
 
         Consenso mayoria_simple = new Consenso("MAYORIA_SIMPLE", "Al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");
-        Consenso mayoria_absoluta = new Consenso("MAYORIA_ABSOLUTA", "Si todas las fuentes contienen el mismo, se lo considera consensuado. ");
-        Consenso  multiples_menciones = new Consenso("MULTIPLES_MENCIONES", "Al menos la mitad de las fuentes contienen el mismo hecho, se lo considera consensuado");
+        Consenso mayoria_absoluta = new Consenso("MAYORIA_ABSOLUTA", "El hecho se considera válido cuando al menos dos tercios de las fuentes coinciden. ");
+        Consenso  multiples_menciones = new Consenso("MULTIPLES_MENCIONES", "El hecho se considera válido cuando es mencionado por al menos 3 fuentes diferentes.");
 
         consensoRepository.save(mayoria_simple);
         consensoRepository.save(mayoria_absoluta);
