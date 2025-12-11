@@ -20,10 +20,7 @@ import org.springframework.stereotype.Service;
 import java.awt.print.Pageable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 
 @Service
@@ -71,6 +68,11 @@ public class ColeccionService implements IColeccionService {
     public void actualizarColeccion(ColeccionInputDTO coleccionInputDTO){
         Coleccion coleccion = coleccionesRepository.findById(coleccionInputDTO.getId()).get();
         Consenso consenso = consensoRepository.findByTipoConsenso(coleccionInputDTO.getTipoConsenso());
+        //AGREGADO X PANIC, SI NO FUNCIONA, BORRAR. SI SIGUE ESTAN ES XQ FUNCIONA
+        //ACTUALIZA FUENTES
+        coleccion.getFuentes().clear();
+        coleccionInputDTO.getFuentesId().forEach(fuenteId -> {agregarFuente(coleccionInputDTO.getId(), fuenteId);});
+
         if(coleccionInputDTO.getTitulo() != null){
             coleccion.setTitulo(coleccionInputDTO.getTitulo());
         }
@@ -89,6 +91,8 @@ public class ColeccionService implements IColeccionService {
                 coleccion.setCriterioDePertenencia(compuesto);
             }
             coleccion.setCriterioDePertenencia(criterioDePertenenciaRepository.findById(criteriosId.get(0)).get());
+            //AL CAMBIAR EL CRITERIO DE PERTENENCIA, VACIO LA COLECCION DE HECHOS
+            coleccion.getHechos().clear();
         }
         if(coleccionInputDTO.getTipoConsenso() != null){
             coleccion.setTipoConsenso(consenso);

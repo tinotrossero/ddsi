@@ -31,7 +31,7 @@ public class SeteoCriterioHechosSchedulers {
     }
 
     // @Scheduled(cron = "0 10 3 * * *") // todos los dias a las 3:10 AM
-    @Scheduled(initialDelay = 1000 * 60, fixedRate = 1000 * 60 * 5) // 1000 ms = 1 s → cada 5 min
+    @Scheduled(initialDelay = 1000 * 60, fixedRate = 1000 * 60 * 2) // 1000 ms = 1 s → cada 2 min
     public void refrescarComparacionHechos() {
 
         List<Hecho> hechos = hechoRepository.findAll();
