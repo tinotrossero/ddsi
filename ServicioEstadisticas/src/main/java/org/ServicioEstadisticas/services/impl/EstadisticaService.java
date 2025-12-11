@@ -5,12 +5,21 @@ import org.ServicioEstadisticas.models.dtos.output.EstadisticasDTO;
 import org.ServicioEstadisticas.models.repository.IHechoRepository;
 import org.ServicioEstadisticas.services.IEstadisticaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @Service
 public class EstadisticaService implements IEstadisticaService {
     @Autowired
     IHechoRepository hechoRepository;
+
+    private final WebClient webClient;
+
+    public EstadisticaService(WebClient.Builder webClientBuilder,
+                              @Value("${agregador.service.url:http://localhost:8001}") String agregadorUrl) {
+        this.webClient = webClientBuilder.baseUrl(agregadorUrl).build();
+    }
 
     @Override
     public EstadisticasDTO obtenerEstadisticas(String coleccion, String categoria) {
@@ -31,13 +40,30 @@ public class EstadisticaService implements IEstadisticaService {
             ? obtenerHoraConMasHechosPorCategoria(categoria)
             : null;
 
+        // Obtenemos el conteo de solicitudes de eliminación rechazadas (spam)
+        Long solicitudesSpam = obtenerSolicitudesSpam();
+
         return EstadisticasDTO.builder()
                 .provinciaMayorHechosColeccion(provinciaMayorColeccion)
                 .categoriaMayorHechos(categoriaMayorHechos)
                 .provinciaMayorHechosCategoria(provinciaMayorCategoria)
                 .horaMayorHechosCategoria(horaMayorCategoria)
-                .solicitudesEliminacionSpam(null)
+                .solicitudesEliminacionSpam(solicitudesSpam)
                 .build();
+    }
+
+    private Long obtenerSolicitudesSpam() {
+        try {
+            return webClient
+                    .get()
+                    .uri("/estadisticas/solicitudes-spam")
+                    .retrieve()
+                    .bodyToMono(Long.class)
+                    .block();
+        } catch (Exception e) {
+            // Si hay error, retornamos 0
+            return 0L;
+        }
     }
 
     @Override

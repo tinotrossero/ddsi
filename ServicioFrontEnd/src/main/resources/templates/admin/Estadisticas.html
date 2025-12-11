@@ -98,6 +98,17 @@
                         <p class="stat-value" th:if="${estadisticas.horaMayorHechosCategoria == null}">Filtro no aplicado</p>
                     </div>
                 </div>
+
+                <!-- Solicitudes de Eliminación Spam -->
+                <div class="stat-card activa">
+                    <div class="stat-icon">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h4>Solicitudes de Eliminación Rechazadas (Spam)</h4>
+                        <p class="stat-value" th:text="${estadisticas.solicitudesEliminacionSpam != null ? estadisticas.solicitudesEliminacionSpam : '0'}">0</p>
+                    </div>
+                </div>
             </div>
 
             <!-- Botón de Regreso -->

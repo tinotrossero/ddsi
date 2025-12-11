@@ -181,6 +181,14 @@
     margin-bottom: 30px;
 }
 
+/* La última card (solicitudes spam) se centra si está sola en su fila */
+.estadisticas-grid > .stat-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    max-width: 600px;
+    margin: 0 auto;
+    width: 100%;
+}
+
 /* Cards de estadísticas */
 .stat-card {
     background: var(--card-bg);
