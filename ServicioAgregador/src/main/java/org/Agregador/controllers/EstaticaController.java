@@ -12,6 +12,7 @@ import java.util.List;
 public class EstaticaController{
     private final IAServiceEstatica aServiceEstatica;
 
+
     public EstaticaController(IAServiceEstatica aServiceEstatica){
         this.aServiceEstatica = aServiceEstatica;
     }
@@ -20,5 +21,7 @@ public class EstaticaController{
     public Mono<List<HechoEstaticoDTO>> pedirHechos() {
         return aServiceEstatica.obtenerHechosEstatica();
     }
+
+
 
 }

@@ -9,6 +9,7 @@ import org.Agregador.models.entities.SolicitudDeEliminacion.TipoEstado;
 import org.Agregador.models.repository.IHechoRepository;
 import org.Agregador.models.repository.ISolicitudEliminacionRepository;
 import org.Agregador.services.IAServiceSolicitudEliminacion;
+import org.Agregador.services.ISpamStatsService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -25,10 +26,11 @@ public class AServiceSolicitudEliminacion implements IAServiceSolicitudEliminaci
     private final AServiceEstatica aServiceEstatica;
     private final AServiceProxy aServiceProxy;
     private final AServiceGestorUsuarios aServiceGestorUsuarios;
+    private ISpamStatsService spamStatsService;
 
     public AServiceSolicitudEliminacion(ISolicitudEliminacionRepository solicitudEliminacionRepository,
                                         IHechoRepository hechoRepository, IDetectorDeSpam detectorDeSpam, AServiceDinamica aServiceDinamica,
-                                        AServiceEstatica aServiceEstatica, AServiceProxy aServiceProxy, AServiceGestorUsuarios aServiceGestorUsuarios){
+                                        AServiceEstatica aServiceEstatica, AServiceProxy aServiceProxy, AServiceGestorUsuarios aServiceGestorUsuarios, ISpamStatsService spamStatsService) {
         this.hechoRepository = hechoRepository;
         this.detectorDeSpam = detectorDeSpam;
         this.solicitudEliminacionRepository = solicitudEliminacionRepository;
@@ -36,6 +38,7 @@ public class AServiceSolicitudEliminacion implements IAServiceSolicitudEliminaci
         this.aServiceEstatica = aServiceEstatica;
         this.aServiceProxy = aServiceProxy;
         this.aServiceGestorUsuarios = aServiceGestorUsuarios;
+        this.spamStatsService = spamStatsService;
     }
 
 
@@ -48,6 +51,7 @@ public class AServiceSolicitudEliminacion implements IAServiceSolicitudEliminaci
         //VERIFICO SPAM. SI ES SPAM SE RECHAZA LA SOLICITUD (NO SE GUARDA)
         if (detectorDeSpam.esSpam(solicitudInputDTO.getDescripcion())) {
             logger.warning("Solicitud rechazada - detectada como SPAM");
+            spamStatsService.incrementRejectedBySpam();
             return;
         }
 
