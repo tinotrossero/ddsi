@@ -20,8 +20,8 @@ public class EstadisticaController {
 
     @GetMapping("/estadisticas")
     public EstadisticasDTO obtenerEstadisticas(
-            @RequestParam String coleccion,
-            @RequestParam String categoria){
+            @RequestParam(required = false) String coleccion,
+            @RequestParam(required = false) String categoria){
         return  this.estadisticaService.obtenerEstadisticas(coleccion, categoria);
     }
 

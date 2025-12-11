@@ -15,13 +15,25 @@ public class EstadisticaService implements IEstadisticaService {
     @Override
     public EstadisticasDTO obtenerEstadisticas(String coleccion, String categoria) {
 
-       String provinciaMayorColeccion = obtenerProvinciaConMasHechos(coleccion);
-        String provinciaMayorCategoria = obtenerProvinciaConMasHechosPorCategoria(categoria);
-        Integer horaMayorCategoria = obtenerHoraConMasHechosPorCategoria(categoria);
+        // Siempre obtenemos la categoría con mayor cantidad de hechos
+        String categoriaMayorHechos = obtenerCategoriaConMasHechos();
+
+        // Solo obtenemos la provincia mayor de colección si se pasó el parámetro colección
+        String provinciaMayorColeccion = (coleccion != null)
+            ? obtenerProvinciaConMasHechos(coleccion)
+            : null;
+
+        // Solo obtenemos la provincia mayor y hora mayor de categoría si se pasó el parámetro categoría
+        String provinciaMayorCategoria = (categoria != null)
+            ? obtenerProvinciaConMasHechosPorCategoria(categoria)
+            : null;
+        Integer horaMayorCategoria = (categoria != null)
+            ? obtenerHoraConMasHechosPorCategoria(categoria)
+            : null;
 
         return EstadisticasDTO.builder()
                 .provinciaMayorHechosColeccion(provinciaMayorColeccion)
-                .categoriaMayorHechos(categoria)
+                .categoriaMayorHechos(categoriaMayorHechos)
                 .provinciaMayorHechosCategoria(provinciaMayorCategoria)
                 .horaMayorHechosCategoria(horaMayorCategoria)
                 .solicitudesEliminacionSpam(null)
