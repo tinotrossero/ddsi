@@ -241,32 +241,39 @@ public class AgregadorService implements IAgregadorService {
     private Mono<Void> GuardarHechos(List<Hecho> hechos) {
         final int LOG_EVERY = 50;  // loguear cuando id % 50 == 0
 
-        return Flux.fromIterable(hechos)
-                .publishOn(Schedulers.boundedElastic())
-                .map(hecho -> {
+        return Mono.fromRunnable(() -> {
 
-                    Hecho hechoPersistido = hechoRepository.save(hecho);
-                    Long id = hechoPersistido.getId();
+                    for (Hecho hecho : hechos) {
 
-                    // SOLO LOGUEAR SI EL ID ES MÚLTIPLO DE 50
-                    if (id % LOG_EVERY == 0) {
-                        System.out.println(
-                                "[GuardarHechos] Persistido Hecho ID=" + id +
-                                        " | Fuente=" + hechoPersistido.getFuente().getId()
-                        );
+                        // 🔹 Si ya existe en DB, NO volver a persistirlo
+                        Hecho hechoPersistido = (hecho.getId() != null)
+                                ? hecho
+                                : hechoRepository.save(hecho);
+
+                        Long id = hechoPersistido.getId();
+
+                        // SOLO LOGUEAR SI EL ID ES MÚLTIPLO DE 50
+                        if (id != null && id % LOG_EVERY == 0) {
+                            System.out.println(
+                                    "[GuardarHechos] Hecho ID=" + id +
+                                            " | Fuente=" + hechoPersistido.getFuente().getId()
+                            );
+                        }
+
+                        // 🔹 Reagregar a colecciones según criterio
+                        List<Coleccion> colecciones = coleccionesRepository.findAll();
+                        colecciones.forEach(c -> c.agregarHecho(hechoPersistido));
+                        coleccionesRepository.saveAll(colecciones);
+
+                        // 🔹 Marcar como procesado
+                        hechoPersistido.setProcesado(true);
+                        hechoRepository.save(hechoPersistido);
                     }
 
-                    List<Coleccion> colecciones = coleccionesRepository.findAll();
-                    colecciones.forEach(c -> c.agregarHecho(hechoPersistido));
-                    coleccionesRepository.saveAll(colecciones);
-
-                    hechoPersistido.setProcesado(true);
-                    hechoRepository.save(hechoPersistido);
-
-                    return hechoPersistido;
-                })
+                }).subscribeOn(Schedulers.boundedElastic()) // 🚨 JPA SIEMPRE ACÁ
                 .then();
     }
+
 
 
 
@@ -296,6 +303,8 @@ public class AgregadorService implements IAgregadorService {
                     e.printStackTrace();
                     return Flux.empty(); // ignora error, no rompe
                 });
+
+
 
         return Flux.concat(dinamicaFlux, estaticaFlux)
                 .collectList()

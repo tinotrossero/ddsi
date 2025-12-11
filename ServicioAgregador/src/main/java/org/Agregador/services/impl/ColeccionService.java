@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -91,7 +92,11 @@ public class ColeccionService implements IColeccionService {
             }
             coleccion.setCriterioDePertenencia(criterioDePertenenciaRepository.findById(criteriosId.get(0)).get());
             //AL CAMBIAR EL CRITERIO DE PERTENENCIA, VACIO LA COLECCION DE HECHOS
+            List<Long> idsFuentes = coleccion.getFuentes().stream().map(Fuente::getId).toList();
+            List<Hecho> hechos = this.hechoRepository.buscarPorListadoDeFuentes(idsFuentes);
             coleccion.vaciarHechos();
+            coleccion.agregarHechos(hechos);
+
         }
         if(coleccionInputDTO.getTipoConsenso() != null){
             coleccion.setTipoConsenso(consenso);

@@ -23,8 +23,10 @@ public interface IHechoRepository extends JpaRepository<Hecho, Long> {
 
      // Buscar por ID y no eliminado
      Optional<Hecho> findByIdAndEliminadoFalse(Long id);
+     List<Hecho> findByEliminadoFalseAndProcesadoFalse();
 
-     // Obtener varios hechos por lista de IDs
+
+    // Obtener varios hechos por lista de IDs
      List<Hecho> findByIdIn(List<Long> ids);
 
      // Obtener ID de hecho dinámico
