@@ -57,7 +57,7 @@ public class AServiceEstatica implements IAServiceEstatica {
                 });
     }
 
-    @Override
+
 //    public Mono<Void> enviarFuentes(List<NombreFuenteODTO> nombres_fuentes) {
 //        return estaticaWebClient
 //                .post()
@@ -68,6 +68,7 @@ public class AServiceEstatica implements IAServiceEstatica {
 //                .collectList()
 //                .flatMap(listaDeIds ->asignarIdExterno(listaDeIds, nombres_fuentes));
 //    }
+    @Override
     public Mono<Void> enviarFuentes(List<NombreFuenteODTO> nombres_fuentes) {
         return estaticaWebClient
                 .post()
