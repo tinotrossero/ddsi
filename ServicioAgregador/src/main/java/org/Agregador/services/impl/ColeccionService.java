@@ -315,7 +315,14 @@ public class ColeccionService implements IColeccionService {
             Integer page,
             Integer size
     ) {
-        return filtrarColeccionPorParamsPaginados(idColeccion, true, params, page, size);
+        Coleccion coleccion = coleccionesRepository.findById(idColeccion).get();
+        if(coleccion.getTipoConsenso() == null)
+        {
+            return filtrarColeccionPorParamsPaginados(idColeccion, false, params, page, size);
+        }
+        else {
+            return filtrarColeccionPorParamsPaginados(idColeccion, true, params, page, size);
+        }
     }
 
 
