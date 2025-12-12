@@ -70,8 +70,64 @@ public interface IHechoRepository extends JpaRepository<Hecho, Long> {
     );
 
 
+    @Query("""
+    SELECT h
+    FROM Coleccion c
+    JOIN c.hechos h
+    JOIN h.fuente f
+    WHERE c.id = :coleccionId
+      AND (:categoria IS NULL OR UPPER(h.categoria.tipo) = :categoria)
+      AND (:fechaReporteDesde IS NULL OR h.fechaDeCarga >= :fechaReporteDesde)
+      AND (:fechaReporteHasta IS NULL OR h.fechaDeCarga <= :fechaReporteHasta)
+      AND (:fechaAcontecimientoDesde IS NULL OR h.fechaDelHecho >= :fechaAcontecimientoDesde)
+      AND (:fechaAcontecimientoHasta IS NULL OR h.fechaDelHecho <= :fechaAcontecimientoHasta)
+      AND (:provincia IS NULL OR UPPER(h.ubicacion.provincia) = :provincia)
+      AND (:fuente IS NULL OR UPPER(f.nombre) = :fuente)
+      AND h.eliminado = false
+""")
+    Page<Hecho> filtrarPorParametrosEnColeccion(
+             Long coleccionId,
+             String categoria,
+             String fechaReporteDesde,
+             String fechaReporteHasta,
+             LocalDateTime fechaAcontecimientoDesde,
+             LocalDateTime fechaAcontecimientoHasta,
+             String provincia,
+             String fuente,
+             Pageable pageable
+    );
 
-     // Borrar hechos por fuente (soft delete)
+    @Query("""
+    SELECT DISTINCT h
+    FROM Coleccion c
+    JOIN c.hechos h
+    JOIN h.fuente f
+    JOIN h.tipoConsensos tc
+    WHERE c.id = :coleccionId
+      AND tc = c.tipoConsenso
+      AND (:categoria IS NULL OR UPPER(h.categoria.tipo) = :categoria)
+      AND (:fechaReporteDesde IS NULL OR h.fechaDeCarga >= :fechaReporteDesde)
+      AND (:fechaReporteHasta IS NULL OR h.fechaDeCarga <= :fechaReporteHasta)
+      AND (:fechaAcontecimientoDesde IS NULL OR h.fechaDelHecho >= :fechaAcontecimientoDesde)
+      AND (:fechaAcontecimientoHasta IS NULL OR h.fechaDelHecho <= :fechaAcontecimientoHasta)
+      AND (:provincia IS NULL OR UPPER(h.ubicacion.provincia) = :provincia)
+      AND (:fuente IS NULL OR UPPER(f.nombre) = :fuente)
+      AND h.eliminado = false
+""")
+    Page<Hecho> filtrarPorParametrosEnColeccionCurada(
+            Long coleccionId,
+            String categoria,
+            String fechaReporteDesde,
+            String fechaReporteHasta,
+            LocalDateTime fechaAcontecimientoDesde,
+            LocalDateTime fechaAcontecimientoHasta,
+            String provincia,
+            String fuente,
+            Pageable pageable
+    );
+
+
+    // Borrar hechos por fuente (soft delete)
      List<Hecho> findByFuente(Fuente fuente);
 
      @Modifying

@@ -15,6 +15,9 @@ import org.Agregador.models.entities.Coleccion.*;
 import org.Agregador.models.entities.CriteriosPertenencia.*;
 import org.Agregador.models.repository.*;
 import org.Agregador.services.IColeccionService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -224,59 +227,101 @@ public class ColeccionService implements IColeccionService {
                             .orElseGet(List::of));
     }
 
-    @Override
-    public PageResponse<HechoOutputDTO> filtrarHechosDeColeccionPaginados(Long idColeccion, QueryParamsHechoInputDTO paramsHechoInputDTO, Integer page, Integer size) {
-        Coleccion coleccion = coleccionesRepository.findById(idColeccion).get();
-        List<Hecho> hechosDeColeccion = coleccion.getHechosActivos();
 
-        List<Hecho> hechos = getHechos(paramsHechoInputDTO, hechosDeColeccion, this.normalizador);
-        if (paramsHechoInputDTO.provincia != null)
-            hechos = hechos.stream().filter(h -> Objects.equals(h.getUbicacion().getProvincia(), paramsHechoInputDTO.provincia)).toList();
-        if (paramsHechoInputDTO.fuente != null)
-            hechos = hechos.stream().filter(h -> Objects.equals(h.getFuente().getNombre(), paramsHechoInputDTO.fuente)).toList();
 
-        // Aplicar paginación manual
-        int totalElements = hechos.size();
-        int totalPages = (int) Math.ceil((double) totalElements / size);
 
-        int fromIndex = page * size;
-        int toIndex = Math.min(fromIndex + size, totalElements);
+    private PageResponse<HechoOutputDTO> filtrarColeccionPorParamsPaginados(
+            Long idColeccion,
+            boolean curada,
+            QueryParamsHechoInputDTO params,
+            Integer page,
+            Integer size
+    ) {
+        // ✅ igual que HechoService
+        params.setCategoria(normalizador.normalizarONull(params.getCategoria()));
+        params.setProvincia(normalizador.normalizarONull(params.getProvincia()));
+        params.setFuente(params.getFuente()); // no normalices URL acá; tu repo ya hace UPPER(f.nombre)
 
-        List<Hecho> paginatedContent = (fromIndex >= totalElements)
-                ? Collections.emptyList()
-                : hechos.subList(fromIndex, toIndex);
+        Pageable pageable = PageRequest.of(page, size);
 
-        List<HechoOutputDTO> contentDTO = paginatedContent.stream().map(this::hechoToDTO).toList();
+        LocalDateTime fechaDesde = null;
+        LocalDateTime fechaHasta = null;
 
-        return new PageResponse<>(contentDTO, page, size, (long) totalElements, totalPages);
+        if (params.getFecha_acontecimiento_desde() != null) {
+            fechaDesde = LocalDateTime.parse(params.getFecha_acontecimiento_desde());
+            fechaHasta = LocalDateTime.parse(params.getFecha_acontecimiento_hasta());
+        }
+
+        // OJO: en tu HechoService normalizás así antes de mandar al repo
+        String categoria = normalizador.normalizarONull(params.getCategoria());
+        String provincia = normalizador.normalizarONull(params.getProvincia());
+        String fuente = normalizador.normalizarONull(params.getFuente());
+
+        Page<Hecho> hechosPage;
+
+        if (!curada) {
+            hechosPage = hechoRepository.filtrarPorParametrosEnColeccion(
+                    idColeccion,
+                    categoria,
+                    params.getFecha_reporte_desde(),
+                    params.getFecha_reporte_hasta(),
+                    fechaDesde,
+                    fechaHasta,
+                    provincia,
+                    fuente,
+                    pageable
+            );
+        } else {
+            hechosPage = hechoRepository.filtrarPorParametrosEnColeccionCurada(
+                    idColeccion,
+                    categoria,
+                    params.getFecha_reporte_desde(),
+                    params.getFecha_reporte_hasta(),
+                    fechaDesde,
+                    fechaHasta,
+                    provincia,
+                    fuente,
+                    pageable
+            );
+        }
+
+        List<HechoOutputDTO> resultado = hechosPage.getContent().stream()
+                .map(this::hechoToDTO)
+                .toList();
+
+        return new PageResponse<>(
+                resultado,
+                page,
+                size,
+                hechosPage.getTotalElements(),
+                hechosPage.getTotalPages()
+        );
     }
 
     @Override
-    public PageResponse<HechoOutputDTO> navegacionCuradaPaginada(Long id, QueryParamsHechoInputDTO paramsHechoInputDTO, Integer page, Integer size) {
-
-        Coleccion coleccion = coleccionesRepository.findById(id).get();
-        List<Hecho> hechosDeColeccion = coleccion.getHechosActivos();
-        List<Hecho> hechosFiltradosXConsenso = coleccion.filtarPorConsenso(hechosDeColeccion);
-
-        List<Hecho> hechos = getHechos(paramsHechoInputDTO, hechosFiltradosXConsenso, this.normalizador);
-        if (paramsHechoInputDTO.provincia != null)
-            hechos = hechos.stream().filter(h -> !Objects.equals(h.getUbicacion().getProvincia(), paramsHechoInputDTO.provincia)).toList();
-
-        // Aplicar paginación manual
-        int totalElements = hechos.size();
-        int totalPages = (int) Math.ceil((double) totalElements / size);
-
-        int fromIndex = page * size;
-        int toIndex = Math.min(fromIndex + size, totalElements);
-
-        List<Hecho> paginatedContent = (fromIndex >= totalElements)
-                ? Collections.emptyList()
-                : hechos.subList(fromIndex, toIndex);
-
-        List<HechoOutputDTO> contentDTO = paginatedContent.stream().map(this::hechoToDTO).toList();
-
-        return new PageResponse<>(contentDTO, page, size, (long) totalElements, totalPages);
+    public PageResponse<HechoOutputDTO> filtrarHechosDeColeccionPaginados(
+            Long idColeccion,
+            QueryParamsHechoInputDTO params,
+            Integer page,
+            Integer size
+    ) {
+        return filtrarColeccionPorParamsPaginados(idColeccion, false, params, page, size);
     }
+
+    @Override
+    public PageResponse<HechoOutputDTO> navegacionCuradaPaginada(
+            Long idColeccion,
+            QueryParamsHechoInputDTO params,
+            Integer page,
+            Integer size
+    ) {
+        return filtrarColeccionPorParamsPaginados(idColeccion, true, params, page, size);
+    }
+
+
+
+
+
     @Override
     public ColeccionOutputDTO obtenerColeccionConMasHechos() {
         Coleccion c = coleccionesRepository.findTop1ByOrderByHechosDesc();
