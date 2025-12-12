@@ -222,7 +222,8 @@ public Mono<Void> notificarAgregadorDeNuevaFuente(String nombreFuente) {
         // 💡 Normalización a mayúsculas y trim() para los filtros antes del WebClient
         final String normalizedCategoria = (categoria != null) ? categoria.trim().toUpperCase() : null;
         final String normalizedProvincia = (provincia != null) ? provincia.trim().toUpperCase() : null;
-        final String normalizedFuente = (fuente != null) ? fuente.trim().toUpperCase() : null;
+        final String normalizedFuente = (fuente != null) ? fuente.trim() : null;
+
         String modoParaBackend = modoNavegacion;
 
         return agregadorWebClient

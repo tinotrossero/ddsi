@@ -36,6 +36,7 @@ import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Logger;
 
 @Controller
 @RequestMapping("/hechos")
@@ -44,6 +45,7 @@ public class HechoController {
 
     private final HechoService hechoService;
     private final FileStorageService fileStorageService;
+    private static final Logger logger = Logger.getLogger(HechoController.class.getName());
     private static final int PAGE_SIZE = 40;
 
     @PostMapping("/editar")
@@ -124,41 +126,40 @@ public class HechoController {
             @RequestParam(defaultValue = "IRRESTRICTA") String modoNav,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String provincia,
-            @RequestParam(required = false) String fuenteHecho,
+            @RequestParam(required = false, name = "fuente") String fuente,
             @RequestParam(required = false) String fechaDelHecho,
             @RequestParam(defaultValue = "0") int page,
             Model model) {
 
         final String cat = (categoria != null && categoria.isBlank()) ? null : categoria;
         final String prov = (provincia != null && provincia.isBlank()) ? null : provincia;
-        final String fuente = (fuenteHecho != null && fuenteHecho.isBlank()) ? null : fuenteHecho;
+        final String fue = (fuente != null && fuente.isBlank()) ? null : fuente;
         final String modo = (modoNav != null && modoNav.isBlank()) ? "IRRESTRICTA" : modoNav;
 
-        // 1. Manejo y cálculo del rango de fecha
+        logger.info(() -> String.format(
+                "COLECCION filtros -> id=%d modo=%s cat=%s prov=%s fuente=%s fecha=%s page=%d",
+                coleccionId, modo, cat, prov, fue, fechaDelHecho, page
+        ));
+
         String fechaDesde = null;
         String fechaHasta = null;
-
         if (fechaDelHecho != null && !fechaDelHecho.isBlank()) {
             fechaDesde = fechaDelHecho + "T00:00:00";
             try {
-                LocalDate fechaSeleccionada = LocalDate.parse(fechaDelHecho);
+                LocalDate.parse(fechaDelHecho);
                 fechaHasta = fechaDelHecho + "T23:59:59";
             } catch (Exception e) {
                 System.err.println("Error al parsear la fecha: " + fechaDelHecho);
             }
         }
 
-        // 2. Llamada al servicio con los filtros
         return hechoService.obtenerHechosDeColeccionPaginados(
-                        coleccionId,
-                        modo,
-                        cat,
-                        null, null, // Sin filtro por fecha de reporte
-                        fechaDesde,
-                        fechaHasta,
-                        prov,
-                        fuente,
-                        page, PAGE_SIZE)
+                        coleccionId, modo, cat,
+                        null, null,
+                        fechaDesde, fechaHasta,
+                        prov, fue,
+                        page, PAGE_SIZE
+                )
                 .map(pageResponse -> {
                     model.addAttribute("page", pageResponse);
                     model.addAttribute("paginaUrl", "/hechos/coleccion/" + coleccionId);
@@ -166,11 +167,11 @@ public class HechoController {
                     model.addAttribute("modoNav", modo);
                     model.addAttribute("categoria", cat);
                     model.addAttribute("provincia", prov);
-                    model.addAttribute("fuente",fuente);
-                    model.addAttribute("fechaDelHecho", fechaDelHecho); // Valor original para el input date
+                    model.addAttribute("fuente", fue);
+                    model.addAttribute("fechaDelHecho", fechaDelHecho);
                     model.addAttribute("categoriasUnicas", hechoService.getCategoriasGuardadas());
                     model.addAttribute("provinciasUnicas", hechoService.getProvinciasGuardadas());
-                   // model.addAttribute("fuentesUnicas",hechoService.getFuentesGuardadas());
+                    model.addAttribute("fuentesUnicas", hechoService.getFuentesGuardadas());
                     return "compartidas/NavegarHechos";
                 });
     }

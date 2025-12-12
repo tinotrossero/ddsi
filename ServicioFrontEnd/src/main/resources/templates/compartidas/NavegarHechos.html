@@ -46,7 +46,9 @@
 
                     <div class="filters-section">
 
-                        <form th:action="@{${coleccionId != null} ? '/hechos/coleccion/' + ${coleccionId} : '/hechos/navegar-hechos'}"
+                        <!-- ✅ FORM PARA COLECCIÓN -->
+                        <form th:if="${coleccionId != null}"
+                              th:action="@{/hechos/coleccion/{id}(id=${coleccionId})}"
                               method="GET"
                               id="filterForm">
 
@@ -58,7 +60,8 @@
                                         <option th:each="cat : ${categoriasUnicas}"
                                                 th:value="${cat}"
                                                 th:text="${cat}"
-                                                th:selected="${cat == categoria}"> Categoría
+                                                th:selected="${cat == categoria}">
+                                            Categoría
                                         </option>
                                     </select>
                                 </div>
@@ -70,7 +73,8 @@
                                         <option th:each="prov : ${provinciasUnicas}"
                                                 th:value="${prov}"
                                                 th:text="${prov}"
-                                                th:selected="${prov == provincia}"> Provincia
+                                                th:selected="${prov == provincia}">
+                                            Provincia
                                         </option>
                                     </select>
                                 </div>
@@ -88,20 +92,17 @@
                                         <option th:each="f : ${fuentesUnicas}"
                                                 th:value="${f}"
                                                 th:text="${f}"
-                                                th:selected="${f == fuente}"> <!-- 'fuente' es el atributo que pusiste en el model -->
+                                                th:selected="${f == fuente}">
                                             Fuente
                                         </option>
                                     </select>
                                 </div>
 
-
-                                <input th:if="${coleccionId != null}" type="hidden" name="modoNav" th:value="${modoNav}" />
-
+                                <input type="hidden" name="modoNav" th:value="${modoNav}" />
                                 <input type="hidden" name="page" value="0" />
                             </div>
 
                             <div class="filters-action-group-form">
-
                                 <button class="apply-filters-btn btn-primary" id="applyFiltersBtn" type="submit">
                                     <i class="fas fa-search"></i> Aplicar Filtros
                                 </button>
@@ -110,10 +111,79 @@
                                         class="clear-filters-btn"
                                         id="clearFiltersBtn"
                                         type="button"
-                                        th:attr="onclick=|window.location.href='${coleccionId != null ? '/hechos/coleccion/' + coleccionId + '?modoNav=IRRESTRICTA' : '/hechos/navegar-hechos'}'|">
+                                        th:attr="onclick=|window.location.href='/hechos/coleccion/${coleccionId}?modoNav=IRRESTRICTA'|">
                                     <i class="fas fa-redo-alt"></i> Limpiar Filtros
                                 </button>
+                            </div>
+                        </form>
 
+                        <!-- ✅ FORM PARA NAVEGAR HECHOS (GENERAL) -->
+                        <form th:unless="${coleccionId != null}"
+                              th:action="@{/hechos/navegar-hechos}"
+                              method="GET"
+                              id="filterForm">
+
+                            <div class="filters-compact-group">
+                                <div class="filter-group">
+                                    <label for="categoria-filter">Categoría:</label>
+                                    <select id="categoria-filter" name="categoria" class="filter-select">
+                                        <option value="">Todas</option>
+                                        <option th:each="cat : ${categoriasUnicas}"
+                                                th:value="${cat}"
+                                                th:text="${cat}"
+                                                th:selected="${cat == categoria}">
+                                            Categoría
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="filter-group">
+                                    <label for="provincia-filter">Provincia:</label>
+                                    <select id="provincia-filter" name="provincia" class="filter-select">
+                                        <option value="">Todas</option>
+                                        <option th:each="prov : ${provinciasUnicas}"
+                                                th:value="${prov}"
+                                                th:text="${prov}"
+                                                th:selected="${prov == provincia}">
+                                            Provincia
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="filter-group">
+                                    <label for="fecha-filter">Fecha del Hecho:</label>
+                                    <input type="date" id="fecha-filter" name="fechaDelHecho" class="filter-date"
+                                           th:value="${fechaDelHecho}">
+                                </div>
+
+                                <div class="filter-group">
+                                    <label for="fuente-filter">Fuente:</label>
+                                    <select id="fuente-filter" name="fuente" class="filter-select">
+                                        <option value="">Todas</option>
+                                        <option th:each="f : ${fuentesUnicas}"
+                                                th:value="${f}"
+                                                th:text="${f}"
+                                                th:selected="${f == fuente}">
+                                            Fuente
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <input type="hidden" name="page" value="0" />
+                            </div>
+
+                            <div class="filters-action-group-form">
+                                <button class="apply-filters-btn btn-primary" id="applyFiltersBtn" type="submit">
+                                    <i class="fas fa-search"></i> Aplicar Filtros
+                                </button>
+
+                                <button
+                                        class="clear-filters-btn"
+                                        id="clearFiltersBtn"
+                                        type="button"
+                                        th:attr="onclick=|window.location.href='/hechos/navegar-hechos'|">
+                                    <i class="fas fa-redo-alt"></i> Limpiar Filtros
+                                </button>
                             </div>
                         </form>
 
@@ -204,13 +274,18 @@
                                 <i class="fas fa-info-circle"></i> Ver Detalle
                             </button>
                         </div>
-
-
                     </div>
                 </div>
 
                 <div th:if="${page != null and page.totalPages > 1}" class="pagination">
-                    <a th:href="@{${paginaUrl}(page=${page.number - 1}, categoria=${categoria}, provincia=${provincia}, fechaDelHecho=${fechaDelHecho})}"
+                    <a th:href="@{${paginaUrl}(
+                            page=${page.number - 1},
+                            modoNav=${modoNav},
+                            categoria=${categoria},
+                            provincia=${provincia},
+                            fuente=${fuente},
+                            fechaDelHecho=${fechaDelHecho}
+                        )}"
                        th:class="'page-btn ' + (${page.hasPrevious} ? '' : 'disabled')"
                        th:aria-disabled="${!page.hasPrevious}">
                         <i class="fas fa-chevron-left"></i> Anterior
@@ -223,7 +298,14 @@
                             T(java.lang.Math).max(0, currentPage - 1),
                             T(java.lang.Math).min(totalPages - 1, currentPage + 1)
                         )}">
-                            <a th:href="@{${paginaUrl}(page=${i}, categoria=${categoria}, provincia=${provincia}, fechaDelHecho=${fechaDelHecho})}"
+                            <a th:href="@{${paginaUrl}(
+                                    page=${i},
+                                    modoNav=${modoNav},
+                                    categoria=${categoria},
+                                    provincia=${provincia},
+                                    fuente=${fuente},
+                                    fechaDelHecho=${fechaDelHecho}
+                                )}"
                                th:class="'page-btn ' + (${i == currentPage} ? 'active' : '')">
                                 <span th:text="${i + 1}">1</span>
                             </a>
@@ -232,7 +314,14 @@
                         <span th:if="${currentPage < totalPages - 2}" class="pagination-ellipsis">...</span>
                     </th:block>
 
-                    <a th:href="@{${paginaUrl}(page=${page.number + 1}, categoria=${categoria}, provincia=${provincia}, fechaDelHecho=${fechaDelHecho})}"
+                    <a th:href="@{${paginaUrl}(
+                            page=${page.number + 1},
+                            modoNav=${modoNav},
+                            categoria=${categoria},
+                            provincia=${provincia},
+                            fuente=${fuente},
+                            fechaDelHecho=${fechaDelHecho}
+                        )}"
                        th:class="'page-btn ' + (${page.hasNext} ? '' : 'disabled')"
                        th:aria-disabled="${!page.hasNext}">
                         Siguiente <i class="fas fa-chevron-right"></i>
@@ -250,14 +339,8 @@
 
 <script th:inline="javascript">
     document.addEventListener('DOMContentLoaded', function() {
-        const categoriaFilter = document.getElementById('categoria-filter');
-        const provinciaFilter = document.getElementById('provincia-filter');
-        const fechaFilter = document.getElementById('fecha-filter');
         const filterForm = document.getElementById('filterForm');
 
-        // --- ASIGNACIÓN DE EVENTOS ---
-
-        // Interceptar el envío del formulario para eliminar parámetros vacíos y asegurar la codificación.
         if (filterForm) {
             filterForm.addEventListener('submit', function(event) {
                 event.preventDefault();
@@ -266,23 +349,19 @@
                 const params = new URLSearchParams();
 
                 for (const [key, value] of formData.entries()) {
-                    // Solo añade el parámetro si el valor existe y no son solo espacios
                     if (value && value.trim() !== "") {
-                        // Usamos encodeURIComponent para manejar tildes/espacios/caracteres especiales
-                        params.append(key, encodeURIComponent(value.trim()));
+                        params.append(key, value.trim());
                     }
                 }
 
                 const baseUrl = filterForm.getAttribute('action');
-                const finalUrl = baseUrl + '?' + params.toString();
+                const qs = params.toString();
+                const finalUrl = baseUrl + (qs ? ('?' + qs) : '');
 
-                console.log("➡️ [SUBMIT] URL de navegación final (filtros válidos):", finalUrl);
+                console.log("➡️ [SUBMIT] URL de navegación final:", finalUrl);
                 window.location.href = finalUrl;
             });
         }
-
-        // 🛑 El botón 'Limpiar Filtros' no tiene listener aquí. Su lógica está hardcodeada en el 'onclick' del HTML.
-
     });
 </script>
 </body>
