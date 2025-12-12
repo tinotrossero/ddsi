@@ -271,7 +271,7 @@ public class HechoService implements IHechoService {
         if (hechos == null || hechos.isEmpty()) {
             return Collections.emptyList();
         }
-
+        hechos = hechos.stream().filter(hecho -> hecho.getEliminado().equals(false)).toList();
         // Normalización igual que tu lógica
         hechos.forEach(h -> h.setTitulo(normalizador.normalizar(h.getTitulo())));
         hechos.forEach(h -> h.getCategoria().setTipo(normalizador.normalizar(h.getCategoria().getTipo())));
