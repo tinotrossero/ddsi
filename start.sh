@@ -12,7 +12,8 @@ echo "$DB_URL"
 
 
 echo "Starting Servicio FrontEnd..."
-java -jar /app/jars/frontend.jar --server.port=8082 &
+java -jar /app/jars/frontend.jar --server.port=8082 --spring.servlet.multipart.enabled=true \
+ --spring.servlet.multipart.max-file-size="5500MB" --spring.servlet.multipart.max-request-size="5500MB" &
 sleep 10
 echo "Starting Servicio GestorDeUsuarios..."
 java -jar /app/jars/usuarios.jar \
@@ -32,7 +33,8 @@ echo "Starting Servicio Estático..."
 java -jar /app/jars/estatico.jar \
   --server.port=8020 \
   --spring.datasource.url="${DB_URL}/${DB_NAME_PREFIX}estatico" \
-  --spring.jpa.hibernate.ddl-auto="create" &
+  --spring.jpa.hibernate.ddl-auto="create" \
+ --spring.servlet.multipart.max-file-size="5500MB" --spring.servlet.multipart.max-request-size="5500MB" &
 
 sleep 60
 echo "Starting Servicio Dinámico..."
@@ -46,7 +48,8 @@ echo "Starting Servicio Agregador..."
 java -jar /app/jars/agregador.jar \
   --server.port=8001 \
   --spring.datasource.url="${DB_URL}/${DB_NAME_PREFIX}agregador" \
-  --spring.jpa.hibernate.ddl-auto="create" &
+  --spring.jpa.hibernate.ddl-auto="create" \
+ --spring.servlet.multipart.max-file-size="5500MB" --spring.servlet.multipart.max-request-size="5500MB" &
 
 sleep 360
 echo "Starting Servicio Estadísticas..."
