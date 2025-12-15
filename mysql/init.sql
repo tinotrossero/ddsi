@@ -1,0 +1,6 @@
+CREATE SCHEMA IF NOT EXISTS dds_db_usuarios;
+CREATE SCHEMA IF NOT EXISTS dds_db_proxy;
+CREATE SCHEMA IF NOT EXISTS dds_db_estatico;
+CREATE SCHEMA IF NOT EXISTS dds_db_dinamico;
+CREATE SCHEMA IF NOT EXISTS dds_db_agregador;
+CREATE SCHEMA IF NOT EXISTS dds_db_estadisticas;

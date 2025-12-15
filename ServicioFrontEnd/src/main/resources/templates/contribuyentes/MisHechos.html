@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Mis Hechos recientes - Meta Mapa'">Mis Hechos recientes - Meta Mapa</title>
+    <link rel="stylesheet" href="../../static/css/MisHechos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+<main th:fragment="contenido">
+    <div class="my-facts-container">
+        <div class="my-facts-content">
+            <div class="my-facts-header">
+                <h2 class="my-facts-title">Mis Hechos</h2>
+                <p class="my-facts-subtitle">Hechos que has subido en la última semana</p>
+            </div>
+
+            <div class="facts-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" th:text="${totalHechos}">0</span>
+                        <span class="stat-label">Hechos subidos</span>
+                    </div>
+                </div>
+
+                <!-- <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" th:text="${totalVisualizaciones}">0</span>
+                        <span class="stat-label">Visualizaciones</span>
+                    </div>
+                </div> -->
+
+                <!-- <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-number" th:text="${hechosVerificados}">0</span>
+                        <span class="stat-label">Verificados</span>
+                    </div>
+                </div>
+            </div> -->
+
+            <div class="facts-list" th:if="${not #lists.isEmpty(hechos)}">
+                <!-- Hechos dinámicos -->
+                <div class="fact-card" th:each="hecho : ${hechos}">
+                    <div class="fact-header">
+                        <h3 class="fact-title" th:text="${hecho.titulo}">Título del hecho</h3>
+                        <!-- <span class="fact-status" th:classappend="'status-' + ${hecho.procesado}" th:text="${hecho.estadoDisplay}">Estado</span> -->
+                    </div>
+                    <div class="fact-details">
+                        <div class="fact-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span th:text="${hecho.provincia}">Ubicación</span>
+                        </div>
+                        <div class="fact-date">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span th:text="${hecho.fechaDelHecho}">Fecha</span>
+                        </div>
+                        <!-- <div class="fact-views">
+                            <i class="fas fa-eye"></i>
+                            <span th:text="|${hecho.visualizaciones} visualizaciones|">0 visualizaciones</span>
+                        </div> -->
+                    </div>
+                    <p class="fact-description" th:text="${hecho.descripcion}">Descripción del hecho</p>
+                    <div class="fact-actions">
+                        <button class="edit-btn" th:onclick="|location.href='/hechos/editar/' + ${hecho.id}|">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mensaje cuando no hay hechos -->
+            <div class="no-facts" th:if="${#lists.isEmpty(hechos)}">
+                <div class="no-facts-content">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h3>No tienes hechos subidos</h3>
+                    <p>Aún no has contribuido con ningún hecho al sistema.</p>
+                    <button class="add-first-fact-btn" onclick="location.href='/hechos/nuevo'">
+                        <i class="fas fa-plus-circle"></i> Subir mi primer hecho
+                    </button>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filtros de tiempo
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remover clase active de todos los botones
+                    filterBtns.forEach(b => b.classList.remove('active'));
+
+                    // Agregar clase active al botón clickeado
+                    this.classList.add('active');
+
+
+                });
+            });
+        });
+    </script>
+</main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información Legal y Privacidad - Meta Mapa</title>
+    <link rel="stylesheet" th:href="@{/css/legal.css}">
+</head>
+
+<body>
+<div th:fragment="contenido" class="main-container">
+    <div class="legal-container">
+        <div class="legal-content">
+            <div class="legal-header">
+                <h1 class="legal-title">Información Legal y Política de Privacidad</h1>
+                <p class="legal-subtitle">Comprometidos con la transparencia y protección de tus datos</p>
+            </div>
+
+            <div class="legal-main-simple">
+                <section class="legal-section-simple">
+                    <h2>Política de Privacidad</h2>
+
+                    <h3>Nuestro Compromiso</h3>
+                    <p>En Meta Mapa, tu privacidad es nuestra prioridad. Nos comprometemos a proteger y respetar tus datos personales.</p>
+
+                    <h3>Recopilación de Información</h3>
+                    <p>Recopilamos únicamente la información necesaria para proporcionar nuestros servicios de mapeo colaborativo:</p>
+                    <ul>
+                        <li><strong>Datos de registro:</strong> Nombre, email y información básica de perfil</li>
+                        <li><strong>Contenido de hechos:</strong> Información que compartes en los reportes y hechos mapeados</li>
+                        <li><strong>Datos de ubicación:</strong> Coordenadas geográficas para situar los hechos en el mapa</li>
+                        <li><strong>Metadatos técnicos:</strong> Información de dispositivo y conexión para mejorar el servicio</li>
+                    </ul>
+
+                    <h3>Uso de los Datos</h3>
+                    <p><strong>Los datos recopilados son utilizados exclusivamente para:</strong></p>
+                    <ul>
+                        <li>Proveer y mejorar nuestros servicios de mapeo colaborativo</li>
+                        <li>Facilitar la comunicación entre usuarios del sistema</li>
+                        <li>Generar estadísticas anónimas para análisis urbano</li>
+                        <li>Garantizar la seguridad y prevenir fraudes</li>
+                    </ul>
+
+                    <div class="important-message">
+                        <strong>NO distribuimos, vendemos ni compartimos tus datos con terceros con fines de marketing.</strong>
+                    </div>
+
+                    <h3>Almacenamiento y Seguridad</h3>
+                    <p>Tus datos están almacenados en servidores seguros con medidas de protección avanzadas:</p>
+                    <ul>
+                        <li>Encriptación de datos en tránsito y en reposo</li>
+                        <li>Acceso restringido al personal autorizado</li>
+                        <li>Copias de seguridad regulares y seguras</li>
+                        <li>Cumplimiento de normativas de protección de datos</li>
+                    </ul>
+                </section>
+
+                <section class="legal-section-simple">
+                    <h2>Términos de Servicio</h2>
+
+                    <h3>Aceptación de los Términos</h3>
+                    <p>Al utilizar Meta Mapa, aceptas cumplir con estos términos de servicio y nuestra política de uso aceptable.</p>
+
+                    <h3>Uso Aceptable</h3>
+                    <p>Como usuario de Meta Mapa, te comprometes a:</p>
+                    <ul>
+                        <li>Proporcionar información veraz y precisa en tus reportes</li>
+                        <li>Respetar los derechos de privacidad de otros usuarios</li>
+                        <li>No utilizar la plataforma para actividades ilegales o malintencionadas</li>
+                        <li>Respetar las leyes de propiedad intelectual y derechos de autor</li>
+                        <li>Mantener la confidencialidad de tu cuenta y contraseña</li>
+                    </ul>
+
+                    <h3>Contenido del Usuario</h3>
+                    <p>Eres responsable del contenido que publicas en Meta Mapa. Nos reservamos el derecho de:</p>
+                    <ul>
+                        <li>Moderar y eliminar contenido inapropiado o que viole nuestras políticas</li>
+                        <li>Suspender cuentas que no cumplan con los términos de servicio</li>
+                        <li>Colaborar con autoridades en casos de uso indebido</li>
+                    </ul>
+
+                    <h3>Prohibiciones</h3>
+                    <p>Queda estrictamente prohibido:</p>
+                    <ul>
+                        <li>Publicar información falsa o engañosa</li>
+                        <li>Suplantar la identidad de otras personas</li>
+                        <li>Realizar actividades que comprometan la seguridad del sistema</li>
+                        <li>Utilizar bots o scripts automatizados sin autorización</li>
+                    </ul>
+                </section>
+
+
+
+
+                <div class="legal-section-simple">
+                    <p>
+                        <strong>Versión 2.1 - Vigente desde: <span th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy')}">fecha</span></strong>
+                    </p>
+                    <p class="legal-notice">
+                        Al utilizar Meta Mapa, confirmas que has leído, comprendido y aceptas estos términos y políticas.
+                        Nos reservamos el derecho de modificar estas políticas, notificando los cambios a nuestros usuarios.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

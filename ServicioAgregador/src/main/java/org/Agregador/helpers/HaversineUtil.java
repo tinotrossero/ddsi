@@ -22,5 +22,4 @@ public class HaversineUtil {
 
         return distancia <= radio;
     }
-
 }

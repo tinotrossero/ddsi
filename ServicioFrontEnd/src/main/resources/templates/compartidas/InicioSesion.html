@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta Mapa - Iniciar Sesión</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <!--    <link th:href="@{/css/InicioSesion.css}" rel="stylesheet">    DINAMICO-->
+    <link th:href="@{/css/InicioSesion.css}" rel="stylesheet">
+    
+</head>
+
+<body>
+    <!-- <header>
+        <div class="header-left">
+            <h1>Meta Mapa</h1>
+            <h2>Sistema de gestión de mapeos colaborativos</h2>
+        </div>
+        <div class="header-right">
+            <button class="login-btn"><i class="fa fa-user" aria-hidden="true"></i> Iniciar Sesión</button>
+            <button class="register-btn">Registrarse</button>
+        </div>
+    </header> -->
+    
+    <div class="login-container" th:fragment="contenido">
+        <div class="login-box">
+            <h2 class="login-title">Iniciar sesión</h2>
+            <div class="error" th:if="${param.error}">
+                <p>Usuario o contraseña incorrectos</p>
+            </div>
+            <form class="login-form" method="post" th:action="@{/auth/login}" th:object="${loginRequest}">
+                <div class="form-group">
+                    <label for="username">Ingrese su usuario:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Ingrese su contraseña:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="login-button">Ingresar</button>
+            </form>
+            <div class="register-link">
+                <p>¿No tenés una cuenta? <a href="/auth/register">Registrate acá</a></p>
+            </div>
+        </div>
+    </div>
+<!--     
+    <footer>
+        <div class="footer-content">
+            <p class="footer-title">¿Tenés dudas? Contactate con nosotros.</p>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>contacto@metamapa.org</span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <span>+54 11 1234 5678</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body> -->
+<!-- <script src="../scripts/InicioSesion.js"></script> -->
+</body>
+</html>

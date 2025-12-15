@@ -13,14 +13,17 @@ import java.util.logging.Logger;
 @Component
 public class RefrescoColeccionesScheduler {
     private final IAgregadorService agregadorService;
+    private static final Logger logger = Logger.getLogger(RefrescoColeccionesScheduler.class.getName());
+
     public RefrescoColeccionesScheduler(IAgregadorService agregadorService) {this.agregadorService = agregadorService;}
 
-    @Scheduled(fixedRate = 1000*60*60) //1000 ms = 1 s
+    @Scheduled(initialDelay = 1000*30, fixedRate = 1000*60*1) //1000 ms = 1 s  CADA 1 MIN
     public void refrescarColecciones() {
-        agregadorService.refrescarColecciones().subscribe();
-                //.doOnSuccess() --> Un logger para estos casos.
-                //.doOnError()
+        logger.info(">>> Iniciando scheduler de refresco de colecciones");
 
-        Logger.getAnonymousLogger().info("77");
-    }//TODO REVISAR/RE HACER ESTE CRON
+        agregadorService.refrescarColecciones().subscribe(
+            unused -> logger.info(">>> Refresco de colecciones completado exitosamente"),
+            error -> logger.severe(">>> Error en refresco de colecciones: " + error.getMessage())
+        );
+    }
 }

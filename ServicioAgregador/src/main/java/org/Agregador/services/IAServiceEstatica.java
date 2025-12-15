@@ -1,15 +1,16 @@
 package org.Agregador.services;
 
-import org.Agregador.models.dtos.input.HechoInputDTO;
-import org.Agregador.models.dtos.output.HechoOutputDTO;
-import reactor.core.publisher.Flux;
+import org.Agregador.models.dtos.input.HechoEstaticoDTO;
+import org.Agregador.models.dtos.output.NombreFuenteODTO;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
 
 public interface IAServiceEstatica {
-    public List<HechoOutputDTO> buscarHechos();
 
-    public HechoOutputDTO buscarHechoPorID(Long hecho_id);
-    public Mono<List<HechoInputDTO>> obtenerHechosEstatica();
+     Mono<List<HechoEstaticoDTO>> obtenerHechosEstatica();
+     Mono<Void> enviarFuentes(List<NombreFuenteODTO> nombres);
+     Mono<Void> bajaFuente(String ruta);
+     Mono<Void> eliminarHecho(Long id);
+
 }

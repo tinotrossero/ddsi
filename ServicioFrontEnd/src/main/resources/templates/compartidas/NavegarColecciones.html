@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colecciones - Meta Mapa</title>
+</head>
+
+<body>
+<main class="main-container">
+    <div th:fragment="contenido">
+        <div class="collections-container">
+            <div class="collections-content">
+                <div class="collections-header">
+                    <h2 class="collections-title">Colecciones Disponibles</h2>
+                    <p class="collections-subtitle">Explora y descubre todas las colecciones del sistema</p>
+                </div>
+
+                <div th:if="${#lists.isEmpty(colecciones)}" class="no-collections-message">
+                    <i class="fas fa-box-open"></i>
+                    <h3>No hay colecciones disponibles</h3>
+                    <p>Actualmente no hay colecciones para mostrar.</p>
+                </div>
+
+                <div th:unless="${#lists.isEmpty(colecciones)}" class="collections-grid" id="collectionsGrid">
+                    <div th:each="coleccion : ${colecciones}" class="collection-card">
+
+
+                        <h3 class="collection-name" th:text="${coleccion.titulo}">Nombre colección</h3>
+
+                        <p class="collection-description" th:text="${coleccion.descripcion}">
+                            Descripción de la colección...
+                        </p>
+
+                        <div class="collection-stats">
+                            <div class="stat">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span th:text="${#lists.size(coleccion.hechos)} + ' hechos'">0 hechos</span>
+                            </div>
+
+                            <div class="stat-meta">
+                                <span class="badge" th:if="${coleccion.criterioDePertenencia != null && !coleccion.criterioDePertenencia.isEmpty()}">
+                                    <i class="fas fa-check-circle"></i> Criterios
+                                </span>
+                                <span class="badge badge-empty" th:unless="${coleccion.criterioDePertenencia != null && !coleccion.criterioDePertenencia.isEmpty()}">
+                                    <i class="fas fa-ban"></i> Sin Criterios
+                                </span>
+                            </div>
+                        </div>
+
+
+                        <div class="collection-navigation">
+                            <button class="view-facts-btn unrestricted-btn"
+                                    th:onclick="'location.href=\'/hechos/coleccion/' + ${coleccion.id} + '?modoNav=IRRESTRICTA\''">
+                                <i class="fas fa-globe"></i> Irrestricta
+                            </button>
+
+                            <button class="view-facts-btn curated-btn"
+                                    th:onclick="'location.href=\'/hechos/coleccion/' + ${coleccion.id} + '?modoNav=CURADA\''">
+                                <i class="fas fa-filter"></i> Curada
+                            </button>
+
+                            <button class="view-facts-btn curated-btn view-facts-btn-sm" sec:authorize="hasRole('ADMIN')"
+                                th:onclick="'location.href=\'/coleccion/admin/editar/' + ${coleccion.id} + '\''">
+                                <i class="fas fa-pencil-alt"></i> Editar
+                            </button>
+                            <form method="POST" th:action="'/coleccion/admin/eliminar-coleccion/' + ${coleccion.id}" style="display: inline;">
+                                <button type="submit" class="view-facts-btn curated-btn view-facts-btn-sm" sec:authorize="hasRole('ADMIN')" style="color: red;">
+                                    <i class="fas fa-times-circle"></i> Eliminar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        // Función de búsqueda simple
+        function aplicarBusqueda() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const collectionCards = document.querySelectorAll('.collection-card');
+            let visibleCount = 0;
+
+            collectionCards.forEach(card => {
+                const nombre = card.querySelector('.collection-name').textContent.toLowerCase();
+                const descripcion = card.querySelector('.collection-description').textContent.toLowerCase();
+
+                const matchesSearch = nombre.includes(searchTerm) || descripcion.includes(searchTerm);
+
+                if (matchesSearch) {
+                    card.style.display = 'flex'; // Usar flex para mantener el diseño vertical
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', aplicarBusqueda);
+
+        document.getElementById('clearFiltersBtn').addEventListener('click', function() {
+            document.getElementById('searchInput').value = '';
+            aplicarBusqueda();
+        });
+    });
+</script>
+
+</body>
+</html>

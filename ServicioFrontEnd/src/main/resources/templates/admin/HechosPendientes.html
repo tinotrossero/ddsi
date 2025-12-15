@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Hechos Pendientes - Meta Mapa'">Hechos Pendientes - Meta Mapa</title>
+    <!--    <link rel="stylesheet" th:href="@{/css/HechosPendientes.css}">-->
+    <link rel="stylesheet" href="../../static/css/HechosPendientes.css"> <!-- CAMBIAR A DINAMICO CUANDO PROBEMOS CON SPRINGBOOT -->
+</head>
+
+<body>
+<main class="main-container">
+    <div th:fragment="contenido">
+        <div class="pending-facts-container">
+            <div class="pending-facts-content">
+                <div class="pending-facts-header">
+                    <h2 class="pending-facts-title">Hechos Pendientes</h2>
+                    <p class="pending-facts-subtitle">Revisa y gestiona los hechos pendientes de aprobación</p>
+                </div>
+
+                <div class="separator"></div>
+
+                <!-- Mensaje cuando no hay hechos pendientes -->
+                <div th:if="${#lists.isEmpty(hechosPendientes)}" class="no-facts-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>No hay hechos pendientes</h3>
+                    <p>Todos los hechos han sido revisados. ¡Buen trabajo!</p>
+                </div>
+
+                <!-- Lista de hechos pendientes -->
+                <div th:unless="${#lists.isEmpty(hechosPendientes)}" class="pending-facts-list">
+                    <div th:each="hecho : ${hechosPendientes}" class="fact-card">
+                        <div class="fact-info">
+                            <h3 class="fact-title">
+                                <span th:text="${hecho.titulo}">Título del hecho</span>
+                                <span class="fact-user">- <span th:text="${hecho.usuario.nombre}">Usuario</span></span>
+                            </h3>
+                            <p class="fact-detail" th:text="${hecho.descripcion}">Descripción del hecho</p>
+                            <div class="fact-meta">
+                                <p class="fact-date">
+                                    <i class="fas fa-calendar"></i>
+                                    Enviado: <span th:text="${#temporals.format(hecho.fechaCreacion, 'dd/MM/yyyy HH:mm')}">fecha</span>
+                                </p>
+                                <span class="fact-category" th:text="${hecho.categoria.nombre}">Categoría</span>
+                                <span th:classappend="${hecho.prioridad == 'ALTA'} ? 'fact-priority high' :
+                                                      ${hecho.prioridad == 'MEDIA'} ? 'fact-priority medium' :
+                                                      'fact-priority low'"
+                                      th:text="${hecho.prioridad}">Prioridad</span>
+                            </div>
+                        </div>
+                        <div class="fact-actions">
+                            <button class="reject-btn" th:onclick="'rechazarHecho(' + ${hecho.id} + ')'">
+                                <i class="fas fa-times"></i> Rechazar
+                            </button>
+                            <button class="accept-btn" th:onclick="'aceptarHecho(' + ${hecho.id} + ')'">
+                                <i class="fas fa-check"></i> Aceptar
+                            </button>
+                            <button class="manage-btn" th:onclick="'location.href=\'/gestionar-hecho/' + ${hecho.id} + '\''">
+                                <i class="fas fa-cog"></i> Gestionar Edición
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+
+    function aceptarHecho(hechoId) {
+        if (confirm('¿Estás seguro de que quieres aceptar este hecho?')) {
+            fetch('/api/hechos/' + hechoId + '/aceptar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': /*[[${_csrf.token}]]*/ ''
+                }
+            })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('Error al aceptar el hecho');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error al aceptar el hecho');
+                });
+        }
+    }
+
+    function rechazarHecho(hechoId) {
+        const motivo = prompt('Ingresa el motivo del rechazo:');
+        if (motivo !== null && motivo.trim() !== '') {
+            fetch('/api/hechos/' + hechoId + '/rechazar', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': /*[[${_csrf.token}]]*/ ''
+                },
+                body: JSON.stringify({ motivo: motivo })
+            })
+                .then(response => {
+                    if (response.ok) {
+                        location.reload();
+                    } else {
+                        alert('Error al rechazar el hecho');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error al rechazar el hecho');
+                });
+        }
+    }
+    /*]]>*/
+</script>
+</body>
+</html>

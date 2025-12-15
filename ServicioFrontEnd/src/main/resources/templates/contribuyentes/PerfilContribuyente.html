@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: html(~{::title}, ~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil de Usuario - Meta Mapa</title>
+<!--    <link th:href="@{/css/perfil-usuario.css}" rel="stylesheet">-->
+    <link rel="stylesheet" href="../../static/css/PerfilContribuyente.css"> <!-- CAMBIAR A DINAMICO CUANDO PROBEMOS CON SPRINGBOOT -->
+</head>
+
+<body>
+<main th:fragment="contenido">
+    <div class="profile-container">
+        <div class="profile-content">
+            <h2 class="main-title">Perfil de Usuario</h2>
+
+            <div class="profile-card">
+                <div class="profile-info-section">
+                    <div class="info-group">
+                        <strong>Nombre</strong>
+                        <p class="info-value" th:text="${#authentication.principal.nombre}">Hajime Isayama</p>
+                    </div>
+
+                    <div class="info-group">
+                        <strong>Email</strong>
+                        <p class="info-value" th:text="${#authentication.principal.email}">shingeki@gmail.com</p>
+                    </div>
+
+                    <div class="info-group">
+                        <strong>Edad</strong>
+                        <p class="info-value" th:text="${#authentication.principal.edad}">26</p>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="profile-image-section">
+                    <div class="profile-image-container">
+                        <img th:src="@{/assets/images/Attack-on-Titan-in-real-life-4.png}" alt="Foto de perfil" class="profile-image">
+                        <button class="change-photo-btn">
+                            <i class="fas fa-camera"></i> Cambiar foto
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

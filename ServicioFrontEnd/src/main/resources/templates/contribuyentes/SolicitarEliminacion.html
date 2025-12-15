@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Solicitar Eliminación - Meta Mapa'">Solicitar Eliminación - Meta Mapa</title>
+    <link rel="stylesheet" href="../../static/css/SolicitarEliminacion.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+<main class="main-container">
+    <div th:fragment="contenido">
+        <div class="deletion-container">
+            <div class="deletion-content">
+                <div class="deletion-header">
+                    <h2 class="deletion-title">Solicitar Eliminación de Hecho</h2>
+                    <p class="deletion-subtitle">Proporciona una descripción detallada explicando por qué este hecho debe ser eliminado del sistema.</p>
+                </div>
+
+                <!-- Mensajes de feedback del servidor -->
+                <div th:if="${mensajeExito}" class="submission-feedback feedback-success">
+                    <i class="fas fa-check-circle feedback-icon"></i>
+                    <span th:text="${mensajeExito}"></span>
+                </div>
+                <div th:if="${mensajeError}" class="submission-feedback feedback-error">
+                    <i class="fas fa-exclamation-circle feedback-icon"></i>
+                    <span th:text="${mensajeError}"></span>
+                </div>
+
+                <!-- NUEVO: Mensaje para solicitud rechazada -->
+                <div th:if="${solicitudRechazada}" class="submission-feedback feedback-warning">
+                    <i class="fas fa-exclamation-triangle feedback-icon"></i>
+                    <span>Tu solicitud de eliminación ha sido rechazada. Por favor, revisa los motivos y contacta al administrador si necesitas más información.</span>
+                </div>
+
+                <form th:action="@{/solicitudes/eliminacion/{id}(id=${hecho.idInterno})}"
+                      th:object="${solicitudForm}"
+                      method="post"
+                      class="deletion-form"
+                      id="deletionForm">
+
+                    <div th:if="${_csrf}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    </div>
+
+                    <div class="fact-preview">
+                        <h3 class="fact-title">Hecho a eliminar</h3>
+                        <div class="fact-card">
+                            <div class="fact-header">
+                                <h4 class="fact-name" th:text="${hecho.titulo}">Título del hecho</h4>
+                                <!-- Estado dinámico basado en si hay una solicitud rechazada -->
+                                <span th:if="${solicitudRechazada}" class="fact-status status-rechazado">Solicitud Rechazada</span>
+                                <span th:unless="${solicitudRechazada}" class="fact-status status-pendiente">Cargado</span>
+                            </div>
+                            <div class="fact-details">
+                                <div class="fact-location">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span th:text="${hecho.provincia}">Provincia</span>
+                                </div>
+                                <div class="fact-date">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span th:text="${hecho.fechaDeCarga}">Fecha de Carga</span>
+                                </div>
+                                <div class="fact-category">
+                                    <i class="fas fa-tag"></i>
+                                    <span th:text="${hecho.categoria}">Categoría</span>
+                                </div>
+                            </div>
+                            <p class="fact-description" th:text="${hecho.descripcion}">
+                                Descripción del hecho...
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="deletion-reason">
+                        <h3 class="reason-title">Descripción detallada del motivo *</h3>
+
+                        <div class="reason-description">
+                            <label for="deletion-details">Explica detalladamente por qué el hecho debe ser eliminado (Mínimo 500, Máximo 1000 caracteres)</label>
+                            <textarea id="deletion-details"
+                                      th:field="*{descripcion}"
+                                      placeholder="El hecho debe eliminarse porque..."
+                                      rows="8"
+                                      maxlength="1000"
+                                      th:disabled="${solicitudRechazada}"></textarea>
+
+                            <!-- Validación en tiempo real -->
+                            <div class="validation-indicator" id="validationIndicator">
+                                <i class="fas fa-info-circle validation-icon"></i>
+                                <span id="validationText">Escribe tu descripción...</span>
+                            </div>
+
+                            <div th:if="${#fields.hasErrors('descripcion')}" class="error-message">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <span th:errors="*{descripcion}">Error en la descripción</span>
+                            </div>
+
+                            <small class="help-text">
+                                Debe proporcionar entre <strong>500 y 1000 caracteres</strong> de justificación.
+                            </small>
+
+                            <!-- Mostrar mensaje si la solicitud fue rechazada -->
+                            <div th:if="${solicitudRechazada}" class="rejection-notice">
+                                <i class="fas fa-ban"></i>
+                                <strong>Nota:</strong> No puedes enviar una nueva solicitud mientras exista una solicitud rechazada activa.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de progreso (se mostrará durante el envío) -->
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">Enviando solicitud...</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" th:onclick="'location.href=\'/hechos/' + ${hecho.idInterno} + '\''">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <!-- Deshabilitar botón si hay solicitud rechazada -->
+                        <button type="submit" class="submit-deletion-btn" id="submitBtn"
+                                th:disabled="${solicitudRechazada}">
+                            <i class="fas fa-paper-plane"></i>
+                            <span th:if="${solicitudRechazada}">Solicitud Rechazada</span>
+                            <span th:unless="${solicitudRechazada}">Enviar solicitud</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('deletionForm');
+        const textarea = document.getElementById('deletion-details');
+        const validationIndicator = document.getElementById('validationIndicator');
+        const validationText = document.getElementById('validationText');
+        const submitBtn = document.getElementById('submitBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+
+        const MIN_CHARS = 500;
+        const MAX_CHARS = 1000;
+        let isSubmitting = false;
+
+        // Verificar si hay solicitud rechazada (deshabilitar todo)
+        const isRejected = /*[[${solicitudRechazada}]]*/ false;
+
+        if (isRejected) {
+            // Deshabilitar validación si la solicitud está rechazada
+            submitBtn.disabled = true;
+            textarea.disabled = true;
+            return;
+        }
+
+        // Función para actualizar la validación en tiempo real
+        function updateValidation() {
+            const currentLength = textarea.value.trim().length;
+
+            // Actualizar clases del textarea
+            if (currentLength === 0) {
+                textarea.classList.remove('validation-valid', 'validation-invalid');
+                validationIndicator.style.display = 'none';
+                submitBtn.disabled = true;
+                return;
+            }
+
+            validationIndicator.style.display = 'flex';
+
+            if (currentLength < MIN_CHARS) {
+                // Demasiado corto
+                const remaining = MIN_CHARS - currentLength;
+                textarea.classList.remove('validation-valid');
+                textarea.classList.add('validation-invalid');
+                validationIndicator.classList.remove('validation-valid');
+                validationIndicator.classList.add('validation-invalid');
+                validationText.textContent = `Faltan ${remaining} caracteres para alcanzar el mínimo requerido (${MIN_CHARS})`;
+                submitBtn.disabled = true;
+
+            } else if (currentLength > MAX_CHARS) {
+                // Demasiado largo
+                const excess = currentLength - MAX_CHARS;
+                textarea.classList.remove('validation-valid');
+                textarea.classList.add('validation-invalid');
+                validationIndicator.classList.remove('validation-valid');
+                validationIndicator.classList.add('validation-invalid');
+                validationText.textContent = `Excede el límite por ${excess} caracteres. Máximo permitido: ${MAX_CHARS}`;
+                submitBtn.disabled = true;
+
+            } else if (currentLength >= MIN_CHARS && currentLength <= MAX_CHARS) {
+                // Válido
+                textarea.classList.remove('validation-invalid');
+                textarea.classList.add('validation-valid');
+                validationIndicator.classList.remove('validation-invalid');
+                validationIndicator.classList.add('validation-valid');
+                validationText.textContent = `✅ Descripción válida (${currentLength}/${MAX_CHARS} caracteres)`;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Event listener para el textarea
+        textarea.addEventListener('input', updateValidation);
+
+        // Inicializar validación
+        updateValidation();
+
+        // Simular progreso de envío
+        function simulateProgress() {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressFill.style.width = `${progress}%`;
+
+                if (progress >= 90) {
+                    progressText.textContent = 'Procesando solicitud...';
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    progressText.textContent = '¡Solicitud enviada con éxito!';
+
+                    // Esperar un momento y luego redirigir o actualizar
+                    setTimeout(() => {
+                        // Aquí normalmente redirigirías o mostrarías un mensaje de éxito
+                        console.log('Solicitud enviada correctamente');
+                    }, 1000);
+                }
+            }, 150);
+        }
+
+        // Manejar el envío del formulario
+        form.addEventListener('submit', function(e) {
+            const currentLength = textarea.value.trim().length;
+
+            // Validación final del lado del cliente
+            if (currentLength < MIN_CHARS) {
+                e.preventDefault();
+                showAlert('error', `La descripción debe contener al menos ${MIN_CHARS} caracteres. Actual: ${currentLength}`);
+                textarea.focus();
+                return;
+            }
+
+            if (currentLength > MAX_CHARS) {
+                e.preventDefault();
+                showAlert('error', `La descripción no puede exceder los ${MAX_CHARS} caracteres. Actual: ${currentLength}`);
+                textarea.focus();
+                return;
+            }
+
+            if (isSubmitting) {
+                e.preventDefault();
+                return;
+            }
+
+            // Confirmación antes de enviar
+            if (!confirm('¿Estás seguro de que deseas enviar la solicitud de eliminación?\n\nEsta acción no se puede deshacer.')) {
+                e.preventDefault();
+                return;
+            }
+
+            // Mostrar indicadores de envío
+            isSubmitting = true;
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+            progressContainer.style.display = 'block';
+
+            // Simular progreso (en producción esto sería real)
+            simulateProgress();
+
+            // En producción, el formulario se enviaría normalmente
+            // Para demo, podemos prevenir el envío real y simular éxito
+            // e.preventDefault();
+            // setTimeout(() => {
+            //     showSubmissionSuccess();
+            // }, 2000);
+        });
+
+        // Función para mostrar alertas
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `submission-feedback feedback-${type}`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'} feedback-icon"></i>
+                <span>${message}</span>
+            `;
+
+            // Insertar después del header
+            const header = document.querySelector('.deletion-header');
+            header.parentNode.insertBefore(alertDiv, header.nextSibling);
+
+            // Remover después de 5 segundos
+            setTimeout(() => {
+                alertDiv.style.opacity = '0';
+                alertDiv.style.transform = 'translateY(-10px)';
+                setTimeout(() => alertDiv.remove(), 300);
+            }, 5000);
+        }
+
+        // Función para mostrar éxito de envío (para demo)
+        function showSubmissionSuccess() {
+            isSubmitting = false;
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar solicitud';
+            progressContainer.style.display = 'none';
+
+            showAlert('success', '✅ Solicitud enviada correctamente. Será revisada por un administrador.');
+
+            // Limpiar formulario (opcional)
+            // textarea.value = '';
+            // updateValidation();
+        }
+
+        // Prevenir reenvío accidental con F5
+        window.addEventListener('beforeunload', function(e) {
+            if (isSubmitting) {
+                e.preventDefault();
+                e.returnValue = 'Hay una solicitud en proceso. ¿Estás seguro de que quieres salir?';
+            }
+        });
+    });
+    /*]]>*/
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: html(~{::title}, ~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil de Administrador - Meta Mapa</title>
+<!--    <link th:href="@{/css/perfil-admin.css}" rel="stylesheet">    DINAMICO-->
+    <link rel="stylesheet" href="../../static/css/PerfilAdmin.css"> <!-- CAMBIAR A DINAMICO CUANDO PROBEMOS CON SPRINGBOOT -->
+</head>
+
+<body>
+<main th:fragment="contenido">
+    <div class="admin-profile-container">
+        <div class="admin-profile-content">
+            <h2 class="profile-main-title">Perfil de Administrador</h2>
+
+            <div class="profile-info-card">
+                <div class="profile-image-section">
+                    <img th:src="@{/assets/images/Attack-on-Titan-in-real-life-4.png}" alt="Foto de perfil" class="profile-image-large">
+                </div>
+
+                <div class="profile-info-section">
+                    <div class="info-group">
+                        <strong>Nombre Completo:</strong>
+                        <p class="info-value">Hajime Isayama</p>
+                    </div>
+
+                    <div class="info-group">
+                        <strong>Contacto:</strong>
+                        <p class="info-value">+54 11 4477 2233</p>
+                    </div>
+
+                    <button class="admin-action-btn">
+                        <i class="fas fa-cog"></i> Administrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

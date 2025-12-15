@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Gestionar Edición - Meta Mapa'">Gestionar Edición - Meta Mapa</title>
+    <!--    <link rel="stylesheet" th:href="@{/css/GestionarEdicionHecho.css}">-->
+    <link rel="stylesheet" href="../../static/css/GestionarEdicionHecho.css"> <!-- CAMBIAR A DINAMICO CUANDO PROBEMOS CON SPRINGBOOT -->
+</head>
+
+<body>
+<main class="main-container">
+    <div th:fragment="contenido">
+        <div class="edit-container">
+            <div class="edit-content">
+                <div class="edit-header">
+                    <h2 class="edit-title">Gestionar Edición</h2>
+                    <p class="edit-subtitle">Modifica los detalles del hecho pendiente de aprobación</p>
+
+                    <div class="request-info">
+                        <p><strong>Solicitud:</strong>
+                            <span th:text="${hecho.titulo} + ' - ' + ${hecho.usuario.nombre}">Título - Usuario</span>
+                        </p>
+                        <p><strong>Fecha de envío:</strong>
+                            <span th:text="${#temporals.format(hecho.fechaCreacion, 'dd/MM/yyyy HH:mm')}">fecha</span>
+                        </p>
+                        <p><strong>Estado actual:</strong>
+                            <span th:classappend="'status-' + ${hecho.estado}"
+                                  th:text="${hecho.estado}">Estado</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <form class="edit-form" th:action="@{/admin/hechos/{id}/aprobar(id=${hecho.id})}" th:object="${hechoForm}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <div class="form-group">
+                        <label for="titulo">Título del Hecho *</label>
+                        <input type="text" id="titulo" th:field="*{titulo}" required
+                               th:classappend="${#fields.hasErrors('titulo')} ? 'error' : ''">
+                        <div th:if="${#fields.hasErrors('titulo')}" class="error-message">
+                            <span th:errors="*{titulo}">Error en título</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción *</label>
+                        <textarea id="descripcion" th:field="*{descripcion}" rows="5" required
+                                  th:classappend="${#fields.hasErrors('descripcion')} ? 'error' : ''"></textarea>
+                        <div th:if="${#fields.hasErrors('descripcion')}" class="error-message">
+                            <span th:errors="*{descripcion}">Error en descripción</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="categoria">Categoría *</label>
+                        <select id="categoria" th:field="*{categoriaId}" required
+                                th:classappend="${#fields.hasErrors('categoriaId')} ? 'error' : ''">
+                            <option value="">Seleccionar categoría</option>
+                            <option th:each="categoria : ${categorias}"
+                                    th:value="${categoria.id}"
+                                    th:text="${categoria.nombre}"
+                                    th:selected="${categoria.id == hecho.categoria.id}">
+                            </option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('categoriaId')}" class="error-message">
+                            <span th:errors="*{categoriaId}">Error en categoría</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ubicacion">Ubicación</label>
+                        <input type="text" id="ubicacion" th:field="*{ubicacion}"
+                               placeholder="Dirección o referencia de ubicación">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="latitud">Latitud</label>
+                        <input type="number" id="latitud" th:field="*{latitud}" step="any"
+                               placeholder="Coordenada latitud">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="longitud">Longitud</label>
+                        <input type="number" id="longitud" th:field="*{longitud}" step="any"
+                               placeholder="Coordenada longitud">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="observaciones">Observaciones Internas</label>
+                        <textarea id="observaciones" th:field="*{observaciones}" rows="3"
+                                  placeholder="Notas o comentarios para el equipo de revisión"></textarea>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Información Adicional</h3>
+                        <div class="form-row">
+                            <div class="form-group half">
+                                <label for="prioridad">Prioridad</label>
+                                <select id="prioridad" th:field="*{prioridad}">
+                                    <option value="BAJA">Baja</option>
+                                    <option value="MEDIA">Media</option>
+                                    <option value="ALTA">Alta</option>
+                                </select>
+                            </div>
+                            <div class="form-group half">
+                                <label for="visibilidad">Visibilidad</label>
+                                <select id="visibilidad" th:field="*{visibilidad}">
+                                    <option value="PUBLICO">Público</option>
+                                    <option value="PRIVADO">Privado</option>
+                                    <option value="INTERNO">Solo administradores</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" th:onclick="'location.href=\'/admin/hechos-pendientes\''">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                        <button type="button" class="save-btn" onclick="guardarCambios()">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-check-double"></i> Aprobar y Publicar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+
+    function guardarCambios() {
+        const form = document.querySelector('.edit-form');
+        const formData = new FormData(form);
+
+        // Convertir FormData a JSON
+        const jsonData = {};
+        formData.forEach((value, key) => {
+            jsonData[key] = value;
+        });
+
+        fetch('/api/hechos/' + /*[[${hecho.id}]]*/ + '/guardar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': /*[[${_csrf.token}]]*/ ''
+            },
+            body: JSON.stringify(jsonData)
+        })
+            .then(response => {
+                if (response.ok) {
+                    alert('Cambios guardados correctamente. El hecho permanece en estado pendiente.');
+                } else {
+                    alert('Error al guardar los cambios');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error al guardar los cambios');
+            });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const submitBtn = document.querySelector('.submit-btn');
+
+        submitBtn.addEventListener('click', function(e) {
+            if(!confirm('¿Estás seguro de que deseas aprobar y publicar este hecho?')) {
+                e.preventDefault();
+            }
+        });
+
+        // Validación de coordenadas
+        const latitudInput = document.getElementById('latitud');
+        const longitudInput = document.getElementById('longitud');
+
+        if(latitudInput && longitudInput) {
+            latitudInput.addEventListener('change', validarCoordenadas);
+            longitudInput.addEventListener('change', validarCoordenadas);
+        }
+
+        function validarCoordenadas() {
+            const lat = parseFloat(latitudInput.value);
+            const lng = parseFloat(longitudInput.value);
+
+            if(lat && (lat < -90 || lat > 90)) {
+                alert('La latitud debe estar entre -90 y 90 grados');
+                latitudInput.focus();
+            }
+
+            if(lng && (lng < -180 || lng > 180)) {
+                alert('La longitud debe estar entre -180 y 180 grados');
+                longitudInput.focus();
+            }
+        }
+    });
+    /*]]>*/
+</script>
+</body>
+</html>

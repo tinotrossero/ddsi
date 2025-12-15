@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Gestión Solicitud - Meta Mapa'">Gestión Solicitud - Meta Mapa</title>
+    <!--    <link th:href="@{/css/GestionarSolicitud.css}" rel="stylesheet">    DINAMICO-->
+    <link rel="stylesheet" href="../../static/css/GestionarSolicitud.css"> <!-- CAMBIAR A DINAMICO CUANDO PROBEMOS CON SPRINGBOOT -->
+</head>
+
+<body>
+<main class="main-container">
+    <div th:fragment="contenido">
+        <div class="request-container">
+            <div class="request-content">
+                <div class="request-header">
+                    <h2 class="request-title">GESTIÓN: APROBAR/RECHAZAR SOLICITUDES</h2>
+
+                    <div class="request-info">
+                        <div class="info-item">
+                            <strong>ID:</strong>
+                            <span th:text="${solicitud.id}">123456789</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Solicitud de:</strong>
+                            <span th:text="${solicitud.usuario.nombreCompleto}">Usuario</span>
+                            <span th:text="'(@' + ${solicitud.usuario.username} + ')'"
+                                  class="username">@username</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Fecha:</strong>
+                            <span th:text="${#temporals.format(solicitud.fechaCreacion, 'dd/MM/yyyy HH:mm')}">15/11/2023 14:30</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Estado:</strong>
+                            <span th:classappend="'status-' + ${solicitud.estado.toLowerCase()}"
+                                  th:text="${solicitud.estado}">Pendiente</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="request-details">
+                    <h3>Descripción de la Solicitud</h3>
+                    <div class="description-box">
+                        <p th:text="${solicitud.descripcion}">Descripción del hecho...</p>
+                    </div>
+
+                    <div class="additional-info">
+                        <h4>Información Adicional</h4>
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <strong>Categoría propuesta:</strong>
+                                <span th:text="${solicitud.categoria.nombre}">Categoría</span>
+                            </div>
+                            <div class="info-card">
+                                <strong>Ubicación:</strong>
+                                <span th:text="${solicitud.ubicacion != null && !solicitud.ubicacion.isEmpty() ? solicitud.ubicacion : 'No especificada'}">
+                                    Ubicación
+                                </span>
+                            </div>
+                            <div class="info-card">
+                                <strong>Prioridad:</strong>
+                                <span th:classappend="'priority-' + ${solicitud.prioridad.toLowerCase()}"
+                                      th:text="${solicitud.prioridad}">Prioridad</span>
+                            </div>
+                            <div class="info-card">
+                                <strong>Archivos adjuntos:</strong>
+                                <span th:if="${solicitud.archivos != null && !solicitud.archivos.empty}"
+                                      th:text="${#lists.size(solicitud.archivos)} + ' ' +
+                                              (${#lists.size(solicitud.archivos)} == 1 ? 'archivo' : 'archivos')">
+                                    archivos
+                                </span>
+                                <span th:if="${solicitud.archivos == null || solicitud.archivos.empty}">
+                                    Sin archivos
+                                </span>
+                            </div>
+                            <div class="info-card" th:if="${solicitud.latitud != null && solicitud.longitud != null}">
+                                <strong>Coordenadas:</strong>
+                                <span th:text="'(' + ${#numbers.formatDecimal(solicitud.latitud, 1, 6)} + ', ' + ${#numbers.formatDecimal(solicitud.longitud, 1, 6)} + ')'">
+                                    Coordenadas
+                                </span>
+                            </div>
+                            <div class="info-card">
+                                <strong>Email contacto:</strong>
+                                <span th:text="${solicitud.usuario.email}">email@ejemplo.com</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Galería de archivos adjuntos -->
+                    <div th:if="${solicitud.archivos != null && !solicitud.archivos.empty}" class="attachments-section">
+                        <h4>Archivos Adjuntos</h4>
+                        <div class="attachments-grid">
+                            <div th:each="archivo : ${solicitud.archivos}" class="attachment-item">
+                                <i class="fas fa-file-image" th:if="${archivo.tipo.startsWith('image')}"></i>
+                                <i class="fas fa-file-pdf" th:if="${archivo.tipo.contains('pdf')}"></i>
+                                <i class="fas fa-file-video" th:if="${archivo.tipo.startsWith('video')}"></i>
+                                <i class="fas fa-file" th:if="${!archivo.tipo.startsWith('image') && !archivo.tipo.contains('pdf') && !archivo.tipo.startsWith('video')}"></i>
+                                <span th:text="${archivo.nombreOriginal}">archivo.jpg</span>
+                                <a th:href="@{/api/archivos/{id}(id=${archivo.id})}"
+                                   class="download-btn"
+                                   title="Descargar archivo"
+                                   target="_blank">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                <a th:if="${archivo.tipo.startsWith('image')}"
+                                   th:href="@{/api/archivos/{id}(id=${archivo.id})}"
+                                   class="preview-btn"
+                                   title="Vista previa"
+                                   target="_blank">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historial de la solicitud -->
+                    <div th:if="${solicitud.historial != null && !solicitud.historial.empty}" class="history-section">
+                        <h4>Historial de la Solicitud</h4>
+                        <div class="history-timeline">
+                            <div th:each="evento : ${solicitud.historial}" class="history-event">
+                                <div class="event-date" th:text="${#temporals.format(evento.fecha, 'dd/MM/yyyy HH:mm')}">
+                                    Fecha
+                                </div>
+                                <div class="event-action" th:text="${evento.accion}">
+                                    Acción
+                                </div>
+                                <div th:if="${evento.comentario != null && !evento.comentario.isEmpty()}"
+                                     class="event-comment" th:text="${evento.comentario}">
+                                    Comentario
+                                </div>
+                                <div class="event-user" th:text="'Por: ' + ${evento.usuario.nombreCompleto}">
+                                    Usuario
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="action-section">
+                    <h3>Acciones</h3>
+                    <form th:action="@{/admin/solicitudes/{id}/procesar(id=${solicitud.id})}" method="post" class="action-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                        <div class="action-buttons">
+                            <button type="button" class="accept-btn" onclick="procesarSolicitud('APROBADA')">
+                                <i class="fas fa-check-circle"></i> Aprobar Solicitud
+                            </button>
+                            <button type="button" class="reject-btn" onclick="procesarSolicitud('RECHAZADA')">
+                                <i class="fas fa-times-circle"></i> Rechazar Solicitud
+                            </button>
+                            <button type="button" class="review-btn" onclick="procesarSolicitud('REVISION')">
+                                <i class="fas fa-edit"></i> Enviar a Revisión
+                            </button>
+                        </div>
+
+                        <div class="feedback-section">
+                            <label for="comentario">Comentario (opcional):</label>
+                            <textarea id="comentario" name="comentario"
+                                      placeholder="Agregar comentario o feedback para el solicitante..."
+                                      rows="3"
+                                      th:value="${solicitudForm?.comentario}"></textarea>
+                            <small class="help-text">
+                                Este comentario será visible para el usuario que envió la solicitud.
+                            </small>
+                        </div>
+
+                        <input type="hidden" id="accion" name="accion" value="" />
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+
+    function procesarSolicitud(accion) {
+        const comentario = document.getElementById('comentario').value;
+        const accionInput = document.getElementById('accion');
+        const form = document.querySelector('.action-form');
+
+        const mensajes = {
+            'APROBADA': '¿Estás seguro de que deseas APROBAR esta solicitud?',
+            'RECHAZADA': '¿Estás seguro de que deseas RECHAZAR esta solicitud?',
+            'REVISION': '¿Estás seguro de que deseas enviar esta solicitud a REVISIÓN?'
+        };
+
+        const confirmMessage = mensajes[accion] || '¿Estás seguro de que deseas realizar esta acción?';
+
+        if (confirm(confirmMessage)) {
+            accionInput.value = accion;
+            form.submit();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Validar comentario para rechazo
+        const rejectBtn = document.querySelector('.reject-btn');
+        const comentarioTextarea = document.getElementById('comentario');
+
+        rejectBtn.addEventListener('click', function(e) {
+            const comentario = comentarioTextarea.value.trim();
+            if (comentario === '') {
+                if (!confirm('¿Estás seguro de que deseas rechazar esta solicitud sin agregar un comentario? Se recomienda proporcionar feedback al usuario.')) {
+                    e.preventDefault();
+                    comentarioTextarea.focus();
+                }
+            }
+        });
+
+        // Auto-expand textarea
+        comentarioTextarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+    });
+    /*]]>*/
+</script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #E8E6F2;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* HEADER ESTILOS */
+header {
+    background-color: #35327D;
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    flex-wrap: nowrap;
+}
+
+.header-left h1 {
+    color: white;
+    margin: 0;
+    font-size: 24px;
+}
+
+.header-left h2 {
+    color: white;
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+}
+
+.header-right {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.user-profile-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+    cursor: pointer;
+}
+
+.profile-pic-small {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+/* BOTONES */
+.login-btn, .register-btn, .logout-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.login-btn, .logout-btn {
+    background-color: transparent;
+    color: white;
+    border: 1px solid white;
+}
+
+.login-btn:hover, .logout-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.register-btn {
+    background-color: #3498db;
+    color: white;
+}
+
+.register-btn:hover {
+    background-color: #2980b9;
+}
+
+/* CONTAINER PRINCIPAL UNIFICADO */
+.main-container {
+    flex: 1;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.main-header {
+    text-align: center;
+    margin-bottom: 50px;
+    width: 100%;
+}
+
+.main-header h2 {
+    font-size: 2.5rem;
+    color: #35327D;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    position: relative;
+}
+
+/* línea decorativa debajo del título */
+.main-header h2::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 4px;
+    background: linear-gradient(90deg, #35327D, #5b57c9);
+    margin: 10px auto 0 auto;
+    border-radius: 2px;
+}
+
+/* subtítulo */
+.main-header p {
+    font-size: 1.2rem;
+    color: #555;
+}
+
+.content-wrapper {
+    width: 100%;
+    max-width: 1400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 50px;
+    width: 100%;
+}
+
+.page-title {
+    color: #35327D;
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.page-subtitle {
+    color: #666;
+    font-size: 1.2rem;
+    font-style: italic;
+}
+
+/* GRID DE ACCIONES UNIFICADO - CORREGIDO Y CENTRADO */
+.actions-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px;
+    margin-top: 30px;
+    width: 100%;
+    max-width: 1400px;
+}
+
+/* TARJETAS DE ACCIÓN UNIFICADAS - CORREGIDAS Y CENTRADAS */
+.action-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    min-height: 280px;
+    width: 300px;
+    flex: 0 0 auto;
+}
+
+.action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.action-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #35327D, #5b57c9);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    flex-shrink: 0;
+}
+
+.action-icon i {
+    font-size: 1.8rem;
+    color: white;
+}
+
+.action-card h3 {
+    color: #35327D;
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+    font-weight: bold;
+    width: 100%;
+    line-height: 1.3;
+}
+
+.action-card p {
+    color: #666;
+    margin-bottom: 20px;
+    line-height: 1.4;
+    flex-grow: 1;
+    width: 100%;
+    font-size: 0.95rem;
+}
+
+.action-btn {
+    padding: 10px 25px;
+    background: #35327D;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    width: 90%;
+    max-width: 180px;
+    text-decoration: none;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.action-btn:hover {
+    background: #2a2764;
+}
+
+/* ESTILOS PARA LOGIN */
+.login-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+.login-box {
+    background-color: #D1C7C7;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    padding: 40px;
+    width: 100%;
+    max-width: 450px;
+}
+
+.login-title {
+    text-align: center;
+    color: #35327D;
+    margin-bottom: 30px;
+    font-size: 1.8rem;
+}
+
+/* FOOTER */
+footer {
+    background-color: #35327D;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.footer-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.footer-title {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+}
+
+.contact-info {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* COLORES VARIADOS PARA LAS TARJETAS */
+.action-card:nth-child(1) .action-icon {
+    background: linear-gradient(135deg, #35327D, #6c63ff);
+}
+
+.action-card:nth-child(2) .action-icon {
+    background: linear-gradient(135deg, #35327D, #ff6b6b);
+}
+
+.action-card:nth-child(3) .action-icon {
+    background: linear-gradient(135deg, #35327D, #4ecdc4);
+}
+
+.action-card:nth-child(4) .action-icon {
+    background: linear-gradient(135deg, #35327D, #45b7d1);
+}
+
+.action-card:nth-child(5) .action-icon {
+    background: linear-gradient(135deg, #35327D, #96ceb4);
+}
+
+.action-card:nth-child(6) .action-icon {
+    background: linear-gradient(135deg, #35327D, #feca57);
+}
+
+.action-card:nth-child(7) .action-icon {
+    background: linear-gradient(135deg, #35327D, #ff9ff3);
+}
+
+.action-card:nth-child(8) .action-icon {
+    background: linear-gradient(135deg, #35327D, #54a0ff);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1200px) {
+    .actions-grid {
+        gap: 20px;
+    }
+
+    .action-card {
+        width: 280px;
+    }
+}
+
+@media (max-width: 992px) {
+    .action-card {
+        width: 260px;
+        min-height: 260px;
+        padding: 20px 15px;
+    }
+
+    .action-icon {
+        width: 65px;
+        height: 65px;
+    }
+
+    .action-icon i {
+        font-size: 1.6rem;
+    }
+
+    .action-card h3 {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .actions-grid {
+        gap: 20px;
+        max-width: 400px;
+    }
+
+    .action-card {
+        width: 100%;
+        max-width: 350px;
+        min-height: 240px;
+    }
+
+    .page-title {
+        font-size: 1.8rem;
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+    }
+
+    .user-profile-header span {
+        display: none;
+    }
+
+    header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .header-right {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .contact-info {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 1.6rem;
+    }
+
+    .action-icon {
+        width: 60px;
+        height: 60px;
+    }
+
+    .action-icon i {
+        font-size: 1.5rem;
+    }
+
+    .action-card h3 {
+        font-size: 1.1rem;
+    }
+
+    .action-card {
+        padding: 18px 12px;
+        min-height: 220px;
+    }
+
+    .action-btn {
+        padding: 8px 20px;
+        font-size: 0.9rem;
+        width: 85%;
+    }
+
+    .login-box {
+        padding: 30px 20px;
+    }
+
+    .main-header h2 {
+        font-size: 2rem;
+        margin-bottom: 30px;
+    }
+
+    .main-header p {
+        font-size: 1.1rem;
+    }
+    /* PaginaPrincipal.css (AGREGAR AL FINAL, si los estilos inline fallan) */
+
+    .modal-global {
+        /* Esto ayuda a asegurar la posición y la capa superior */
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.4);
+
+        /* El JavaScript lo cambia a 'flex' */
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content-success {
+        /* Estilos del contenido */
+        background-color: #fefefe;
+        margin: auto;
+        padding: 20px;
+        border: 1px solid #2ecc71;
+        width: 80%;
+        max-width: 400px;
+        text-align: center;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+}

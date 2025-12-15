@@ -1,0 +1,465 @@
+/* legal.css - Versión Mejorada */
+/* Asegura que el main-container ocupe el espacio para que el footer heredado se posicione correctamente */
+.main-container {
+    display: flex; /* Añadido para mejor control del flujo en la página de contenido */
+    flex-direction: column;
+    min-height: 100vh; /* Asegura que el contenido ocupe al menos la altura de la ventana */
+}
+
+.legal-container {
+    flex: 1;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e8e6f2 100%);
+    /* min-height: 100vh; se elimina para que el main-container lo gestione y el footer quede abajo */
+}
+
+.legal-content {
+    width: 100%;
+    max-width: 1200px;
+}
+
+/* Encabezado Mejorado */
+.legal-header {
+    text-align: center;
+    margin-bottom: 50px;
+    padding: 50px 40px;
+    background: linear-gradient(135deg, #35327D 0%, #4a4596 100%);
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(53, 50, 125, 0.2);
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.legal-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+    background-size: cover;
+}
+
+.legal-title {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    font-weight: 700;
+    position: relative;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.legal-subtitle {
+    font-size: 1.3rem;
+    margin-bottom: 25px;
+    opacity: 0.9;
+    font-weight: 300;
+}
+
+.last-updated {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    backdrop-filter: blur(10px);
+}
+
+/* Contenido Principal Mejorado */
+.legal-main-simple {
+    background: white;
+    border-radius: 20px;
+    padding: 50px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.legal-section-simple {
+    margin-bottom: 60px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid #e8e6f2;
+    position: relative;
+}
+
+.legal-section-simple:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.legal-section-simple h2 {
+    color: #35327D;
+    font-size: 2.2rem;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid #e8e6f2;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.legal-section-simple h2::before {
+    content: '⚖️';
+    font-size: 1.8rem;
+}
+
+.legal-section-simple h3 {
+    color: #2a2764;
+    font-size: 1.5rem;
+    margin: 35px 0 20px 0;
+    padding-left: 20px;
+    border-left: 4px solid #35327D;
+}
+
+.legal-section-simple p {
+    line-height: 1.8;
+    color: #444;
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+}
+
+/* Listas Mejoradas */
+.legal-section-simple ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 25px 0;
+}
+
+.legal-section-simple li {
+    padding: 15px 20px 15px 50px;
+    margin-bottom: 12px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border-left: 4px solid #35327D;
+    position: relative;
+    transition: all 0.3s ease;
+    font-size: 1.05rem;
+}
+
+.legal-section-simple li:hover {
+    background: #e8e6f2;
+    transform: translateX(5px);
+}
+
+.legal-section-simple li::before {
+    content: '✓';
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #35327D;
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+.legal-section-simple li strong {
+    color: #2a2764;
+    font-weight: 600;
+}
+
+/* Mensajes Importantes Mejorados */
+.important-message {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border: 2px solid #e67e22;
+    border-radius: 15px;
+    padding: 25px;
+    margin: 30px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.important-message::before {
+    content: '⚠️';
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    font-size: 1.5rem;
+}
+
+.important-message strong {
+    color: #e67e22;
+    font-size: 1.2rem;
+}
+
+/* Secciones Especiales */
+.privacy-section {
+    background: linear-gradient(135deg, #e8f4fd 0%, #d1ecf1 100%);
+    border-radius: 15px;
+    padding: 30px;
+    margin: 30px 0;
+    border: 2px solid #bee5eb;
+}
+
+.rights-section {
+    background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+    border-radius: 15px;
+    padding: 30px;
+    margin: 30px 0;
+    border: 2px solid #c3e6cb;
+}
+
+.contact-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 15px;
+    padding: 30px;
+    margin: 30px 0;
+    border: 2px solid #dee2e6;
+}
+
+/* Grid de Características */
+.features-grid-legal {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin: 30px 0;
+}
+
+.feature-card-legal {
+    background: white;
+    padding: 30px 25px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.feature-card-legal:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    border-color: #35327D;
+}
+
+.feature-icon-legal {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    color: #35327D;
+}
+
+.feature-title-legal {
+    color: #35327D;
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.feature-description-legal {
+    color: #666;
+    line-height: 1.6;
+}
+
+/* Pie de Página Legal Mejorado */
+.legal-footer-simple {
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 3px solid #e8e6f2; /* O un color más oscuro si coincide con tu tema */
+    text-align: center;
+    background: #2a2764; /* Fondo oscuro, puedes ajustarlo para que coincida con el azul oscuro de tu imagen */
+    color: white; /* Asegura que el texto general del footer sea blanco */
+    padding: 30px;
+    border-radius: 15px; /* Si quieres el redondeado */
+}
+
+.legal-footer-simple p {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.legal-footer-simple strong {
+    color: #35327D;
+}
+
+.legal-notice {
+    color: #e0e0e0; /* Cambiado a un color claro para que contraste con el fondo oscuro */
+    font-style: italic;
+    line-height: 1.7;
+    max-width: 800px;
+    margin: 20px auto 0;
+    padding: 20px;
+    background: transparent; /* CAMBIO CLAVE: Hace que el fondo sea transparente */
+    border-radius: 10px;
+    border-left: 4px solid #4a4596; /* Color de borde que combine con tu tema oscuro */
+}
+/* Animaciones */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.legal-section-simple {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.legal-section-simple:nth-child(2) { animation-delay: 0.1s; }
+.legal-section-simple:nth-child(3) { animation-delay: 0.2s; }
+.legal-section-simple:nth-child(4) { animation-delay: 0.3s; }
+
+/* Efectos de Scroll */
+.legal-section-simple {
+    scroll-margin-top: 80px;
+}
+
+/* Responsive Design Mejorado */
+@media (max-width: 768px) {
+    .legal-container {
+        padding: 20px 15px;
+    }
+
+    .legal-header {
+        padding: 40px 25px;
+        margin-bottom: 30px;
+    }
+
+    .legal-title {
+        font-size: 2.2rem;
+    }
+
+    .legal-subtitle {
+        font-size: 1.1rem;
+    }
+
+    .legal-main-simple {
+        padding: 30px 20px;
+        border-radius: 15px;
+    }
+
+    .legal-section-simple {
+        margin-bottom: 40px;
+        padding-bottom: 30px;
+    }
+
+    .legal-section-simple h2 {
+        font-size: 1.8rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .legal-section-simple h3 {
+        font-size: 1.3rem;
+    }
+
+    .legal-section-simple li {
+        padding: 12px 15px 12px 45px;
+        font-size: 1rem;
+    }
+
+    .features-grid-legal {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .feature-card-legal {
+        padding: 25px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .legal-header {
+        padding: 30px 20px;
+    }
+
+    .legal-title {
+        font-size: 1.8rem;
+    }
+
+    .legal-main-simple {
+        padding: 25px 15px;
+    }
+
+    .legal-section-simple h2 {
+        font-size: 1.6rem;
+    }
+
+    .legal-section-simple h3 {
+        font-size: 1.2rem;
+        padding-left: 15px;
+    }
+
+    .legal-section-simple p {
+        font-size: 1rem;
+    }
+
+    .important-message {
+        padding: 20px 15px;
+    }
+
+    .legal-footer-simple {
+        padding: 20px 15px;
+    }
+}
+
+/* Efectos de Partículas para Fondo */
+.particles-legal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.particle-legal {
+    position: absolute;
+    background: rgba(53, 50, 125, 0.05);
+    border-radius: 50%;
+    animation: float-legal 8s ease-in-out infinite;
+}
+
+@keyframes float-legal {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-20px) rotate(180deg);
+    }
+}
+
+/* Mejoras de Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+    .legal-section-simple,
+    .feature-card-legal,
+    .legal-section-simple li {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* Modo Oscuro (Opcional) */
+@media (prefers-color-scheme: dark) {
+    .legal-container {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
+
+    .legal-main-simple {
+        background: #2d3748;
+        color: #e2e8f0;
+    }
+
+    .legal-section-simple h2,
+    .legal-section-simple h3 {
+        color: #e2e8f0;
+    }
+
+    .legal-section-simple p {
+        color: #cbd5e0;
+    }
+
+    .legal-section-simple li {
+        background: #4a5568;
+        color: #e2e8f0;
+    }
+}

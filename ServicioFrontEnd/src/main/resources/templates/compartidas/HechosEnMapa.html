@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Interactivo de Hechos</title>
+
+    <!-- FontAwesome -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/HechosEnMapa.css">
+</head>
+<body>
+<header>
+    <div class="header-left" onclick="location.href='/PaginaPrincipal'">
+        <h1>Meta Mapa</h1>
+        <h2>Sistema de gestión de mapeos colaborativos</h2>
+    </div>
+    <div class="header-right">
+        <!-- Usuarios NO autenticados (sin dialecto de seguridad) -->
+        <div sec:authorize="!isAuthenticated()">
+            <button class="login-btn" th:onclick="|location.href='@{/auth/login}'|">
+                <i class="fas fa-user"></i> Iniciar Sesión
+            </button>
+            <button class="register-btn" th:onclick="|location.href='@{/auth/register}'|">Registrarse</button>
+        </div>
+
+        <!-- Usuarios autenticados con rol CONTRIBUYENTE (usando isUserInRole) -->
+        <div sec:authorize="hasRole('CONTRIBUYENTE')">
+            <div class="user-profile-header" style="cursor:pointer;">
+                <span sec:authentication="name">Usuario</span>
+            </div>
+            <button class="logout-btn" onclick="location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+        <!-- Usuarios autenticados con rol ADMIN -->
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="user-profile-header" style="cursor:pointer;">
+                <span sec:authentication="name">Administrador</span>
+            </div>
+            <button class="logout-btn" onclick="location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="map-page-container">
+    <div class="map-header-section">
+        <h2 class="map-title">Mapa Interactivo de Hechos</h2>
+        <p class="map-subtitle">Explora y visualiza los hechos geolocalizados en el mapa</p>
+
+        <div class="map-controls">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Buscar hechos..." class="search-input">
+            </div>
+            <div class="filter-group">
+                <label for="categoria-filter">Filtrar por categoría:</label>
+                <select id="categoria-filter" class="filter-select">
+                    <option value="">Todas las categorías</option>
+                    <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}">Categoría</option>
+                </select>
+            </div>
+            <button class="current-location-btn" id="currentLocationBtn">
+                <i class="fas fa-location-arrow"></i> Mi ubicación
+            </button>
+        </div>
+    </div>
+
+    <div th:if="${hechos.empty}" class="no-hechos-message">
+        <i class="fas fa-map-marked-alt"></i>
+        <h3>No se encontraron hechos</h3>
+        <p>No hay hechos geolocalizados para mostrar en el mapa.</p>
+    </div>
+
+    <!-- Contenedor principal del mapa con márgenes -->
+    <div th:unless="${hechos.empty}" class="map-main-content">
+        <div id="map" class="leaflet-map-container"></div>
+
+        <div class="map-sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Detalles del Hecho</h3>
+                <button class="close-sidebar" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="sidebar-content" id="sidebarContent">
+                <p class="placeholder-text">Selecciona un marcador en el mapa para ver los detalles del hecho</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <p class="footer-title">¿Tenés dudas? Contactate con nosotros.</p>
+        <div class="contact-info">
+            <div class="contact-item"><i class="fas fa-envelope"></i> contacto@metamapa.org</div>
+            <div class="contact-item"><i class="fas fa-phone"></i> +54 11 1234 5678</div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const hechos = /*[[${hechos}]]*/ [];
+    const hechosConCoordenadas = hechos.filter(h => h.latitud != null && h.longitud != null);
+
+    // 🔹 Constante para la fuente "pública" sin detalle
+    const API_PUBLIC_URL = 'HTTPS://API-DDSI.DISILAB.AR/PUBLIC';
+
+    // Configuración de estilos (igual al original)
+    const DEFAULT_STYLE = {
+        color: '#35327D',
+        icon: 'fas fa-map-pin'
+    };
+
+    let map, markers;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (hechosConCoordenadas.length > 0) initMap();
+        setupControls();
+    });
+
+    function initMap() {
+        const initialCoords = hechosConCoordenadas.length > 0 ?
+            [hechosConCoordenadas[0].latitud, hechosConCoordenadas[0].longitud] :
+            [-34.6037, -58.3816];
+
+        map = L.map('map', {zoomControl: true}).setView(initialCoords, 12);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        markers = L.layerGroup().addTo(map);
+
+        hechosConCoordenadas.forEach(hecho => {
+            const customIcon = L.divIcon({
+                html: `<div class="custom-marker" style="background-color: ${DEFAULT_STYLE.color}">
+                          <i class="${DEFAULT_STYLE.icon}"></i>
+                       </div>`,
+                className: 'custom-div-icon',
+                iconSize: [40, 40],
+                iconAnchor: [20, 40]
+            });
+
+            const marker = L.marker([hecho.latitud, hecho.longitud], {
+                icon: customIcon
+            }).addTo(markers);
+
+            // 🔹 Sólo mostramos el botón de "Ver detalles" si la fuente permite detalle
+            const tieneDetalle = hecho.fuente && hecho.fuente !== API_PUBLIC_URL;
+            const detalleBtnHtml = tieneDetalle
+                ? `<button onclick="showHechoDetails(${hecho.id})" class="popup-details-btn">Ver detalles</button>`
+                : '';
+
+            marker.bindPopup(`
+                <div class="map-popup-content">
+                    <h4>${hecho.titulo || 'Sin título'}</h4>
+                    <p>${hecho.descripcion ? (hecho.descripcion.substring(0, 100) + '...') : 'Sin descripción'}</p>
+                    ${detalleBtnHtml}
+                </div>
+            `);
+
+            marker.hecho = hecho;
+            marker.on('click', () => showHechoDetails(hecho));
+        });
+
+        fitMapToMarkers();
+    }
+
+    function fitMapToMarkers() {
+        if (markers.getLayers().length > 0) {
+            const group = new L.featureGroup(markers.getLayers());
+            map.fitBounds(group.getBounds().pad(0.05));
+            setTimeout(() => { map.invalidateSize(); }, 100);
+        }
+    }
+
+    function setupControls() {
+        const sidebar = document.getElementById('sidebar');
+        const sidebarContent = document.getElementById('sidebarContent');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const searchInput = document.getElementById('searchInput');
+        const categoriaFilter = document.getElementById('categoria-filter');
+        const currentLocationBtn = document.getElementById('currentLocationBtn');
+
+        // Función para mostrar detalles del hecho
+        window.showHechoDetails = function(hecho) {
+            const titulo = hecho.titulo || 'Sin título';
+            const descripcion = hecho.descripcion || 'Sin descripción disponible.';
+            const fecha = hecho.fechaDelHecho || hecho.fecha || 'Fecha no especificada';
+            const latitud = hecho.latitud ? hecho.latitud.toFixed(4) : 'N/A';
+            const longitud = hecho.longitud ? hecho.longitud.toFixed(4) : 'N/A';
+            const estado = hecho.estado || 'Pendiente';
+            const usuario = hecho.usuario || 'Usuario anónimo';
+            const idInterno = hecho.idInterno || hecho.id || 'N/A';
+            const categoria = hecho.categoria || 'Sin categoría';
+
+            // 🔹 Misma lógica: ¿tiene detalle o no?
+            const tieneDetalle = hecho.fuente && hecho.fuente !== API_PUBLIC_URL;
+
+            const accionesHtml = tieneDetalle
+                ? `
+                    <button class="action-btn" onclick="location.href='/hechos/${idInterno}'">
+                        <i class="fas fa-info-circle"></i> Ver Detalle Completo
+                    </button>
+                  `
+                : `
+                    <p class="no-detail-msg">
+                        Este hecho no tiene un detalle disponible en Meta Mapa.
+                    </p>
+                  `;
+
+            sidebarContent.innerHTML = `
+                <div class="hecho-header">
+                    <div class="header-top">
+                        <div class="categoria-badge" style="background-color: ${DEFAULT_STYLE.color}">
+                            <i class="${DEFAULT_STYLE.icon}"></i>
+                            ${categoria}
+                        </div>
+                        <button class="close-details-btn" onclick="closeHechoDetails()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <h3>${titulo}</h3>
+                </div>
+
+                <div class="hecho-details">
+                    <p>${descripcion}</p>
+
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Fecha: ${fecha}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-user"></i>
+                            <span>Usuario: ${usuario}</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-row">
+                        <div class="detail-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Coordenadas: ${latitud}, ${longitud}</span>
+                        </div>
+                    </div>
+
+                    <div class="status-badge status-${estado.toLowerCase().replace(' ', '-')}">
+                        ${estado}
+                    </div>
+                </div>
+
+                <div class="hecho-actions">
+                    ${accionesHtml}
+                </div>
+            `;
+
+            sidebar.classList.add('active');
+        };
+
+        window.closeHechoDetails = function() {
+            sidebar.classList.remove('active');
+        };
+
+        closeSidebar.addEventListener('click', () => sidebar.classList.remove('active'));
+
+        // Filtrado por categoría
+        categoriaFilter.addEventListener('change', () => {
+            const cat = categoriaFilter.value;
+            markers.clearLayers();
+
+            hechosConCoordenadas
+                .filter(h => !cat || h.categoria === cat)
+                .forEach(h => {
+                    const customIcon = L.divIcon({
+                        html: `<div class="custom-marker" style="background-color: ${DEFAULT_STYLE.color}">
+                                  <i class="${DEFAULT_STYLE.icon}"></i>
+                               </div>`,
+                        className: 'custom-div-icon',
+                        iconSize: [40, 40],
+                        iconAnchor: [20, 40]
+                    });
+
+                    const marker = L.marker([h.latitud, h.longitud], {
+                        icon: customIcon
+                    }).addTo(markers);
+
+                    // 🔹 Repetimos la misma lógica en el filtrado
+                    const tieneDetalle = h.fuente && h.fuente !== API_PUBLIC_URL;
+                    const detalleBtnHtml = tieneDetalle
+                        ? `<button onclick="showHechoDetails(${h.id})" class="popup-details-btn">Ver detalles</button>`
+                        : '';
+
+                    marker.bindPopup(`
+                        <div class="map-popup-content">
+                            <h4>${h.titulo || 'Sin título'}</h4>
+                            <p>${h.descripcion ? (h.descripcion.substring(0, 100) + '...') : 'Sin descripción'}</p>
+                            ${detalleBtnHtml}
+                        </div>
+                    `);
+
+                    marker.hecho = h;
+                    marker.on('click', () => showHechoDetails(h));
+                });
+
+            fitMapToMarkers();
+        });
+
+        // Búsqueda
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+
+            if (!markers) return;
+
+            markers.eachLayer(function(marker) {
+                const hecho = marker.hecho;
+                const match = searchTerm === '' ||
+                    (hecho.titulo && hecho.titulo.toLowerCase().includes(searchTerm)) ||
+                    (hecho.descripcion && hecho.descripcion.toLowerCase().includes(searchTerm)) ||
+                    (hecho.categoria && hecho.categoria.toLowerCase().includes(searchTerm));
+
+                if (match) {
+                    if (!map.hasLayer(marker)) {
+                        marker.addTo(map);
+                    }
+                } else {
+                    if (map.hasLayer(marker)) {
+                        map.removeLayer(marker);
+                    }
+                }
+            });
+        });
+
+        // Geolocalización
+        currentLocationBtn.addEventListener('click', function() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const latlng = [
+                            position.coords.latitude,
+                            position.coords.longitude
+                        ];
+                        map.setView(latlng, 15);
+
+                        L.marker(latlng, {
+                            icon: L.divIcon({
+                                html: '<div class="current-location-marker"><i class="fas fa-circle"></i></div>',
+                                className: 'current-location-div-icon',
+                                iconSize: [20, 20]
+                            })
+                        }).addTo(map)
+                            .bindPopup('Tu ubicación actual')
+                            .openPopup();
+                    },
+                    function(error) {
+                        alert('Error al obtener la ubicación: ' + error.message);
+                    }
+                );
+            } else {
+                alert('La geolocalización no es soportada por este navegador.');
+            }
+        });
+
+        // Reajustar mapa al cambiar tamaño
+        window.addEventListener('resize', function() {
+            if (map) {
+                setTimeout(() => {
+                    map.invalidateSize();
+                }, 250);
+            }
+        });
+    }
+    /*]]>*/
+</script>
+
+</body>
+</html>

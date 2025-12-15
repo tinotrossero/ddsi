@@ -1,25 +1,25 @@
 package org.ServicioDinamico.models.entities.Usuario;
 
+import jakarta.persistence.*;
+import lombok.*;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Entity
+@Table(name = "administrador")
 public class Administrador {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
     private String nombreCompleto;
+
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
-
-    public Administrador(String nombreCompleto, Usuario usuario) {
-        this.nombreCompleto = nombreCompleto;
-        this.usuario = usuario;
-    }
-
-    /*public void aceptarSolicitud(SolicitudDeEliminacion solicitudDeEliminacion) {
-        solicitudDeEliminacion.aceptarEliminacion();
-
-    }
-
-
-
-
-    public void rechazarSolicitudEliminarHecho(SolicitudDeEliminacion solicitudDeElminacion) {
-        // Borrar solicitud de eliminacion
-        //ESTO NO NULLEA EL OBJETO!!!!!!!!!!!
-        solicitudDeElminacion = null;
-    }*/
 }
+

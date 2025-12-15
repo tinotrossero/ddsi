@@ -1,0 +1,350 @@
+/* RESET BÁSICO PARA ESTE MÓDULO */
+.requests-container * {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* CONTENEDOR GENERAL */
+.requests-container {
+    flex: 1;
+    padding: 30px 20px;
+    display: flex;
+    justify-content: center;
+    background-color: #E8E6F2;
+}
+
+.requests-content {
+    width: 100%;
+    max-width: 1000px;
+}
+
+/* HEADER */
+.requests-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.requests-title {
+    color: #35327D;
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.requests-subtitle {
+    color: #666;
+    font-size: 1.05rem;
+}
+
+.separator {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #35327D, transparent);
+    margin: 25px 0 30px 0;
+}
+
+/* MENSAJE CUANDO NO HAY SOLICITUDES */
+.no-requests-message {
+    text-align: center;
+    padding: 50px 20px;
+    color: #666;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    animation: fadeIn 0.4s ease-out;
+}
+
+.no-requests-message i {
+    font-size: 3.5rem;
+    color: #28a745;
+    margin-bottom: 15px;
+}
+
+.no-requests-message h3 {
+    color: #35327D;
+    margin-bottom: 8px;
+    font-size: 1.5rem;
+}
+
+.no-requests-message p {
+    color: #666;
+    font-size: 1.05rem;
+}
+
+/* LISTA DE SOLICITUDES */
+.requests-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* TARJETA DE SOLICITUD */
+.request-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: fadeIn 0.35s ease-out;
+}
+
+.request-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* HEADER DENTRO DE LA TARJETA */
+.request-info {
+    flex: 1;
+}
+
+.request-header-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.request-title {
+    color: #35327D;
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+/* BADGE TIPO DE SOLICITUD */
+.request-type-badge {
+    background: #f1f3ff;
+    color: #35327D;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.request-type-badge i {
+    font-size: 0.8rem;
+}
+
+/* META (USUARIO, FECHA, ETC.) */
+.request-meta-top {
+    color: #555;
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+}
+
+.request-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.request-user i {
+    font-size: 0.9rem;
+    color: #35327D;
+}
+
+/* RESUMEN DEL HECHO */
+.fact-summary {
+    margin-top: 6px;
+    margin-bottom: 10px;
+}
+
+.fact-summary-title {
+    font-size: 0.98rem;
+    color: #444;
+}
+
+.fact-summary-title strong {
+    color: #35327D;
+}
+
+/* MOTIVO DE LA SOLICITUD */
+.request-reason {
+    margin-top: 6px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f8f9ff;
+    border: 1px solid #dde0ff;
+}
+
+.request-reason-title {
+    font-size: 0.95rem;
+    color: #35327D;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.request-reason-title i {
+    font-size: 0.9rem;
+}
+
+.request-reason-text {
+    font-size: 0.95rem;
+    color: #555;
+    line-height: 1.45;
+}
+
+/* ACCIONES */
+.request-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid #eee;
+    padding-top: 12px;
+}
+
+.request-actions-right {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* BOTONES GENERALES */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn i {
+    font-size: 0.9rem;
+}
+
+/* Botón secundario (detalle del hecho) */
+.btn-secondary {
+    background: #ffffff;
+    color: #35327D;
+    border: 1px solid #35327D;
+}
+
+.btn-secondary:hover {
+    background: #f1f3ff;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(53, 50, 125, 0.25);
+}
+
+/* Botón Aceptar */
+.btn-primary {
+    background: #28a745;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background: #218838;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Botón Rechazar */
+.btn-danger {
+    background: #dc3545;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background: #c82333;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Asegurar que los formularios inline no rompan el layout */
+.inline-form {
+    display: inline-block;
+    margin: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+
+    .requests-container {
+        padding: 20px 10px;
+    }
+
+    .requests-title {
+        font-size: 1.8rem;
+    }
+
+    .request-card {
+        padding: 18px 15px;
+    }
+
+    .request-header-line {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .request-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .request-actions-right {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .requests-title {
+        font-size: 1.6rem;
+    }
+
+    .requests-subtitle {
+        font-size: 0.98rem;
+    }
+
+    .request-title {
+        font-size: 1.1rem;
+    }
+
+    .request-reason-text,
+    .fact-summary-title {
+        font-size: 0.9rem;
+    }
+
+    .no-requests-message {
+        padding: 35px 15px;
+    }
+
+    .no-requests-message i {
+        font-size: 3rem;
+    }
+}
+
+/* ANIMACIONES */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

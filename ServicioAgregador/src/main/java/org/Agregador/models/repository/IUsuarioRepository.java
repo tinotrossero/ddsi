@@ -1,16 +1,12 @@
 package org.Agregador.models.repository;
 
 import org.Agregador.models.entities.Usuario.Usuario;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import java.util.List;
+@Repository
+public interface IUsuarioRepository extends JpaRepository<Usuario, Long> {
 
-public interface IUsuarioRepository {
-
-    public void guardar(Usuario usuario);
-    public void guardar(List<Usuario> listaUsuarios);
-    public List<Usuario> buscarATodos();
-    public Usuario buscarID(Long id);
-    public void actualizar(Usuario usuarioActualizado);
-    public Usuario buscarPorNombreUsuario(String nombreUsuario);
-
+    // Method específico para buscar por nombre de usuario
+    Usuario findByNombreUsuario(String nombreUsuario);
 }

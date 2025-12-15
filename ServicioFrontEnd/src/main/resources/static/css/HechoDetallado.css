@@ -1,0 +1,507 @@
+/* ESTILOS ESPECÍFICOS PARA DETALLE DE HECHO - SIN DUPLICADOS CON BASE */
+
+.detail-container {
+    flex: 1;
+    padding: 30px 20px;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.detail-content {
+    width: 100%;
+    max-width: 1000px;
+}
+
+.back-nav {
+    margin-bottom: 20px;
+}
+
+.back-btn {
+    padding: 10px 20px;
+    background: transparent;
+    color: #35327D;
+    border: 2px solid #35327D;
+    border-radius: 25px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-btn:hover {
+    background: #35327D;
+    color: white;
+}
+
+.fact-detail-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+}
+
+.fact-detail-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.fact-title-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.fact-detail-title {
+    color: #35327D;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.fact-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.meta-item i {
+    color: #35327D;
+}
+
+.detail-section {
+    margin-bottom: 30px;
+}
+
+.section-title {
+    color: #35327D;
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title i {
+    font-size: 1.1rem;
+}
+
+.location-details {
+    margin-bottom: 20px;
+}
+
+.location-address {
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+
+.map-container {
+    height: 300px;
+    background: #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.mini-map {
+    height: 100%;
+    width: 100%;
+}
+
+.map-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+}
+
+.map-placeholder i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    color: #35327D;
+}
+
+.description-content {
+    line-height: 1.6;
+}
+
+.description-content p {
+    margin-bottom: 15px;
+    text-align: justify;
+}
+
+.multimedia-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.gallery-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.image-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.image-item {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 200px;
+}
+
+.gallery-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.image-item:hover .gallery-overlay {
+    opacity: 1;
+}
+
+.gallery-btn {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.gallery-btn:hover {
+    background: white;
+    transform: scale(1.1);
+}
+
+.gallery-btn i {
+    color: #35327D;
+}
+
+.doc-item {
+    height: 100%;
+    background: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    padding: 20px;
+    text-align: center;
+    border: 2px dashed #dee2e6;
+}
+
+.doc-item i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: #35327D;
+}
+
+.doc-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.view-file-btn {
+    padding: 8px 15px;
+    background: white;
+    color: #35327D;
+    border: 2px solid #35327D;
+    border-radius: 20px;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+}
+
+.view-file-btn:hover {
+    background: #35327D;
+    color: white;
+}
+
+.download-btn {
+    padding: 8px 15px;
+    background: #35327D;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    font-family: inherit;
+}
+
+.download-btn:hover {
+    background: #2a2764;
+    color: white;
+}
+
+/* Ensure button download link looks correct */
+button.download-link {
+    padding: 8px 15px;
+    background: #35327D;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+button.download-link:hover {
+    background: #2a2764;
+}
+
+/* For gallery buttons */
+button.gallery-btn {
+    padding: 0;
+    font-family: inherit;
+}
+
+/* Download button below images */
+.image-download-btn {
+    width: 100%;
+    padding: 10px 15px;
+    background: #35327D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: all 0.3s;
+}
+
+.image-download-btn:hover {
+    background: #2a2764;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.info-label {
+    font-weight: bold;
+    color: #35327D;
+}
+
+.info-value {
+    color: #666;
+}
+
+.fact-detail-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    flex-wrap: wrap;
+}
+
+/* Botones específicos para HechoDetallado */
+.action-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.view-map-btn {
+    background: #35327D;
+    color: white;
+}
+
+.view-map-btn:hover {
+    background: #2a2764;
+}
+
+.share-btn {
+    background: #27ae60;
+    color: white;
+}
+
+.share-btn:hover {
+    background: #219653;
+}
+
+/* 🆕 ESTILOS PARA EL BOTÓN SOLICITAR ELIMINACIÓN */
+.delete-request-btn {
+    background: #d9534f; /* Rojo de advertencia */
+    color: white;
+}
+
+.delete-request-btn:hover {
+    background: #c9302c;
+}
+/* ------------------------------------------- */
+
+
+/* Lightbox */
+.lightbox {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.lightbox-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.lightbox-image {
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+/* RESPONSIVE ESPECÍFICO PARA HECHO DETALLADO */
+@media (max-width: 768px) {
+    .fact-detail-title {
+        font-size: 1.6rem;
+    }
+
+    .fact-title-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .fact-meta {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .multimedia-gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fact-detail-actions {
+        flex-direction: column;
+    }
+
+    .action-btn {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .detail-container {
+        padding: 20px 15px;
+    }
+
+    .fact-detail-card {
+        padding: 20px;
+    }
+
+    .fact-detail-title {
+        font-size: 1.4rem;
+    }
+
+    .map-container {
+        height: 200px;
+    }
+
+    .gallery-item {
+        height: 150px;
+    }
+
+    .action-btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+}

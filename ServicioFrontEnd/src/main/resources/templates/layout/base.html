@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+    th:fragment="html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">Meta Mapa</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/404.css}">
+    <link rel="stylesheet" th:href="@{/css/Index.css}">
+    <link rel="stylesheet" th:href="@{/css/PaginaPrincipal.css}">
+    <link rel="stylesheet" th:href="@{/css/InicioSesion.css}">
+    <link rel="stylesheet" th:href="@{/css/Registrarse.css}">
+    <link rel="stylesheet" th:href="@{/css/NavegarColecciones.css}">
+    <link rel="stylesheet" th:href="@{/css/HechosEnMapa.css}">
+    <link rel="stylesheet" th:href="@{/css/legal.css}">
+    <link rel="stylesheet" th:href="@{/css/NavegarHechos.css}">
+    <link rel="stylesheet" th:href="@{/css/InfoLegalPrivacidad.css}">
+    <link rel="stylesheet" th:href="@{/css/HechoDetallado.css}">
+    <link rel="stylesheet" th:href="@{/css/SubirHecho.css}">
+    <link rel="stylesheet" th:href="@{/css/SolicitarEliminacion.css}">
+    <link rel="stylesheet" th:href="@{/css/SolicitudesPendientes.css}">
+    <link rel="stylesheet" th:href="@{/css/CrearColeccion.css}">
+    <link rel="stylesheet" th:href="@{/css/EditarColeccion.css}">
+    <link rel="stylesheet" th:href="@{/css/SolicitudesEdicionPendientes.css}">
+    <link rel="stylesheet" th:href="@{/css/SubirFuenteEstatica.css}">
+    <link rel="stylesheet" th:href="@{/css/MisHechos.css}">
+    <link rel="stylesheet" th:href="@{/css/Estadisticas.css}">
+
+
+
+
+    <!-- Incluir recursos adicionales sólo si se provee el fragmento 'recursos' -->
+    <!-- <th:block th:if="${recursos != null}" th:replace="${recursos}"/> -->
+</head>
+
+<body>
+<header>
+    <div class="header-left" onclick="location.href='/PaginaPrincipal'">
+        <h1>Meta Mapa</h1>
+        <h2>Sistema de gestión de mapeos colaborativos</h2>
+    </div>
+    <div class="header-right">
+            <!-- Usuarios NO autenticados (sin dialecto de seguridad) -->
+            <div sec:authorize="!isAuthenticated()">
+                <button class="login-btn" th:onclick="|location.href='@{/auth/login}'|">
+                    <i class="fas fa-user"></i> Iniciar Sesión
+                </button>
+                <button class="register-btn" th:onclick="|location.href='@{/auth/register}'|">Registrarse</button>
+            </div>
+
+            <!-- Usuarios autenticados con rol CONTRIBUYENTE (usando isUserInRole) -->
+            <div sec:authorize="hasRole('CONTRIBUYENTE')">
+                <div class="user-profile-header" style="cursor:pointer;">
+                    <span sec:authentication="name">Usuario</span>
+                </div>
+                <button class="logout-btn" onclick="location.href='/logout'">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+            </div>
+            <!-- Usuarios autenticados con rol ADMIN -->
+            <div sec:authorize="hasRole('ADMIN')">
+                <div class="user-profile-header" style="cursor:pointer;">
+                    <span sec:authentication="name">Administrador</span>
+                </div>
+                <button class="logout-btn" onclick="location.href='/logout'">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+            </div>
+    </div>
+</header>
+
+<main class="main-container">
+    <div th:replace="~{::contenido}"></div>
+
+</main>
+
+<footer>
+    <div class="footer-content">
+        <p class="footer-title">¿Tenés dudas? Contactate con nosotros.</p>
+        <div class="contact-info">
+            <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <span>contacto@metamapa.org</span>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-phone"></i>
+                <span>+54 11 1234 5678</span>
+            </div>
+        </div>
+    </div>
+</footer>
+</body>
+</html>

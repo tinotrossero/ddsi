@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+
+<div th:fragment="contenido">
+    <div class="index-container">
+        <div class="welcome-section">
+            <h1 class="welcome-title">Bienvenido a Meta Mapa</h1>
+            <p class="welcome-subtitle">Sistema de gestión de mapeos colaborativos</p>
+        </div>
+
+        <div class="auth-buttons">
+            <button class="auth-btn ingresar-btn" onclick="location.href='/auth/login'">
+                <i class="fas fa-sign-in-alt"></i> Ingresar
+            </button>
+            <button class="auth-btn registrarse-btn" onclick="location.href='/auth/register'">
+                <i class="fas fa-user-plus"></i> Registrarse
+            </button>
+        </div>
+
+        <div class="guest-links-simple">
+            <a class="continue-link-simple" th:href="@{/PaginaPrincipal}">
+                <i class="fas fa-map-marker-alt"></i> Continuar sin iniciar sesión
+            </a>
+            <a class="continue-link-simple" th:href="@{/Legal}">
+                <i class="fas fa-shield-alt"></i> Información legal y de privacidad
+            </a>
+        </div>
+
+        <div class="features-section">
+            <h3 class="features-title">
+                <i class="fas fa-fire"></i> Hechos Más Populares
+            </h3>
+            <div class="hechos-grid">
+                <div class="feature-card" th:each="hecho, stat : ${topHechos}">
+                    <div class="feature-icon">
+                        <i th:class="${stat.count == 1} ? 'fas fa-trophy' :
+                                     (stat.count == 2 ? 'fas fa-medal' : 'fas fa-award')"
+                           th:style="${stat.count == 1} ? 'color: #FFD700;' :
+                                     (stat.count == 2 ? 'color: #C0C0C0;' : 'color: #CD7F32;')">
+                        </i>
+                    </div>
+                    <h4 class="feature-title" th:text="${'#' + stat.count + ' - ' + hecho.titulo}"></h4>
+                    <p class="feature-description" th:text="${hecho.descripcion != null} ? ${hecho.descripcion} : 'Sin descripción disponible'"></p>
+                    <div class="hecho-metadata">
+                        <span class="hecho-category" th:text="${hecho.categoria != null} ? ${hecho.categoria} : 'Sin categoría'"></span>
+
+                        <span class="hecho-date" th:text="${hecho.fechaDelHecho != null} ? ${hecho.fechaDelHecho} : 'Sin fecha'"></span>
+                    </div>
+                </div>
+
+                <div th:if="${topHechos == null or topHechos.isEmpty()}" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-info-circle" style="color: #666;"></i>
+                    </div>
+                    <h4 class="feature-title">No hay hechos destacados</h4>
+                    <p class="feature-description">Aún no hay hechos populares para mostrar.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="features-section">
+            <h3 class="features-title">
+                <i class="fas fa-crown"></i> Colección Destacada
+            </h3>
+            <div class="features-grid">
+                <div th:if="${topColeccion != null and topColeccion.titulo != null}" class="feature-card featured-collection">
+                    <div class="feature-icon">
+                        <i class="fas fa-star" style="color: #FFD700;"></i>
+                    </div>
+                    <h4 class="feature-title" th:text="${topColeccion.titulo}"></h4>
+                    <p class="feature-description" th:text="${topColeccion.descripcion != null} ? ${topColeccion.descripcion} : 'Sin descripción disponible'"></p>
+                    <div class="collection-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-layer-group"></i>
+                            <span th:text="'Hechos: ' + (${topColeccion.hechos != null} ? ${#lists.size(topColeccion.hechos)} : 0)"></span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-filter"></i>
+                            <span th:text="'Criterios: ' + (${topColeccion.criterioDePertenencia != null} ? ${#lists.size(topColeccion.criterioDePertenencia)} : 0)"></span>
+                        </div>
+                    </div>
+                    <a class="view-collection-btn"
+                       th:href="${topColeccion.id != null} ? @{'/hechos/coleccion/' + ${topColeccion.id} + '?modoNav=IRRESTRICTA'} : '#'"
+                       th:if="${topColeccion.id != null}">
+                        <i class="fas fa-external-link-alt"></i> Explorar Colección
+                    </a>
+                </div>
+
+                <div th:if="${topColeccion == null or topColeccion.titulo == null}" class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-info-circle" style="color: #666;"></i>
+                    </div>
+                    <h4 class="feature-title">No hay colección destacada</h4>
+                    <p class="feature-description">Aún no hay una colección destacada para mostrar.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="features-section">
+            <h3 class="features-title">Propósito y objetivos de MetaMapa</h3>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <p class="feature-description">MetaMapa busca recolectar y centralizar información colaborativa de distintas fuentes para organizarla en tiempo y espacio, y facilitar la toma de decisiones y la acción colectiva ante problemáticas sociales, ambientales o comunitarias. Su objetivo es ofrecer una plataforma abierta y confiable que potencie la inteligencia colectiva, promueva la transparencia y respete la privacidad de quienes participan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</html>

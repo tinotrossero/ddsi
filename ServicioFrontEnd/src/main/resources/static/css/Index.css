@@ -1,0 +1,474 @@
+/* ================== INDEX PAGE STYLES ================== */
+.index-container {
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #E8E6F2 0%, #f5f4fa 100%);
+}
+
+.welcome-section {
+    margin-bottom: 40px;
+    max-width: 600px;
+}
+
+.welcome-title {
+    font-size: 3rem;
+    color: #35327D;
+    margin-bottom: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.welcome-subtitle {
+    font-size: 1.4rem;
+    color: #666;
+    margin-bottom: 10px;
+    font-weight: 300;
+    line-height: 1.4;
+}
+
+/* Auth Buttons */
+.auth-buttons {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 40px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.auth-btn {
+    padding: 16px 40px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    min-width: 160px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+}
+
+.auth-btn:hover::before {
+    left: 100%;
+}
+
+.ingresar-btn {
+    background: linear-gradient(135deg, #35327D 0%, #4a4596 100%);
+    color: white;
+}
+
+.ingresar-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(53, 50, 125, 0.3);
+}
+
+.registrarse-btn {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+}
+
+.registrarse-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+}
+
+/* Guest Links */
+.guest-links-simple {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 30px;
+    max-width: 400px;
+}
+
+.continue-link-simple {
+    color: #35327D;
+    text-decoration: none;
+    padding: 12px 24px;
+    border: 2px solid transparent;
+    border-radius: 25px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.continue-link-simple:hover {
+    color: #2a2764;
+    background: white;
+    border-color: #35327D;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(53, 50, 125, 0.2);
+    text-decoration: none;
+}
+
+/* Features Section */
+.features-section {
+    margin-top: 60px;
+    padding: 40px 20px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    max-width: 800px;
+}
+
+.features-title {
+    font-size: 2rem;
+    color: #35327D;
+    margin-bottom: 30px;
+    font-weight: 600;
+}
+
+/* --- CAMBIOS EN GRID DE FEATURES --- */
+
+/* Features Grid (para secciones de Colección y Propósito) */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 30px;
+    margin-top: 30px;
+}
+
+/* NUEVO: Grid específico para Hechos (una sola columna ancha) */
+.hechos-grid {
+    display: grid;
+    grid-template-columns: 1fr; /* Una sola columna para que se apilen */
+    gap: 20px; /* Separación más compacta entre hechos */
+    margin-top: 30px;
+}
+
+/* NUEVO: Clase para las cards de hechos, dándoles más ancho visualmente (al ser una columna, ocupan todo el ancho del .features-section) */
+.hechos-card {
+    padding: 25px;
+    background: #f8f9fa;
+    border-radius: 15px;
+    text-align: center;
+    transition: transform 0.3s ease;
+    /* Eliminar el hover de la card si no se desea */
+}
+
+/* Reutilizamos .feature-card para la Colección y Propósito si el grid es .features-grid */
+.feature-card {
+    padding: 25px;
+    background: #f8f9fa;
+    border-radius: 15px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+/* Aplicar el hover solo a las cards de .features-grid */
+.features-grid > .feature-card:hover {
+    transform: translateY(-5px);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    color: #35327D;
+    margin-bottom: 15px;
+}
+
+.feature-title {
+    font-size: 1.2rem;
+    color: #35327D;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.feature-description {
+    color: #666;
+    line-height: 1.5;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.welcome-section,
+.auth-buttons,
+.guest-links-simple {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.auth-buttons {
+    animation-delay: 0.2s;
+}
+
+.guest-links-simple {
+    animation-delay: 0.4s;
+}
+
+/* ================== RESPONSIVE DESIGN ================== */
+@media (max-width: 768px) {
+    .index-container {
+        padding: 30px 15px;
+        min-height: 70vh;
+    }
+
+    .welcome-title {
+        font-size: 2.2rem;
+    }
+
+    .welcome-subtitle {
+        font-size: 1.2rem;
+    }
+
+    .auth-buttons {
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .auth-btn {
+        width: 100%;
+        max-width: 280px;
+        padding: 14px 30px;
+    }
+
+    /* Ajuste para ambos grids en mobile */
+    .features-grid, .hechos-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .features-section {
+        margin-top: 40px;
+        padding: 30px 20px;
+    }
+
+    .guest-links-simple {
+        max-width: 100%;
+    }
+
+    .continue-link-simple {
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .welcome-title {
+        font-size: 1.8rem;
+    }
+
+    .welcome-subtitle {
+        font-size: 1.1rem;
+    }
+
+    .auth-btn {
+        font-size: 1rem;
+        padding: 12px 25px;
+    }
+
+    .features-title {
+        font-size: 1.6rem;
+    }
+
+    /* Usamos feature-card para hechos en el HTML */
+    .feature-card {
+        padding: 20px;
+    }
+}
+
+/* Efectos de partículas de fondo opcionales */
+.particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.particle {
+    position: absolute;
+    background: rgba(53, 50, 125, 0.1);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-20px) rotate(180deg);
+    }
+
+
+}
+/* ================== TOP CONTENT STYLES ================== */
+
+/* Hechos metadata */
+.hecho-metadata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+    justify-content: center;
+}
+
+.hecho-category, .hecho-province, .hecho-date {
+    padding: 4px 8px;
+    background: rgba(53, 50, 125, 0.1);
+    border-radius: 12px;
+    font-size: 0.8rem;
+    color: #35327D;
+    font-weight: 500;
+}
+
+/* Colección destacada */
+.featured-collection {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e8e6f2 100%);
+    border: 2px solid #FFD700;
+    position: relative;
+    overflow: hidden;
+}
+
+.featured-collection::before {
+    content: 'DESTACADA';
+    position: absolute;
+    top: 10px;
+    right: -30px;
+    background: #FFD700;
+    color: #35327D;
+    padding: 4px 40px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    transform: rotate(45deg);
+    box-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+}
+
+.collection-stats {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 15px;
+    margin-bottom: 15px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.stat-item i {
+    font-size: 1.2rem;
+    color: #35327D;
+}
+
+.stat-item span {
+    font-size: 0.9rem;
+    color: #666;
+    font-weight: 500;
+}
+
+.view-collection-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #35327D 0%, #4a4596 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    margin-top: 10px;
+}
+
+.view-collection-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(53, 50, 125, 0.3);
+    color: white;
+    text-decoration: none;
+}
+
+/* Animaciones para los top */
+@keyframes slideInFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInFromRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Modificamos las animaciones para que se apliquen a .feature-card y .hechos-card */
+.feature-card:nth-child(odd), .hechos-grid > .feature-card:nth-child(odd) {
+    animation: slideInFromLeft 0.5s ease-out;
+}
+
+.feature-card:nth-child(even), .hechos-grid > .feature-card:nth-child(even) {
+    animation: slideInFromRight 0.5s ease-out;
+}
+
+/* Responsive para top content */
+@media (max-width: 768px) {
+    .hecho-metadata {
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .collection-stats {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .featured-collection::before {
+        font-size: 0.6rem;
+        padding: 3px 30px;
+        right: -25px;
+    }
+}
+
+@media (max-width: 480px) {
+    .features-grid, .hechos-grid { /* Ajuste en mobile para ambos */
+        grid-template-columns: 1fr;
+    }
+
+    .featured-collection {
+        grid-column: 1;
+    }
+}

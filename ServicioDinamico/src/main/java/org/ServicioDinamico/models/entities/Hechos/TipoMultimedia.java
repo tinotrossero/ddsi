@@ -1,7 +1,7 @@
 package org.ServicioDinamico.models.entities.Hechos;
 
 public enum TipoMultimedia {
-  FOTO,
+  IMAGEN,
   VIDEO,
   AUDIO
 }

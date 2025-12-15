@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${hecho.titulo} + ' - Meta Mapa'">Detalle del Hecho - Meta Mapa</title>
+</head>
+
+<body>
+<main class="main-container">
+    <div th:fragment="contenido">
+        <div class="detail-container">
+            <div class="detail-content">
+                <div class="back-nav">
+                    <button class="back-btn" onclick="history.back()">
+                        <i class="fas fa-arrow-left"></i> Volver atrás
+                    </button>
+                </div>
+
+                <div class="fact-detail-card">
+                    <div class="fact-detail-header">
+                        <div class="fact-title-section">
+                            <h2 class="fact-detail-title" th:text="${hecho.titulo}">Título del hecho</h2>
+                        </div>
+                        <div class="fact-meta">
+                            <div class="meta-item" th:if="${hecho.fechaDeCarga}">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>Cargado el: <strong th:text="${hecho.fechaDeCarga}">Fecha</strong></span>
+                            </div>
+                            <div class="meta-item" th:if="${hecho.fechaDeActualizacion}">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Actualizado: <strong th:text="${hecho.fechaDeActualizacion}">Fecha</strong></span>
+                            </div>
+                            <div class="meta-item" th:if="${hecho.coleccion}">
+                                <i class="fas fa-folder"></i>
+                                <span>Colección: <strong th:text="${hecho.coleccion}">Colección</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-align-left"></i> Descripción
+                        </h3>
+                        <div class="description-content">
+                            <p th:text="${hecho.descripcion} ?: 'No hay descripción disponible'">Descripción del hecho...</p>
+                        </div>
+                    </div>
+
+                    <!-- ============================= -->
+                    <!-- SECCIÓN MULTIMEDIA CORREGIDA -->
+                    <!-- ============================= -->
+
+                    <div class="detail-section" th:if="${hecho.cmDTO != null && !hecho.cmDTO.isEmpty()}">
+                        <h3 class="section-title">
+                            <i class="fas fa-images"></i> Contenido Multimedia
+                            <span class="media-count" th:text="'(' + ${#lists.size(hecho.cmDTO)} + ')'"></span>
+                        </h3>
+
+                        <div class="multimedia-gallery">
+                            <div th:each="archivo, stat : ${hecho.cmDTO}" class="gallery-item">
+
+                                <!-- Si es imagen -->
+                                <div th:if="${archivo.tipo != null && archivo.tipo == 'IMAGEN'}" class="image-container">
+                                    <div class="image-item">
+                                        <img th:src="${archivo.ruta}"
+                                             th:alt="'Imagen ' + ${stat.index + 1}"
+                                             class="gallery-image">
+                                        <div class="gallery-overlay">
+                                            <a th:href="${archivo.ruta}"
+                                               class="gallery-btn view-btn"
+                                               target="_blank"
+                                               title="Ver imagen">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <a class="image-download-btn download-link"
+                                       th:href="@{|/hechos/descargar-archivo?url=${archivo.ruta}&nombre=${hecho.titulo + '-imagen-' + (stat.index + 1)}|}"
+                                       th:attr="data-url=${archivo.ruta},data-filename=${hecho.titulo + '-imagen-' + (stat.index + 1)}"
+                                       title="Descargar imagen">
+                                        <i class="fas fa-download"></i> Descargar
+                                    </a>
+                                </div>
+
+                                <!-- Si NO es imagen -->
+                                <div th:unless="${archivo.tipo != null && archivo.tipo == 'IMAGEN'}" class="doc-item">
+                                    <i class="fas fa-file"></i>
+                                    <span>Archivo</span>
+                                    <div class="doc-actions">
+                                        <a th:href="${archivo.ruta}"
+                                           class="view-file-btn"
+                                           target="_blank"
+                                           title="Ver archivo">
+                                            <i class="fas fa-eye"></i> Ver
+                                        </a>
+                                        <a class="download-btn download-link"
+                                           th:href="@{|/hechos/descargar-archivo?url=${archivo.ruta}&nombre=${hecho.titulo + '-archivo-' + (stat.index + 1)}|}"
+                                           th:attr="data-url=${archivo.ruta},data-filename=${hecho.titulo + '-archivo-' + (stat.index + 1)}"
+                                           title="Descargar archivo">
+                                            <i class="fas fa-download"></i> Descargar
+                                        </a>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FIN SECCIÓN MULTIMEDIA -->
+
+                    <div class="detail-section">
+                        <h3 class="section-title">
+                            <i class="fas fa-info-circle"></i> Información adicional
+                        </h3>
+                        <div class="additional-info">
+                            <div class="info-grid">
+                                <div class="info-item" th:if="${hecho.categoria}">
+                                    <span class="info-label">Categoría:</span>
+                                    <span class="info-value" th:text="${hecho.categoria}">Categoría</span>
+                                </div>
+
+                                <div class="info-item" th:if="${hecho.fechaDelHecho}">
+                                    <span class="info-label">Fecha del hecho:</span>
+                                    <span class="info-value" th:text="${hecho.fechaDelHecho}">Fecha</span>
+                                </div>
+
+                                <div class="info-item" th:if="${hecho.provincia}">
+                                    <span class="info-label">Provincia:</span>
+                                    <span class="info-value" th:text="${hecho.provincia}">Provincia</span>
+                                </div>
+
+                                <div class="info-item" th:if="${hecho.coleccion}">
+                                    <span class="info-label">Colección:</span>
+                                    <span class="info-value" th:text="${hecho.coleccion}">Colección</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fact-detail-actions">
+                    <button class="action-btn view-map-btn"
+                            th:onclick="'location.href=\'/hechos/hechos-en-mapa?hechoId=' + ${hecho.idInterno} + '\''">
+                        <i class="fas fa-map-marked-alt"></i> Ver en Mapa
+                    </button>
+
+                    <button class="action-btn share-btn" id="shareBtn">
+                        <i class="fas fa-share-alt"></i> Compartir
+                    </button>
+
+                    <button class="action-btn delete-request-btn"
+                            th:onclick="'location.href=\'/solicitudes/' + ${hecho.idInterno} + '\''">
+                        <i class="fas fa-trash-alt"></i> Solicitar Eliminación
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+        <div class="lightbox" id="imageLightbox">
+            <div class="lightbox-content">
+                <button class="lightbox-close" onclick="closeLightbox()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <img src="" alt="" class="lightbox-image" id="lightboxImage">
+            </div>
+        </div>
+
+        <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                const latitud = /*[[${hecho.latitud}]]*/ null;
+                const longitud = /*[[${hecho.longitud}]]*/ null;
+
+                if (latitud && longitud) {
+                    const map = L.map('miniMap').setView([latitud, longitud], 13);
+
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors'
+                    }).addTo(map);
+
+                    L.marker([latitud, longitud]).addTo(map)
+                        .bindPopup(/*[[${hecho.titulo}]]*/ 'Hecho')
+                        .openPopup();
+                }
+
+                const shareBtn = document.getElementById('shareBtn');
+                const shareUrl = window.location.href;
+                const shareTitle = /*[[${hecho.titulo}]]*/ 'Hecho en Meta Mapa';
+
+                shareBtn.addEventListener('click', function() {
+                    if (navigator.share) {
+                        navigator.share({
+                            title: shareTitle,
+                            text: 'Mira este hecho en Meta Mapa: ' + /*[[${hecho.descripcion ?: ''}]]*/ '',
+                            url: shareUrl
+                        });
+                    } else {
+                        navigator.clipboard.writeText(shareUrl).then(() => {
+                            alert('URL copiada al portapapeles');
+                        });
+                    }
+                });
+
+                // Handle download buttons with proper filenames
+                const downloadButtons = document.querySelectorAll('.download-link');
+                console.log('=== Download Handler Setup ===');
+                console.log('Found download buttons:', downloadButtons.length);
+                console.log('Download buttons:', downloadButtons);
+
+                if (downloadButtons.length === 0) {
+                    console.warn('WARNING: No download buttons found! Check if elements have class "download-link"');
+                }
+
+                downloadButtons.forEach((button, index) => {
+                    const url = button.getAttribute('data-url');
+                    const filename = button.getAttribute('data-filename');
+                    console.log(`Button ${index}:`, {
+                        element: button,
+                        url: url,
+                        filename: filename,
+                        classes: button.className
+                    });
+
+                    button.addEventListener('click', function(e) {
+                        console.log('=== Download Button Clicked ===');
+                        console.log('Event:', e);
+                        console.log('Button:', this);
+
+                        const url = this.getAttribute('data-url');
+                        const baseFilename = this.getAttribute('data-filename');
+
+                        console.log('URL:', url);
+                        console.log('Base filename:', baseFilename);
+
+                        if (!url) {
+                            console.error('ERROR: No URL found on button!');
+                            alert('Error: No se encontró la URL del archivo');
+                            return;
+                        }
+
+                        const downloadUrl = `/hechos/descargar-archivo?url=${encodeURIComponent(url)}&nombre=${encodeURIComponent(baseFilename)}`;
+
+                        console.log('Download URL:', downloadUrl);
+
+                        if (e && e.preventDefault) {
+                            e.preventDefault();
+                        }
+
+                        window.location.href = downloadUrl;
+                    });
+                });
+            });
+
+            function openLightbox(imageSrc) {
+                document.getElementById('lightboxImage').src = imageSrc;
+                document.getElementById('imageLightbox').style.display = 'flex';
+            }
+
+            function closeLightbox() {
+                document.getElementById('imageLightbox').style.display = 'none';
+            }
+
+            window.addEventListener('click', function(e) {
+                if (e.target === document.getElementById('imageLightbox')) {
+                    closeLightbox();
+                }
+            });
+        </script>
+
+    </div>
+</main>
+
+</body>
+</html>

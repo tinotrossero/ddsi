@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: html}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Solicitudes de Eliminación - Meta Mapa'">
+        Editar colección - Meta Mapa
+    </title>
+
+    <!-- CSS DINÁMICO -->
+    <link rel="stylesheet" th:href="@{/css/EditarColeccion.css}">
+</head>
+
+<body>
+<main th:fragment="contenido">
+    <div class="edit-collection-container">
+        <div class="edit-collection-content">
+            <div class="back-nav">
+                <button class="back-btn" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i> Volver a Colecciones
+                </button>
+            </div>
+
+            <div class="edit-collection-header">
+                <h2 class="edit-collection-title">Editar Colección</h2>
+                <p class="edit-collection-subtitle">Modifica los detalles de la colección</p>
+            </div>
+
+            <!-- Mensajes -->
+            <div th:if="${success}" class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <form class="collection-form" th:action="@{/coleccion/admin/actualizar/{id}(id=${coleccion.id})}"
+                th:object="${coleccion}" method="post" id="collectionForm">
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input type="hidden" name="_method" value="patch" />
+
+                <!-- Información Básica -->
+                <div class="form-group">
+                    <h3 class="section-title">
+                        <i class="fas fa-info-circle"></i> Información Básica
+                    </h3>
+
+                    <div class="form-group">
+                        <label for="titulo">Título de la Colección <span class="required">(*)</span></label>
+                        <input type="text" id="titulo" th:field="*{titulo}"
+                               placeholder="Ingresa el título de la colección" required maxlength="255">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción <span class="required">(*)</span></label>
+                        <textarea id="descripcion" th:field="*{descripcion}"
+                                  placeholder="Describe el propósito y contenido de esta colección..."
+                                  rows="4" required></textarea>
+                    </div>
+                    <!-- Hidden fields for coordinates (bound to DTO) -->
+                    <input type="hidden" id="longitud" th:field="*{longitud}" />
+                    <input type="hidden" id="latitud" th:field="*{latitud}" />
+                </div>
+
+                <!-- Tipo de Consenso -->
+                <div class="form-group">
+                    <h3 class="section-title">
+                        <i class="fas fa-handshake"></i> Tipo de Consenso (Opcional)
+                    </h3>
+                    <div class="help-text">
+                        <p>Selecciona el tipo de consenso requerido para validar hechos en esta colección.</p>
+                    </div>
+
+                    <div class="radio-group" id="consensoGroup">
+                        <div class="radio-item" data-value="MAYORIA_SIMPLE">
+                            <input type="radio" id="consenso_simple" name="tipoConsenso" value="MAYORIA_SIMPLE"
+                                   th:checked="${coleccion.tipoConsenso == 'MAYORIA_SIMPLE'}">
+                            <label for="consenso_simple">
+                                Mayoría Simple
+                                <div class="radio-description">
+                                    El hecho se considera válido cuando más de la mitad de las fuentes coinciden.
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="radio-item" data-value="MAYORIA_ABSOLUTA">
+                            <input type="radio" id="consenso_absoluta" name="tipoConsenso" value="MAYORIA_ABSOLUTA"
+                                   th:checked="${coleccion.tipoConsenso == 'MAYORIA_ABSOLUTA'}">
+                            <label for="consenso_absoluta">
+                                Mayoría Absoluta
+                                <div class="radio-description">
+                                    El hecho se considera válido cuando al menos dos tercios de las fuentes coinciden.
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="radio-item" data-value="MULTIPLES_MENCIONES">
+                            <input type="radio" id="consenso_menciones" name="tipoConsenso" value="MULTIPLES_MENCIONES"
+                                   th:checked="${coleccion.tipoConsenso == 'MULTIPLES_MENCIONES'}">
+                            <label for="consenso_menciones">
+                                Múltiples Menciones
+                                <div class="radio-description">
+                                    El hecho se considera válido cuando es mencionado por al menos 3 fuentes diferentes.
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Criterios de Pertenencia -->
+                <div class="form-group" th:if="${criterios != null and !criterios.isEmpty()}">
+                    <h3 class="section-title">
+                        <i class="fas fa-filter"></i> Criterios de Pertenencia
+                    </h3>
+                    <div class="help-text">
+                        <p>Selecciona los criterios que definen qué hechos pertenecen a esta colección.</p>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <div th:each="criterio : ${criterios}" class="checkbox-item">
+                            <input type="checkbox"
+                                   th:id="'criterio_' + ${criterio.id}"
+                                   th:name="criterioDePertenenciaId"
+                                   th:value="${criterio.id}"
+                                   th:checked="${coleccion.criterioDePertenenciaId != null and coleccion.criterioDePertenenciaId.contains(criterio.id)}">
+                            <label th:for="'criterio_' + ${criterio.id}" th:text="${criterio.descripcion}"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fuentes Disponibles -->
+                <div class="form-group" th:if="${fuentes != null and !fuentes.isEmpty()}">
+                    <h3 class="section-title">
+                        <i class="fas fa-database"></i> Fuentes de Información
+                    </h3>
+                    <div class="help-text">
+                        <p>Selecciona las fuentes de información permitidas para esta colección.</p>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <div th:each="fuente : ${fuentes}" class="checkbox-item">
+                            <input type="checkbox"
+                                   th:id="'fuente_' + ${fuente.id}"
+                                   th:name="fuentesId"
+                                   th:value="${fuente.id}"
+                                   th:checked="${coleccion.fuentesId != null and coleccion.fuentesId.contains(fuente.id)}">
+                            <label th:for="'fuente_' + ${fuente.id}" th:text="${fuente.nombre}"></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="history.back()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="save-btn">
+                        <i class="fas fa-save"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para selección de mapa -->
+    <div class="modal" id="mapModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Seleccionar ubicación en el mapa</h3>
+                <button class="close-modal" id="closeMapModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="map"></div>
+                <div class="map-info">
+                    <p>Coordenadas seleccionadas: <span id="selectedCoords">Ninguna</span></p>
+                </div>
+                <div class="map-actions">
+                    <button type="button" class="confirm-location-btn" id="confirmLocationBtn">
+                        <i class="fas fa-check"></i> Confirmar ubicación
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        let map, marker;
+        let selectedLat = null;
+        let selectedLng = null;
+
+        // Modal functionality
+        const mapModal = document.getElementById('mapModal');
+        const openMapBtn = document.getElementById('openMapBtn');
+        const closeMapModal = document.getElementById('closeMapModal');
+        const confirmLocationBtn = document.getElementById('confirmLocationBtn');
+        const selectedCoords = document.getElementById('selectedCoords');
+
+        // Open modal (guard in case button isn't present in markup)
+        if (openMapBtn) {
+            openMapBtn.addEventListener('click', function() {
+                mapModal.style.display = 'flex';
+                initMap();
+            });
+        }
+
+        // Close modal
+        if (closeMapModal) {
+            closeMapModal.addEventListener('click', function() {
+                mapModal.style.display = 'none';
+            });
+        }
+
+        // Confirm location
+        if (confirmLocationBtn) {
+            confirmLocationBtn.addEventListener('click', function() {
+                if (selectedLat && selectedLng) {
+                    const latInput = document.getElementById('latitud');
+                    const lngInput = document.getElementById('longitud');
+                    if (latInput) latInput.value = selectedLat;
+                    if (lngInput) lngInput.value = selectedLng;
+                    mapModal.style.display = 'none';
+                } else {
+                    alert('Por favor, selecciona una ubicación en el mapa');
+                }
+            });
+        }
+
+        // Initialize map
+        function initMap() {
+            if (map) {
+                map.remove();
+            }
+
+            // Default to Argentina center
+            map = L.map('map').setView([-34.6037, -58.3816], 5);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add click event to map
+            map.on('click', function(e) {
+                if (marker) {
+                    map.removeLayer(marker);
+                }
+
+                selectedLat = e.latlng.lat.toFixed(6);
+                selectedLng = e.latlng.lng.toFixed(6);
+
+                marker = L.marker([selectedLat, selectedLng]).addTo(map)
+                    .bindPopup('Ubicación seleccionada')
+                    .openPopup();
+
+                selectedCoords.textContent = `${selectedLat}, ${selectedLng}`;
+            });
+
+            // Try to use current location
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+
+                    map.setView([lat, lng], 13);
+
+                    // Add marker for current location
+                    L.marker([lat, lng])
+                        .addTo(map)
+                        .bindPopup('Tu ubicación actual')
+                        .openPopup();
+                });
+            }
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(e) {
+            if (e.target === mapModal) {
+                mapModal.style.display = 'none';
+            }
+        });
+
+        // Form validation
+        const form = document.getElementById('collectionForm');
+        form.addEventListener('submit', function(e) {
+            const titulo = document.getElementById('titulo').value;
+            const descripcion = document.getElementById('descripcion').value;
+
+            if (!titulo || !descripcion) {
+                e.preventDefault();
+                alert('Por favor, completa los campos obligatorios: Título y Descripción');
+                return false;
+            }
+        });
+
+        // Radio button selection styling
+        const radioItems = document.querySelectorAll('.radio-item');
+        radioItems.forEach(item => {
+            const radioInput = item.querySelector('input[type="radio"]');
+
+            // Set initial selected state
+            if (radioInput.checked) {
+                item.classList.add('selected');
+            }
+
+            radioInput.addEventListener('change', function() {
+                // Remove selected class from all items
+                radioItems.forEach(i => i.classList.remove('selected'));
+                // Add selected class to current item
+                if (this.checked) {
+                    item.classList.add('selected');
+                }
+            });
+
+            // Also trigger change on label click for better UX
+            const label = item.querySelector('label');
+            label.addEventListener('click', function() {
+                radioInput.checked = true;
+                radioInput.dispatchEvent(new Event('change'));
+            });
+        });
+    });
+</script>
+</body>
+</html>

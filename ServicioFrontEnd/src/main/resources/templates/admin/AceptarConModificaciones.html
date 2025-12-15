@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aceptar Hecho con Modificaciones - Meta Mapa</title>
+
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"/>
+
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/SubirHecho.css">
+</head>
+
+<body>
+<header>
+    <div class="header-left" onclick="location.href='/PaginaPrincipal'">
+        <h1>Meta Mapa</h1>
+        <h2>Sistema de gestión de mapeos colaborativos</h2>
+    </div>
+    <div class="header-right">
+        <div sec:authorize="!isAuthenticated()">
+            <button class="login-btn" th:onclick="|location.href='@{/auth/login}'|">
+                <i class="fas fa-user"></i> Iniciar Sesión
+            </button>
+            <button class="register-btn" th:onclick="|location.href='@{/auth/register}'|">Registrarse</button>
+        </div>
+
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="user-profile-header" style="cursor:pointer;">
+                <span sec:authentication="name">Usuario</span>
+            </div>
+            <button class="logout-btn" onclick="location.href='/logout'">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="main-container">
+    <div class="content-wrapper">
+        <div class="upload-content">
+            <div class="page-header">
+                <h2 class="page-title">Modificar Información</h2>
+                <p class="page-subtitle">Modificar hecho</p>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <form class="upload-form"
+                  th:action="@{/hechos/aceptar-con-mod}"
+                  th:object="${hecho}"
+                  method="POST"
+                  id="uploadForm"
+                  novalidate>
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+                <input type="hidden" id="id" th:field="*{id}" />
+
+                <div class="form-section">
+                    <div class="form-group">
+                        <label for="titulo">Título <span class="required">(*)</span></label>
+                        <input type="text" id="titulo" th:field="*{titulo}"
+                               placeholder="Ingresa un título descriptivo" required>
+                        <small class="error-message"
+                               th:if="${#fields.hasErrors('titulo')}"
+                               th:errors="*{titulo}"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción <span class="required">(*)</span></label>
+                        <div class="description-container">
+                            <textarea id="descripcion" th:field="*{descripcion}"
+                                      placeholder="Describe el hecho en detalle."
+                                      rows="6"
+                                      required></textarea>
+                        </div>
+                        <small class="error-message"
+                               th:if="${#fields.hasErrors('descripcion')}"
+                               th:errors="*{descripcion}"></small>
+                        <small class="help-text">
+                            <i class="fas fa-info-circle"></i>
+                            Proporciona una descripción clara y precisa del acontecimiento.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-section oculto-edicion-minima">
+                    <div class="form-group">
+                        <label for="categoria">Categoría</label>
+                        <select id="categoria" name="categoria" class="form-select" th:field="*{categoria}" required>
+                            <option value="" disabled>Seleccione una categoría</option>
+                            <th:block th:each="cat : ${categorias}">
+                                <option th:value="${cat.tipo}" th:text="${cat.tipo}"></option>
+                            </th:block>
+                        </select>
+                        <small class="error-message"
+                               th:if="${#fields.hasErrors('categoria')}"
+                               th:errors="*{categoria}"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fechaDelHecho">Fecha del acontecimiento</label>
+                        <input type="date" id="fechaDelHecho" th:field="*{fechaDelHecho}">
+                        <small class="error-message"
+                               th:if="${#fields.hasErrors('fechaDelHecho')}"
+                               th:errors="*{fechaDelHecho}"></small>
+                    </div>
+                </div>
+
+                <div class="form-section oculto-edicion-minima">
+                    <div class="form-group">
+                        <label>Ubicación en Mapa (Coordenadas)</label>
+
+                        <div id="map-subir-hecho" class="map-fixed-container" style="height:300px;"></div>
+
+                        <div class="location-input" style="margin-top:10px;">
+                            <input type="number" step="any" id="latitud" th:field="*{latitud}"
+                                   placeholder="Latitud" class="coordinate-input" required>
+                            <input type="number" step="any" id="longitud" th:field="*{longitud}"
+                                   placeholder="Longitud" class="coordinate-input" required>
+                        </div>
+                        <small class="help-text">
+                            Haz clic en el mapa para seleccionar la ubicación.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-section oculto-edicion-minima">
+                    <div class="form-group">
+                        <label for="multimedia">Archivos multimedia (selección local)</label>
+                        <input type="file" id="multimedia" accept="image/*,video/*,audio/*" multiple>
+                        <small class="help-text">
+                            Selecciona archivos para generar automáticamente los objetos contenidosMultimedia (solo se enviará la ruta/nombre y tipo).
+                        </small>
+                        <div id="preview-container" class="preview-container" style="margin-top:8px;"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Contenidos detectados</label>
+                        <ul id="contenidos-lista" class="contenidos-lista"></ul>
+                        <small class="help-text">Si querés editar nombres antes de enviar, hacelo en el listado (doble click).</small>
+                    </div>
+                </div>
+
+                <div id="contenidos-hidden-container" class="oculto-edicion-minima"></div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="history.back()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-upload"></i> Actualizar Hecho
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-content">
+        <p class="footer-title">¿Tenés dudas? Contactate con nosotros.</p>
+        <div class="contact-info">
+            <div class="contact-item"><i class="fas fa-envelope"></i> contacto@metamapa.org</div>
+            <div class="contact-item"><i class="fas fa-phone"></i> +54 11 1234 5678</div>
+        </div>
+    </div>
+</footer>
+
+<div class="modal" id="alertModal" style="display:none;">
+    <div class="modal-content alert-modal-content">
+        <div class="modal-header alert-header">
+            <h3 id="alertTitle">Alerta</h3>
+            <button class="close-modal" id="closeAlertModal">&times;</button>
+        </div>
+        <div class="modal-body alert-body">
+            <div class="alert-icon"><i id="alertIcon" class="fas"></i></div>
+            <p id="alertMessage">Mensaje de alerta</p>
+            <div class="modal-actions">
+                <button type="button" class="confirm-btn" id="confirmAlertBtn">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+
+<script th:inline="javascript">
+    var existingMultimedia = /*[[${hecho.cmDTO}]]*/ [];
+    var hechoId = /*[[${hecho.id}]]*/ null;
+    console.log('Hecho ID:', hechoId);
+    console.log('Hecho contenidoMultimedia from Thymeleaf:', /*[[${hecho.cmDTO}]]*/ null);
+</script>
+
+<script>
+    // ===== ALERTAS =====
+    function showAlert(type, title, message, onConfirm) {
+        const alertModal = document.getElementById('alertModal');
+        const alertTitle = document.getElementById('alertTitle');
+        const alertIcon = document.getElementById('alertIcon');
+        const alertMessage = document.getElementById('alertMessage');
+        const alertHeader = alertModal.querySelector('.alert-header');
+        const confirmBtn = document.getElementById('confirmAlertBtn');
+
+        alertTitle.textContent = title;
+        alertMessage.textContent = message;
+
+        if (type === 'error') {
+            alertIcon.className = 'fas fa-exclamation-circle';
+            alertIcon.style.color = '#e74c3c';
+            alertHeader.style.backgroundColor = '#e74c3c';
+        } else {
+            alertIcon.className = 'fas fa-check-circle';
+            alertIcon.style.color = '#27ae60';
+            alertHeader.style.backgroundColor = '#27ae60';
+        }
+
+        alertModal.style.display = 'flex';
+
+        confirmBtn.onclick = function () {
+            alertModal.style.display = 'none';
+            if (typeof onConfirm === 'function') onConfirm();
+        };
+    }
+
+    // ===== MAPA FIJO EN FORMULARIO =====
+    function initMapSubirHecho() {
+        const mapContainer = document.getElementById('map-subir-hecho');
+        if (!mapContainer) return;
+
+        const latInput = document.getElementById('latitud');
+        const lngInput = document.getElementById('longitud');
+
+        let lat = parseFloat(latInput.value);
+        let lng = parseFloat(lngInput.value);
+
+        if (isNaN(lat) || isNaN(lng)) {
+            lat = -34.6037; // CABA default
+            lng = -58.3816;
+        }
+
+        const map = L.map(mapContainer).setView([lat, lng], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const marker = L.marker([lat, lng]).addTo(map);
+
+        map.on('click', function (e) {
+            const clickedLat = e.latlng.lat.toFixed(6);
+            const clickedLng = e.latlng.lng.toFixed(6);
+
+            marker.setLatLng(e.latlng);
+            latInput.value = clickedLat;
+            lngInput.value = clickedLng;
+        });
+
+        setTimeout(function () {
+            map.invalidateSize();
+        }, 200);
+    }
+
+    // ===== UTIL: limpiar container hidden inputs ----
+    function clearHiddenContainer() {
+        const cont = document.getElementById('contenidos-hidden-container');
+        cont.innerHTML = '';
+    }
+
+    // ===== UTIL: agregar hidden input name/value ----
+    function addHiddenInput(name, value) {
+        const cont = document.getElementById('contenidos-hidden-container');
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = name;
+        inp.value = value;
+        cont.appendChild(inp);
+    }
+
+    // ===== Construcción de inputs bindables para Spring ----
+    // Nota: esta función se deja disponible pero al usar envío JSON no es necesaria.
+    function buildSpringBindableInputs(contenidos) {
+        clearHiddenContainer();
+        for (let i = 0; i < contenidos.length; i++) {
+            const c = contenidos[i];
+            // nombres que Spring puede bindear a List<ContenidoMultimediaDTO>
+            addHiddenInput(`contenidosMultimedia[${i}].ruta`, c.ruta);
+            addHiddenInput(`contenidosMultimedia[${i}].tipo`, c.tipo);
+        }
+    }
+
+    // ===== Previsualización simple y edición inline ----
+    function renderContenidosList(contenidos) {
+        const ul = document.getElementById('contenidos-lista');
+        ul.innerHTML = '';
+        contenidos.forEach((c, idx) => {
+            const li = document.createElement('li');
+            li.dataset.index = idx;
+            li.style.cursor = 'pointer';
+
+            // mostrar tipo - nombre de archivo (editable)
+            const span = document.createElement('span');
+            span.textContent = `${c.tipo} — ${c.ruta}`;
+            li.appendChild(span);
+
+            // permitir editar ruta con doble click
+            li.ondblclick = function () {
+                const nuevo = prompt('Editar ruta/nombre:', c.ruta);
+                if (nuevo !== null) {
+                    contenidos[idx].ruta = nuevo.trim() || contenidos[idx].ruta;
+                    renderContenidosList(contenidos);
+                }
+            };
+
+            // botón eliminar
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = 'Eliminar';
+            btn.style.marginLeft = '10px';
+            btn.onclick = function () {
+                contenidos.splice(idx, 1);
+                renderContenidosList(contenidos);
+            };
+            li.appendChild(btn);
+
+            ul.appendChild(li);
+        });
+    }
+
+    // ===== Determinar tipo a partir del mime-type ----
+    function mimeToTipo(mime) {
+        if (!mime) return 'OTRO';
+        if (mime.startsWith('image')) return 'IMAGEN';
+        if (mime.startsWith('video')) return 'VIDEO';
+        if (mime.startsWith('audio')) return 'AUDIO';
+        return 'OTRO';
+    }
+
+    // ===== Helper CSRF ----
+    function readCsrfToken() {
+        // thymeleaf suele renderizar un input hidden con name _csrf o el parameterName configurado
+        const input = document.querySelector('form#uploadForm input[type="hidden"][name="_csrf"], form#uploadForm input[type="hidden"][name^="_csrf"]');
+        if (input) {
+            return { headerName: 'X-CSRF-TOKEN', token: input.value };
+        }
+        // fallback: buscar cualquier input hidden con token en el formulario
+        const anyHidden = document.querySelector('form#uploadForm input[type="hidden"][name]');
+        if (anyHidden && anyHidden.name && anyHidden.value && anyHidden.name.toLowerCase().includes('csrf')) {
+            return { headerName: 'X-CSRF-TOKEN', token: anyHidden.value };
+        }
+        return null;
+    }
+
+    // ===== MAIN: manejo multimedia y submit JSON ----
+    document.addEventListener('DOMContentLoaded', function () {
+        initMapSubirHecho();
+
+        // Formatear la fecha correctamente para el input type="date"
+        const fechaInput = document.getElementById('fechaDelHecho');
+        if (fechaInput && fechaInput.value) {
+            // Si la fecha viene en formato ISO (2024-12-06T00:00:00), extraer solo la parte de fecha
+            let fechaValue = fechaInput.value;
+            if (fechaValue.includes('T')) {
+                fechaValue = fechaValue.split('T')[0];
+            }
+            // Asegurar formato yyyy-MM-dd
+            fechaInput.value = fechaValue;
+        }
+
+        const filesInput = document.getElementById('multimedia');
+        const preview = document.getElementById('preview-container');
+        const contenidos = []; // array local de {ruta, tipo}
+
+        // Cargar contenidos multimedia existentes desde la variable global
+        console.log('existingMultimedia:', existingMultimedia);
+        if (typeof existingMultimedia !== 'undefined' && existingMultimedia && existingMultimedia.length > 0) {
+            console.log('Loading existing multimedia, count:', existingMultimedia.length);
+            existingMultimedia.forEach(function(item) {
+                contenidos.push({
+                    ruta: item.ruta || '',
+                    tipo: item.tipo || 'OTRO'
+                });
+            });
+        } else {
+            console.log('No existing multimedia found');
+        }
+
+        // Renderizar los contenidos existentes al cargar la página
+        console.log('contenidos array:', contenidos);
+        if (contenidos.length > 0) {
+            console.log('Rendering contenidos list');
+            renderContenidosList(contenidos);
+        }
+
+        filesInput.addEventListener('change', async function (evt) {
+            preview.innerHTML = '';
+            const files = Array.from(filesInput.files);
+
+            for (const f of files) {
+                const tipo = mimeToTipo(f.type);
+
+                // Subir archivo al servidor
+                const formData = new FormData();
+                formData.append('file', f);
+
+                try {
+                    const response = await fetch('/hechos/upload-multimedia', {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('input[name="_csrf"]')?.value || ''
+                        }
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success === 'true') {
+                        // Usar la URL devuelta por el servidor
+                        contenidos.push({ ruta: result.url, tipo: tipo });
+                    } else {
+                        showAlert('error', 'Error al subir archivo',
+                            `No se pudo subir ${f.name}: ${result.message}`);
+                        continue;
+                    }
+                } catch (error) {
+                    showAlert('error', 'Error al subir archivo',
+                        `Error al subir ${f.name}: ${error.message}`);
+                    continue;
+                }
+
+                // mostrar mini-preview solo para imágenes (opcional)
+                if (tipo === 'IMAGEN') {
+                    const img = document.createElement('img');
+                    img.style.maxWidth = '120px';
+                    img.style.maxHeight = '90px';
+                    img.style.marginRight = '6px';
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(f);
+                    preview.appendChild(img);
+                } else {
+                    const icon = document.createElement('div');
+                    icon.textContent = `${tipo}: ${f.name}`;
+                    icon.style.marginBottom = '4px';
+                    preview.appendChild(icon);
+                }
+            }
+
+            renderContenidosList(contenidos);
+        });
+
+        // Form submit: enviar JSON con fetch para evitar 'application/x-www-form-urlencoded' si el backend espera JSON
+        const form = document.getElementById('uploadForm');
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            // validaciones básicas
+            const titulo = (document.getElementById('titulo') || {}).value || '';
+            const categoria = (document.getElementById('categoria') || {}).value || '';
+
+            if (!titulo.trim() || !categoria) {
+                showAlert('error', 'Campos incompletos',
+                    'Por favor completa todos los campos obligatorios (*)');
+                return;
+            }
+
+            // construir payload JSON (incluye id del modelo a editar)
+            const payload = {
+                id: (function(){ const v = (document.getElementById('id') || {}).value; return v ? parseInt(v, 10) : null; })(),
+                titulo: titulo.trim(),
+                descripcion: (document.getElementById('descripcion') || {}).value || '',
+                categoria: categoria,
+                fechaDelHecho: (document.getElementById('fechaDelHecho') || {}).value || null,
+                latitud: (function () {
+                    const v = (document.getElementById('latitud') || {}).value;
+                    return v ? parseFloat(v) : null;
+                })(),
+                longitud: (function () {
+                    const v = (document.getElementById('longitud') || {}).value;
+                    return v ? parseFloat(v) : null;
+                })(),
+                contenidosMultimedia: contenidos.map(c => ({ ruta: c.ruta, tipo: c.tipo }))
+            };
+
+            const csrf = readCsrfToken();
+            const headers = {
+                'Content-Type': 'application/json;charset=UTF-8'
+            };
+            if (csrf && csrf.token) {
+                headers[csrf.headerName] = csrf.token;
+            }
+
+            try {
+                const actionUrl = form.getAttribute('action') || window.location.pathname;
+                const resp = await fetch(actionUrl, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(payload),
+                    credentials: 'same-origin'
+                });
+
+                if (resp.ok) {
+                    // intentar obtener mensaje de éxito si el backend lo devuelve en JSON
+                    let msg = 'Hecho actualizado correctamente.';
+                    try {
+                        const json = await resp.json();
+                        if (json && json.message) msg = json.message;
+                    } catch (err) {
+                        // noop - no JSON devuelto
+                    }
+                    showAlert('success', 'Operación exitosa', msg, function () {
+                        // redirigir o recargar (si el backend no redirige automáticamente)
+                        // ajustar según flujo deseado; por defecto recargar la página
+                        window.location.reload();
+                    });
+                } else {
+                    // intentar leer mensaje de error JSON o texto
+                    let errorText = `Error al actualizar (status ${resp.status})`;
+                    try {
+                        const json = await resp.json();
+                        if (json && (json.error || json.message)) {
+                            errorText = json.error || json.message;
+                        }
+                    } catch (err) {
+                        const txt = await resp.text();
+                        if (txt) errorText = txt;
+                    }
+                    showAlert('error', 'Error en el servidor', errorText);
+                }
+            } catch (networkErr) {
+                showAlert('error', 'Error de red', 'No se pudo conectar con el servidor. Intenta nuevamente.');
+                console.error(networkErr);
+            }
+        });
+
+        // Alert modal close
+        const closeAlertModal = document.getElementById('closeAlertModal');
+        if (closeAlertModal) {
+            closeAlertModal.addEventListener('click', function () {
+                document.getElementById('alertModal').style.display = 'none';
+            });
+        }
+        window.addEventListener('click', function (e) {
+            const alertModal = document.getElementById('alertModal');
+            if (e.target === alertModal) alertModal.style.display = 'none';
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+spring.application.name=2025-tpa-mi-no-grupo-07-test
+spring.main.allow-bean-definition-overriding=true
+
+# ConfiguraciÃ³n para pruebas
+spring.test.context.cache.maxSize=32
+spring.test.context.cache.mode=PER_CLASS
+
+# ConfiguraciÃ³n de logging para pruebas
+logging.level.root=INFO
+logging.level.__tpa_mi_no_grupo_07=DEBUG

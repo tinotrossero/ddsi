@@ -1,20 +1,19 @@
 package org.Agregador.models.repository;
 
-
-
-import org.Agregador.models.dtos.input.QueryParamsHechoInputDTO;
 import org.Agregador.models.entities.Coleccion.Coleccion;
-import org.Agregador.models.entities.Coleccion.Hecho;
-import org.Agregador.models.entities.Coleccion.TipoFuente;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
 
 import java.util.List;
+import java.util.Optional;
 
-public interface IColeccionesRepository{
-    public void guardar(Coleccion coleccion);
-    public void borrar(Coleccion coleccion);
-    public List<Coleccion> buscarATodos();
-    public Coleccion buscarID(Long id);
-    public void actualizarColeccion(Coleccion coleccion);
-    public Coleccion buscarPorHandle(String handle);
-    ;
+@Repository
+public interface IColeccionesRepository extends JpaRepository<Coleccion, Long> {
+
+    // Buscar por handle
+    Optional<Coleccion> findByHandle(String handle);
+    Coleccion findTop1ByOrderByHechosDesc();
+
 }
